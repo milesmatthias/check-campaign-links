@@ -1,0 +1,77 @@
+# Check Campaign Links
+
+**Did the scheduler save what you approved? Did a failed post go live anyway?**
+
+Check a Postiz queue against your approved campaign. For a Bluesky send with a known post ID, compare the actual record with what you meant to publish. Get the IDs that need attention and the evidence behind each decision.
+
+Runs offline with Python 3.10+ and the standard library. No account access, URL fetching, telemetry, posting or retries.
+
+[Download the Python command](https://github.com/milesmatthias/check-campaign-links/releases/latest/download/check-campaign-links.pyz) · [Download the agent skill](https://github.com/milesmatthias/check-campaign-links/releases/latest/download/check-campaign-links.zip) · [Read the input guide](skills/check-campaign-links/references/guide.md)
+
+## Try it in 30 seconds
+
+With the downloaded file, run `python3 check-campaign-links.pyz demo`. Or inspect the source and run it from a checkout.
+
+```sh
+git clone https://github.com/milesmatthias/check-campaign-links.git
+cd check-campaign-links
+python3 campaign.py demo
+```
+
+The demo uses five fictional scheduled posts and three separate Bluesky attempts. Here’s what the three attempts show.
+
+| ID | Sender says | Evidence | What to do |
+| --- | --- | --- | --- |
+| C01 | Error | The intended record exists with the right link | Avoid a duplicate |
+| C02 | Published | The visible text matches, but the URL says `utm_campaign=fall` instead of `winter` | Check the destination |
+| C03 | Accepted | The supplied response has no record for this ID | Get a fresh record before deciding |
+
+An absent record never authorizes a retry. The checker cannot tell who saw a post, whether a URL works or whether anyone clicked it.
+
+## Run an actual check
+
+Start with an independently approved original. Join it to a redacted snapshot by **stable ID**. Do not infer IDs from order or reconstruct the approved destination from the result. Keep campaign files outside this repository.
+
+| Command | Input | Result |
+| --- | --- | --- |
+| `queue` | [Approval and saved Postiz rows](skills/check-campaign-links/references/queue.json) | Check account, platform, time, state, plain text and exact URL. Compare a second snapshot after a correction. |
+| `receipts` | [Approved destinations, attempt IDs and supplied Bluesky records](skills/check-campaign-links/references/receipts.json) | Match one structured text link, account and creation window. Optionally check copy and media kind. |
+
+```sh
+python3 campaign.py queue < skills/check-campaign-links/references/queue.json
+python3 campaign.py receipts < skills/check-campaign-links/references/receipts.json
+python3 campaign.py queue --counts-only < examples/queue-63.json
+```
+
+The [63-post example](examples/queue-report.json) includes 26 lost paragraph breaks and two missing links. The checker marks 28 holds. All fixtures are synthetic.
+
+For current work, select a freshness limit suitable for your campaign. This example requires evidence from the last ten minutes.
+
+```sh
+python3 campaign.py queue --strict --fresh-within 10 < local/campaign.json
+```
+
+- Read `ids_by_decision` or `ids_by_result` for one outcome per ID. Reasons can overlap. `--counts-only` omits IDs.
+- Exit **0** means a report was produced. Add `--strict` to exit **1** on any discrepancy or unresolved evidence. A failed clock check always exits **1**. Invalid input exits **2**.
+- By default the comparison uses the timestamps in the input. `--fresh-within` also checks the current clock and rejects stale or future evidence. The bundled examples use fixed historical times.
+
+Use the [field guide](skills/check-campaign-links/references/guide.md) for safe inputs, limits, grouped threads, rechecks and optional X link policy checks. Keep credentials, signed links and customer data out of inputs and issue reports.
+
+## Give it to a publishing agent
+
+The [skill](skills/check-campaign-links/SKILL.md) includes its own scripts, examples and dated rules. With a [GitHub CLI that supports skills](https://cli.github.com/manual/gh_skill_preview), preview the tagged source before using it. The second command installs it into the current Codex project.
+
+```sh
+gh skill preview milesmatthias/check-campaign-links check-campaign-links@v0.1.0
+gh skill install milesmatthias/check-campaign-links check-campaign-links@v0.1.0 --agent codex --scope project
+```
+
+> Use $check-campaign-links on the approved calendar and saved queue. Which IDs lost a link, changed accounts or need review? Don't change or resend anything.
+
+## Common problems
+
+- [Why did Postiz remove the URL from my X post or leave a reply empty?](docs/postiz.md)
+- [Can I retry a failed post? What if the visible URL is truncated?](docs/retry.md)
+- [How do I contribute a reproducible case?](CONTRIBUTING.md)
+
+Independent open-source project. [MIT license](LICENSE).

@@ -1,0 +1,20 @@
+# Contributing
+
+A useful report shows a publishing decision that would have gone wrong. Start with the smallest invented example that reproduces it. Replace accounts and IDs consistently, and use example.org for destinations. Include the expected outcome, actual outcome, command and Python version. For a provider-specific change, link to a public source or tagged release.
+
+Never submit real campaign exports, customer text, private account identifiers, credentials, signed URLs, screenshots with private details or unredacted logs. You can keep inputs in the ignored `local/` directory. Review your diff before sharing any file.
+
+## Run the checks
+
+From a checkout with Python 3.10 or newer, run the following commands. They use the standard library and synthetic data.
+
+```sh
+python3 -B -m unittest discover -s tests
+python3 campaign.py demo
+python3 -B tools/package.py
+python3 dist/check-campaign-links.pyz demo
+```
+
+The package builder writes the command, standalone skill and checksums under `dist/`. It includes only named source files, guidance, fixtures and the license. The distributed Python command is a readable ZIP archive.
+
+Keep the approval independent from the result. Add a failing example and a clean control for each change. Treat missing or ambiguous records as unresolved. A check must never access accounts, follow input links, modify a queue or authorize a retry.

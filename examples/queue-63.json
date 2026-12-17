@@ -1,0 +1,1088 @@
+{
+  "as_of": "2026-12-17T11:00:00Z",
+  "approved": [
+    {
+      "id": "S01",
+      "account": "brand_x",
+      "provider": "x",
+      "at": "2026-12-18T14:00:00+00:00",
+      "text": "New edition S01.\n\nHere is the release schedule."
+    },
+    {
+      "id": "S02",
+      "account": "brand_x",
+      "provider": "x",
+      "at": "2026-12-18T16:00:00+00:00",
+      "text": "New edition S02.\n\nHere is the release schedule."
+    },
+    {
+      "id": "S03",
+      "account": "brand_x",
+      "provider": "x",
+      "at": "2026-12-18T18:00:00+00:00",
+      "text": "New edition S03.\n\nHere is the release schedule."
+    },
+    {
+      "id": "S04",
+      "account": "brand_x",
+      "provider": "x",
+      "at": "2026-12-18T20:00:00+00:00",
+      "text": "New edition S04.\n\nHere is the release schedule."
+    },
+    {
+      "id": "S05",
+      "account": "brand_x",
+      "provider": "x",
+      "at": "2026-12-18T22:00:00+00:00",
+      "text": "New edition S05.\n\nHere is the release schedule."
+    },
+    {
+      "id": "S06",
+      "account": "brand_x",
+      "provider": "x",
+      "at": "2026-12-19T00:00:00+00:00",
+      "text": "New edition S06.\n\nHere is the release schedule."
+    },
+    {
+      "id": "S07",
+      "account": "brand_x",
+      "provider": "x",
+      "at": "2026-12-19T02:00:00+00:00",
+      "text": "New edition S07.\n\nHere is the release schedule."
+    },
+    {
+      "id": "S08",
+      "account": "brand_x",
+      "provider": "x",
+      "at": "2026-12-19T04:00:00+00:00",
+      "text": "New edition S08.\n\nHere is the release schedule."
+    },
+    {
+      "id": "S09",
+      "account": "brand_x",
+      "provider": "x",
+      "at": "2026-12-19T06:00:00+00:00",
+      "text": "Read edition S09 https://example.org/news/s09?utm_source=x&utm_campaign=winter",
+      "url": "https://example.org/news/s09?utm_source=x&utm_campaign=winter"
+    },
+    {
+      "id": "S10",
+      "account": "brand_x",
+      "provider": "x",
+      "at": "2026-12-19T08:00:00+00:00",
+      "text": "New edition S10.\n\nHere is the release schedule."
+    },
+    {
+      "id": "S11",
+      "account": "brand_x",
+      "provider": "x",
+      "at": "2026-12-19T10:00:00+00:00",
+      "text": "New edition S11.\n\nHere is the release schedule."
+    },
+    {
+      "id": "S12",
+      "account": "brand_x",
+      "provider": "x",
+      "at": "2026-12-19T12:00:00+00:00",
+      "text": "New edition S12.\n\nHere is the release schedule."
+    },
+    {
+      "id": "S13",
+      "account": "brand_x",
+      "provider": "x",
+      "at": "2026-12-19T14:00:00+00:00",
+      "text": "New edition S13.\n\nHere is the release schedule."
+    },
+    {
+      "id": "S14",
+      "account": "brand_x",
+      "provider": "x",
+      "at": "2026-12-19T16:00:00+00:00",
+      "text": "New edition S14.\n\nHere is the release schedule."
+    },
+    {
+      "id": "S15",
+      "account": "brand_x",
+      "provider": "x",
+      "at": "2026-12-19T18:00:00+00:00",
+      "text": "New edition S15.\n\nHere is the release schedule."
+    },
+    {
+      "id": "S16",
+      "account": "brand_x",
+      "provider": "x",
+      "at": "2026-12-19T20:00:00+00:00",
+      "text": "New edition S16.\n\nHere is the release schedule."
+    },
+    {
+      "id": "S17",
+      "account": "brand_x",
+      "provider": "x",
+      "at": "2026-12-19T22:00:00+00:00",
+      "text": "New edition S17.\n\nHere is the release schedule."
+    },
+    {
+      "id": "S18",
+      "account": "brand_x",
+      "provider": "x",
+      "at": "2026-12-20T00:00:00+00:00",
+      "text": "New edition S18.\n\nHere is the release schedule."
+    },
+    {
+      "id": "S19",
+      "account": "brand_x",
+      "provider": "x",
+      "at": "2026-12-20T02:00:00+00:00",
+      "text": "New edition S19.\n\nHere is the release schedule."
+    },
+    {
+      "id": "S20",
+      "account": "brand_x",
+      "provider": "x",
+      "at": "2026-12-20T04:00:00+00:00",
+      "text": "New edition S20.\n\nHere is the release schedule."
+    },
+    {
+      "id": "S21",
+      "account": "brand_x",
+      "provider": "x",
+      "at": "2026-12-20T06:00:00+00:00",
+      "text": "New edition S21.\n\nHere is the release schedule."
+    },
+    {
+      "id": "S22",
+      "account": "brand_x",
+      "provider": "x",
+      "at": "2026-12-20T08:00:00+00:00",
+      "text": "New edition S22.\n\nHere is the release schedule."
+    },
+    {
+      "id": "S23",
+      "account": "brand_x",
+      "provider": "x",
+      "at": "2026-12-20T10:00:00+00:00",
+      "text": "New edition S23.\n\nHere is the release schedule."
+    },
+    {
+      "id": "S24",
+      "account": "brand_x",
+      "provider": "x",
+      "at": "2026-12-20T12:00:00+00:00",
+      "text": "New edition S24.\n\nHere is the release schedule."
+    },
+    {
+      "id": "S25",
+      "account": "brand_x",
+      "provider": "x",
+      "at": "2026-12-20T14:00:00+00:00",
+      "text": "New edition S25.\n\nHere is the release schedule."
+    },
+    {
+      "id": "S26",
+      "account": "brand_x",
+      "provider": "x",
+      "at": "2026-12-20T16:00:00+00:00",
+      "text": "New edition S26.\n\nHere is the release schedule."
+    },
+    {
+      "id": "S27",
+      "account": "brand_x",
+      "provider": "x",
+      "at": "2026-12-20T18:00:00+00:00",
+      "text": "New edition S27.\n\nHere is the release schedule."
+    },
+    {
+      "id": "S28",
+      "account": "brand_x",
+      "provider": "x",
+      "at": "2026-12-20T20:00:00+00:00",
+      "text": "New edition S28.\n\nHere is the release schedule."
+    },
+    {
+      "id": "S29",
+      "account": "brand_x",
+      "provider": "x",
+      "at": "2026-12-20T22:00:00+00:00",
+      "text": "New edition S29.\n\nHere is the release schedule."
+    },
+    {
+      "id": "S30",
+      "account": "brand_x",
+      "provider": "x",
+      "at": "2026-12-21T00:00:00+00:00",
+      "text": "New edition S30.\n\nHere is the release schedule."
+    },
+    {
+      "id": "S31",
+      "account": "brand_x",
+      "provider": "x",
+      "at": "2026-12-21T02:00:00+00:00",
+      "text": "New edition S31.\n\nHere is the release schedule."
+    },
+    {
+      "id": "S32",
+      "account": "brand_x",
+      "provider": "x",
+      "at": "2026-12-21T04:00:00+00:00",
+      "text": "New edition S32.\n\nHere is the release schedule."
+    },
+    {
+      "id": "S33",
+      "account": "brand_x",
+      "provider": "x",
+      "at": "2026-12-21T06:00:00+00:00",
+      "text": "New edition S33.\n\nHere is the release schedule."
+    },
+    {
+      "id": "S34",
+      "account": "brand_x",
+      "provider": "x",
+      "at": "2026-12-21T08:00:00+00:00",
+      "text": "New edition S34.\n\nHere is the release schedule."
+    },
+    {
+      "id": "S35",
+      "account": "brand_x",
+      "provider": "x",
+      "at": "2026-12-21T10:00:00+00:00",
+      "text": "New edition S35.\n\nHere is the release schedule."
+    },
+    {
+      "id": "S36",
+      "account": "brand_x",
+      "provider": "x",
+      "at": "2026-12-21T12:00:00+00:00",
+      "text": "Read edition S36 https://example.org/news/s36?utm_source=x&utm_campaign=winter",
+      "url": "https://example.org/news/s36?utm_source=x&utm_campaign=winter"
+    },
+    {
+      "id": "S37",
+      "account": "brand_x",
+      "provider": "x",
+      "at": "2026-12-21T14:00:00+00:00",
+      "text": "New edition S37.\n\nHere is the release schedule."
+    },
+    {
+      "id": "S38",
+      "account": "brand_x",
+      "provider": "x",
+      "at": "2026-12-21T16:00:00+00:00",
+      "text": "New edition S38.\n\nHere is the release schedule."
+    },
+    {
+      "id": "S39",
+      "account": "brand_x",
+      "provider": "x",
+      "at": "2026-12-21T18:00:00+00:00",
+      "text": "New edition S39.\n\nHere is the release schedule."
+    },
+    {
+      "id": "S40",
+      "account": "brand_x",
+      "provider": "x",
+      "at": "2026-12-21T20:00:00+00:00",
+      "text": "New edition S40.\n\nHere is the release schedule."
+    },
+    {
+      "id": "S41",
+      "account": "brand_x",
+      "provider": "x",
+      "at": "2026-12-21T22:00:00+00:00",
+      "text": "New edition S41.\n\nHere is the release schedule."
+    },
+    {
+      "id": "S42",
+      "account": "brand_x",
+      "provider": "x",
+      "at": "2026-12-22T00:00:00+00:00",
+      "text": "New edition S42.\n\nHere is the release schedule."
+    },
+    {
+      "id": "S43",
+      "account": "brand_x",
+      "provider": "x",
+      "at": "2026-12-22T02:00:00+00:00",
+      "text": "New edition S43.\n\nHere is the release schedule."
+    },
+    {
+      "id": "S44",
+      "account": "brand_x",
+      "provider": "x",
+      "at": "2026-12-22T04:00:00+00:00",
+      "text": "New edition S44.\n\nHere is the release schedule."
+    },
+    {
+      "id": "S45",
+      "account": "brand_x",
+      "provider": "x",
+      "at": "2026-12-22T06:00:00+00:00",
+      "text": "New edition S45.\n\nHere is the release schedule."
+    },
+    {
+      "id": "S46",
+      "account": "brand_x",
+      "provider": "x",
+      "at": "2026-12-22T08:00:00+00:00",
+      "text": "New edition S46.\n\nHere is the release schedule."
+    },
+    {
+      "id": "S47",
+      "account": "brand_x",
+      "provider": "x",
+      "at": "2026-12-22T10:00:00+00:00",
+      "text": "New edition S47.\n\nHere is the release schedule."
+    },
+    {
+      "id": "S48",
+      "account": "brand_x",
+      "provider": "x",
+      "at": "2026-12-22T12:00:00+00:00",
+      "text": "New edition S48.\n\nHere is the release schedule."
+    },
+    {
+      "id": "S49",
+      "account": "brand_x",
+      "provider": "x",
+      "at": "2026-12-22T14:00:00+00:00",
+      "text": "New edition S49.\n\nHere is the release schedule."
+    },
+    {
+      "id": "S50",
+      "account": "brand_x",
+      "provider": "x",
+      "at": "2026-12-22T16:00:00+00:00",
+      "text": "Read edition S50 https://example.org/news/s50?utm_source=x&utm_campaign=winter",
+      "url": "https://example.org/news/s50?utm_source=x&utm_campaign=winter"
+    },
+    {
+      "id": "S51",
+      "account": "brand_x",
+      "provider": "x",
+      "at": "2026-12-22T18:00:00+00:00",
+      "text": "New edition S51.\n\nHere is the release schedule."
+    },
+    {
+      "id": "S52",
+      "account": "brand_x",
+      "provider": "x",
+      "at": "2026-12-22T20:00:00+00:00",
+      "text": "New edition S52.\n\nHere is the release schedule."
+    },
+    {
+      "id": "S53",
+      "account": "brand_x",
+      "provider": "x",
+      "at": "2026-12-22T22:00:00+00:00",
+      "text": "Read edition S53 https://example.org/news/s53?utm_source=x&utm_campaign=winter",
+      "url": "https://example.org/news/s53?utm_source=x&utm_campaign=winter"
+    },
+    {
+      "id": "S54",
+      "account": "brand_x",
+      "provider": "x",
+      "at": "2026-12-23T00:00:00+00:00",
+      "text": "New edition S54.\n\nHere is the release schedule."
+    },
+    {
+      "id": "S55",
+      "account": "brand_x",
+      "provider": "x",
+      "at": "2026-12-23T02:00:00+00:00",
+      "text": "New edition S55.\n\nHere is the release schedule."
+    },
+    {
+      "id": "S56",
+      "account": "brand_x",
+      "provider": "x",
+      "at": "2026-12-23T04:00:00+00:00",
+      "text": "Read edition S56 https://example.org/news/s56?utm_source=x&utm_campaign=winter",
+      "url": "https://example.org/news/s56?utm_source=x&utm_campaign=winter"
+    },
+    {
+      "id": "S57",
+      "account": "brand_x",
+      "provider": "x",
+      "at": "2026-12-23T06:00:00+00:00",
+      "text": "New edition S57.\n\nHere is the release schedule."
+    },
+    {
+      "id": "S58",
+      "account": "brand_x",
+      "provider": "x",
+      "at": "2026-12-23T08:00:00+00:00",
+      "text": "New edition S58.\n\nHere is the release schedule."
+    },
+    {
+      "id": "S59",
+      "account": "brand_x",
+      "provider": "x",
+      "at": "2026-12-23T10:00:00+00:00",
+      "text": "Read edition S59 https://example.org/news/s59?utm_source=x&utm_campaign=winter",
+      "url": "https://example.org/news/s59?utm_source=x&utm_campaign=winter"
+    },
+    {
+      "id": "S60",
+      "account": "brand_x",
+      "provider": "x",
+      "at": "2026-12-23T12:00:00+00:00",
+      "text": "Read edition S60 https://example.org/news/s60?utm_source=x&utm_campaign=winter",
+      "url": "https://example.org/news/s60?utm_source=x&utm_campaign=winter"
+    },
+    {
+      "id": "S61",
+      "account": "brand_x",
+      "provider": "x",
+      "at": "2026-12-23T14:00:00+00:00",
+      "text": "New edition S61.\n\nHere is the release schedule."
+    },
+    {
+      "id": "S62",
+      "account": "brand_x",
+      "provider": "x",
+      "at": "2026-12-23T16:00:00+00:00",
+      "text": "New edition S62.\n\nHere is the release schedule."
+    },
+    {
+      "id": "S63",
+      "account": "brand_x",
+      "provider": "x",
+      "at": "2026-12-23T18:00:00+00:00",
+      "text": "Read edition S63 https://example.org/news/s63?utm_source=x&utm_campaign=winter",
+      "url": "https://example.org/news/s63?utm_source=x&utm_campaign=winter"
+    }
+  ],
+  "response": {
+    "posts": [
+      {
+        "id": "S63",
+        "integration": {
+          "id": "brand_x",
+          "providerIdentifier": "x"
+        },
+        "state": "QUEUE",
+        "publishDate": "2026-12-23T18:00:00+00:00",
+        "content": "Read edition S63 https://example.org/news/s63?utm_source=x&utm_campaign=winter"
+      },
+      {
+        "id": "S62",
+        "integration": {
+          "id": "brand_x",
+          "providerIdentifier": "x"
+        },
+        "state": "QUEUE",
+        "publishDate": "2026-12-23T16:00:00+00:00",
+        "content": "New edition S62.\n\nHere is the release schedule."
+      },
+      {
+        "id": "S61",
+        "integration": {
+          "id": "brand_x",
+          "providerIdentifier": "x"
+        },
+        "state": "QUEUE",
+        "publishDate": "2026-12-23T14:00:00+00:00",
+        "content": "New edition S61.\n\nHere is the release schedule."
+      },
+      {
+        "id": "S60",
+        "integration": {
+          "id": "brand_x",
+          "providerIdentifier": "x"
+        },
+        "state": "QUEUE",
+        "publishDate": "2026-12-23T12:00:00+00:00",
+        "content": "Read edition S60 https://example.org/news/s60?utm_source=x&utm_campaign=winter"
+      },
+      {
+        "id": "S59",
+        "integration": {
+          "id": "brand_x",
+          "providerIdentifier": "x"
+        },
+        "state": "QUEUE",
+        "publishDate": "2026-12-23T10:00:00+00:00",
+        "content": "Read edition S59 https://example.org/news/s59?utm_source=x&utm_campaign=winter"
+      },
+      {
+        "id": "S58",
+        "integration": {
+          "id": "brand_x",
+          "providerIdentifier": "x"
+        },
+        "state": "QUEUE",
+        "publishDate": "2026-12-23T08:00:00+00:00",
+        "content": "New edition S58.\n\nHere is the release schedule."
+      },
+      {
+        "id": "S57",
+        "integration": {
+          "id": "brand_x",
+          "providerIdentifier": "x"
+        },
+        "state": "QUEUE",
+        "publishDate": "2026-12-23T06:00:00+00:00",
+        "content": "New edition S57.\n\nHere is the release schedule."
+      },
+      {
+        "id": "S56",
+        "integration": {
+          "id": "brand_x",
+          "providerIdentifier": "x"
+        },
+        "state": "QUEUE",
+        "publishDate": "2026-12-23T04:00:00+00:00",
+        "content": "Read edition S56 https://example.org/news/s56?utm_source=x&utm_campaign=winter"
+      },
+      {
+        "id": "S55",
+        "integration": {
+          "id": "brand_x",
+          "providerIdentifier": "x"
+        },
+        "state": "QUEUE",
+        "publishDate": "2026-12-23T02:00:00+00:00",
+        "content": "New edition S55.\n\nHere is the release schedule."
+      },
+      {
+        "id": "S54",
+        "integration": {
+          "id": "brand_x",
+          "providerIdentifier": "x"
+        },
+        "state": "QUEUE",
+        "publishDate": "2026-12-23T00:00:00+00:00",
+        "content": "New edition S54.\n\nHere is the release schedule."
+      },
+      {
+        "id": "S53",
+        "integration": {
+          "id": "brand_x",
+          "providerIdentifier": "x"
+        },
+        "state": "QUEUE",
+        "publishDate": "2026-12-22T22:00:00+00:00",
+        "content": "Read edition S53 https://example.org/news/s53?utm_source=x&utm_campaign=winter"
+      },
+      {
+        "id": "S52",
+        "integration": {
+          "id": "brand_x",
+          "providerIdentifier": "x"
+        },
+        "state": "QUEUE",
+        "publishDate": "2026-12-22T20:00:00+00:00",
+        "content": "New edition S52.\n\nHere is the release schedule."
+      },
+      {
+        "id": "S51",
+        "integration": {
+          "id": "brand_x",
+          "providerIdentifier": "x"
+        },
+        "state": "QUEUE",
+        "publishDate": "2026-12-22T18:00:00+00:00",
+        "content": "New edition S51.\n\nHere is the release schedule."
+      },
+      {
+        "id": "S50",
+        "integration": {
+          "id": "brand_x",
+          "providerIdentifier": "x"
+        },
+        "state": "QUEUE",
+        "publishDate": "2026-12-22T16:00:00+00:00",
+        "content": "Read edition S50 https://example.org/news/s50?utm_source=x&utm_campaign=winter"
+      },
+      {
+        "id": "S49",
+        "integration": {
+          "id": "brand_x",
+          "providerIdentifier": "x"
+        },
+        "state": "QUEUE",
+        "publishDate": "2026-12-22T14:00:00+00:00",
+        "content": "New edition S49.\n\nHere is the release schedule."
+      },
+      {
+        "id": "S48",
+        "integration": {
+          "id": "brand_x",
+          "providerIdentifier": "x"
+        },
+        "state": "QUEUE",
+        "publishDate": "2026-12-22T12:00:00+00:00",
+        "content": "New edition S48.\n\nHere is the release schedule."
+      },
+      {
+        "id": "S47",
+        "integration": {
+          "id": "brand_x",
+          "providerIdentifier": "x"
+        },
+        "state": "QUEUE",
+        "publishDate": "2026-12-22T10:00:00+00:00",
+        "content": "New edition S47.\n\nHere is the release schedule."
+      },
+      {
+        "id": "S46",
+        "integration": {
+          "id": "brand_x",
+          "providerIdentifier": "x"
+        },
+        "state": "QUEUE",
+        "publishDate": "2026-12-22T08:00:00+00:00",
+        "content": "New edition S46.\n\nHere is the release schedule."
+      },
+      {
+        "id": "S45",
+        "integration": {
+          "id": "brand_x",
+          "providerIdentifier": "x"
+        },
+        "state": "QUEUE",
+        "publishDate": "2026-12-22T06:00:00+00:00",
+        "content": "New edition S45.\n\nHere is the release schedule."
+      },
+      {
+        "id": "S44",
+        "integration": {
+          "id": "brand_x",
+          "providerIdentifier": "x"
+        },
+        "state": "QUEUE",
+        "publishDate": "2026-12-22T04:00:00+00:00",
+        "content": "New edition S44.\n\nHere is the release schedule."
+      },
+      {
+        "id": "S43",
+        "integration": {
+          "id": "brand_x",
+          "providerIdentifier": "x"
+        },
+        "state": "QUEUE",
+        "publishDate": "2026-12-22T02:00:00+00:00",
+        "content": "New edition S43.\n\nHere is the release schedule."
+      },
+      {
+        "id": "S42",
+        "integration": {
+          "id": "brand_x",
+          "providerIdentifier": "x"
+        },
+        "state": "QUEUE",
+        "publishDate": "2026-12-22T00:00:00+00:00",
+        "content": "New edition S42.\n\nHere is the release schedule."
+      },
+      {
+        "id": "S41",
+        "integration": {
+          "id": "brand_x",
+          "providerIdentifier": "x"
+        },
+        "state": "QUEUE",
+        "publishDate": "2026-12-21T22:00:00+00:00",
+        "content": "New edition S41.\n\nHere is the release schedule."
+      },
+      {
+        "id": "S40",
+        "integration": {
+          "id": "brand_x",
+          "providerIdentifier": "x"
+        },
+        "state": "QUEUE",
+        "publishDate": "2026-12-21T20:00:00+00:00",
+        "content": "New edition S40.\n\nHere is the release schedule."
+      },
+      {
+        "id": "S39",
+        "integration": {
+          "id": "brand_x",
+          "providerIdentifier": "x"
+        },
+        "state": "QUEUE",
+        "publishDate": "2026-12-21T18:00:00+00:00",
+        "content": "New edition S39.\n\nHere is the release schedule."
+      },
+      {
+        "id": "S38",
+        "integration": {
+          "id": "brand_x",
+          "providerIdentifier": "x"
+        },
+        "state": "QUEUE",
+        "publishDate": "2026-12-21T16:00:00+00:00",
+        "content": "New edition S38.\n\nHere is the release schedule."
+      },
+      {
+        "id": "S37",
+        "integration": {
+          "id": "brand_x",
+          "providerIdentifier": "x"
+        },
+        "state": "QUEUE",
+        "publishDate": "2026-12-21T14:00:00+00:00",
+        "content": "New edition S37.\n\nHere is the release schedule."
+      },
+      {
+        "id": "S36",
+        "integration": {
+          "id": "brand_x",
+          "providerIdentifier": "x"
+        },
+        "state": "QUEUE",
+        "publishDate": "2026-12-21T12:00:00+00:00",
+        "content": "Read edition S36"
+      },
+      {
+        "id": "S35",
+        "integration": {
+          "id": "brand_x",
+          "providerIdentifier": "x"
+        },
+        "state": "QUEUE",
+        "publishDate": "2026-12-21T10:00:00+00:00",
+        "content": "New edition S35.\n\nHere is the release schedule."
+      },
+      {
+        "id": "S34",
+        "integration": {
+          "id": "brand_x",
+          "providerIdentifier": "x"
+        },
+        "state": "QUEUE",
+        "publishDate": "2026-12-21T08:00:00+00:00",
+        "content": "New edition S34.\n\nHere is the release schedule."
+      },
+      {
+        "id": "S33",
+        "integration": {
+          "id": "brand_x",
+          "providerIdentifier": "x"
+        },
+        "state": "QUEUE",
+        "publishDate": "2026-12-21T06:00:00+00:00",
+        "content": "New edition S33.\n\nHere is the release schedule."
+      },
+      {
+        "id": "S32",
+        "integration": {
+          "id": "brand_x",
+          "providerIdentifier": "x"
+        },
+        "state": "QUEUE",
+        "publishDate": "2026-12-21T04:00:00+00:00",
+        "content": "New edition S32.\n\nHere is the release schedule."
+      },
+      {
+        "id": "S31",
+        "integration": {
+          "id": "brand_x",
+          "providerIdentifier": "x"
+        },
+        "state": "QUEUE",
+        "publishDate": "2026-12-21T02:00:00+00:00",
+        "content": "New edition S31.\n\nHere is the release schedule."
+      },
+      {
+        "id": "S30",
+        "integration": {
+          "id": "brand_x",
+          "providerIdentifier": "x"
+        },
+        "state": "QUEUE",
+        "publishDate": "2026-12-21T00:00:00+00:00",
+        "content": "New edition S30.\n\nHere is the release schedule."
+      },
+      {
+        "id": "S29",
+        "integration": {
+          "id": "brand_x",
+          "providerIdentifier": "x"
+        },
+        "state": "QUEUE",
+        "publishDate": "2026-12-20T22:00:00+00:00",
+        "content": "New edition S29.\n\nHere is the release schedule."
+      },
+      {
+        "id": "S28",
+        "integration": {
+          "id": "brand_x",
+          "providerIdentifier": "x"
+        },
+        "state": "QUEUE",
+        "publishDate": "2026-12-20T20:00:00+00:00",
+        "content": "New edition S28.\n\nHere is the release schedule."
+      },
+      {
+        "id": "S27",
+        "integration": {
+          "id": "brand_x",
+          "providerIdentifier": "x"
+        },
+        "state": "QUEUE",
+        "publishDate": "2026-12-20T18:00:00+00:00",
+        "content": "New edition S27. Here is the release schedule."
+      },
+      {
+        "id": "S26",
+        "integration": {
+          "id": "brand_x",
+          "providerIdentifier": "x"
+        },
+        "state": "QUEUE",
+        "publishDate": "2026-12-20T16:00:00+00:00",
+        "content": "New edition S26. Here is the release schedule."
+      },
+      {
+        "id": "S25",
+        "integration": {
+          "id": "brand_x",
+          "providerIdentifier": "x"
+        },
+        "state": "QUEUE",
+        "publishDate": "2026-12-20T14:00:00+00:00",
+        "content": "New edition S25. Here is the release schedule."
+      },
+      {
+        "id": "S24",
+        "integration": {
+          "id": "brand_x",
+          "providerIdentifier": "x"
+        },
+        "state": "QUEUE",
+        "publishDate": "2026-12-20T12:00:00+00:00",
+        "content": "New edition S24. Here is the release schedule."
+      },
+      {
+        "id": "S23",
+        "integration": {
+          "id": "brand_x",
+          "providerIdentifier": "x"
+        },
+        "state": "QUEUE",
+        "publishDate": "2026-12-20T10:00:00+00:00",
+        "content": "New edition S23. Here is the release schedule."
+      },
+      {
+        "id": "S22",
+        "integration": {
+          "id": "brand_x",
+          "providerIdentifier": "x"
+        },
+        "state": "QUEUE",
+        "publishDate": "2026-12-20T08:00:00+00:00",
+        "content": "New edition S22. Here is the release schedule."
+      },
+      {
+        "id": "S21",
+        "integration": {
+          "id": "brand_x",
+          "providerIdentifier": "x"
+        },
+        "state": "QUEUE",
+        "publishDate": "2026-12-20T06:00:00+00:00",
+        "content": "New edition S21. Here is the release schedule."
+      },
+      {
+        "id": "S20",
+        "integration": {
+          "id": "brand_x",
+          "providerIdentifier": "x"
+        },
+        "state": "QUEUE",
+        "publishDate": "2026-12-20T04:00:00+00:00",
+        "content": "New edition S20. Here is the release schedule."
+      },
+      {
+        "id": "S19",
+        "integration": {
+          "id": "brand_x",
+          "providerIdentifier": "x"
+        },
+        "state": "QUEUE",
+        "publishDate": "2026-12-20T02:00:00+00:00",
+        "content": "New edition S19. Here is the release schedule."
+      },
+      {
+        "id": "S18",
+        "integration": {
+          "id": "brand_x",
+          "providerIdentifier": "x"
+        },
+        "state": "QUEUE",
+        "publishDate": "2026-12-20T00:00:00+00:00",
+        "content": "New edition S18. Here is the release schedule."
+      },
+      {
+        "id": "S17",
+        "integration": {
+          "id": "brand_x",
+          "providerIdentifier": "x"
+        },
+        "state": "QUEUE",
+        "publishDate": "2026-12-19T22:00:00+00:00",
+        "content": "New edition S17. Here is the release schedule."
+      },
+      {
+        "id": "S16",
+        "integration": {
+          "id": "brand_x",
+          "providerIdentifier": "x"
+        },
+        "state": "QUEUE",
+        "publishDate": "2026-12-19T20:00:00+00:00",
+        "content": "New edition S16. Here is the release schedule."
+      },
+      {
+        "id": "S15",
+        "integration": {
+          "id": "brand_x",
+          "providerIdentifier": "x"
+        },
+        "state": "QUEUE",
+        "publishDate": "2026-12-19T18:00:00+00:00",
+        "content": "New edition S15. Here is the release schedule."
+      },
+      {
+        "id": "S14",
+        "integration": {
+          "id": "brand_x",
+          "providerIdentifier": "x"
+        },
+        "state": "QUEUE",
+        "publishDate": "2026-12-19T16:00:00+00:00",
+        "content": "New edition S14. Here is the release schedule."
+      },
+      {
+        "id": "S13",
+        "integration": {
+          "id": "brand_x",
+          "providerIdentifier": "x"
+        },
+        "state": "QUEUE",
+        "publishDate": "2026-12-19T14:00:00+00:00",
+        "content": "New edition S13. Here is the release schedule."
+      },
+      {
+        "id": "S12",
+        "integration": {
+          "id": "brand_x",
+          "providerIdentifier": "x"
+        },
+        "state": "QUEUE",
+        "publishDate": "2026-12-19T12:00:00+00:00",
+        "content": "New edition S12. Here is the release schedule."
+      },
+      {
+        "id": "S11",
+        "integration": {
+          "id": "brand_x",
+          "providerIdentifier": "x"
+        },
+        "state": "QUEUE",
+        "publishDate": "2026-12-19T10:00:00+00:00",
+        "content": "New edition S11. Here is the release schedule."
+      },
+      {
+        "id": "S10",
+        "integration": {
+          "id": "brand_x",
+          "providerIdentifier": "x"
+        },
+        "state": "QUEUE",
+        "publishDate": "2026-12-19T08:00:00+00:00",
+        "content": "New edition S10. Here is the release schedule."
+      },
+      {
+        "id": "S09",
+        "integration": {
+          "id": "brand_x",
+          "providerIdentifier": "x"
+        },
+        "state": "QUEUE",
+        "publishDate": "2026-12-19T06:00:00+00:00",
+        "content": "Read edition S09"
+      },
+      {
+        "id": "S08",
+        "integration": {
+          "id": "brand_x",
+          "providerIdentifier": "x"
+        },
+        "state": "QUEUE",
+        "publishDate": "2026-12-19T04:00:00+00:00",
+        "content": "New edition S08. Here is the release schedule."
+      },
+      {
+        "id": "S07",
+        "integration": {
+          "id": "brand_x",
+          "providerIdentifier": "x"
+        },
+        "state": "QUEUE",
+        "publishDate": "2026-12-19T02:00:00+00:00",
+        "content": "New edition S07. Here is the release schedule."
+      },
+      {
+        "id": "S06",
+        "integration": {
+          "id": "brand_x",
+          "providerIdentifier": "x"
+        },
+        "state": "QUEUE",
+        "publishDate": "2026-12-19T00:00:00+00:00",
+        "content": "New edition S06. Here is the release schedule."
+      },
+      {
+        "id": "S05",
+        "integration": {
+          "id": "brand_x",
+          "providerIdentifier": "x"
+        },
+        "state": "QUEUE",
+        "publishDate": "2026-12-18T22:00:00+00:00",
+        "content": "New edition S05. Here is the release schedule."
+      },
+      {
+        "id": "S04",
+        "integration": {
+          "id": "brand_x",
+          "providerIdentifier": "x"
+        },
+        "state": "QUEUE",
+        "publishDate": "2026-12-18T20:00:00+00:00",
+        "content": "New edition S04. Here is the release schedule."
+      },
+      {
+        "id": "S03",
+        "integration": {
+          "id": "brand_x",
+          "providerIdentifier": "x"
+        },
+        "state": "QUEUE",
+        "publishDate": "2026-12-18T18:00:00+00:00",
+        "content": "New edition S03. Here is the release schedule."
+      },
+      {
+        "id": "S02",
+        "integration": {
+          "id": "brand_x",
+          "providerIdentifier": "x"
+        },
+        "state": "QUEUE",
+        "publishDate": "2026-12-18T16:00:00+00:00",
+        "content": "New edition S02. Here is the release schedule."
+      },
+      {
+        "id": "S01",
+        "integration": {
+          "id": "brand_x",
+          "providerIdentifier": "x"
+        },
+        "state": "QUEUE",
+        "publishDate": "2026-12-18T14:00:00+00:00",
+        "content": "New edition S01. Here is the release schedule."
+      }
+    ]
+  }
+}

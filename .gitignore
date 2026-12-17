@@ -1,0 +1,18 @@
+__pycache__/
+*.py[cod]
+.venv/
+.DS_Store
+dist/
+.env
+.env.*
+# Keep local inputs, snapshots and reports outside the tracked example set.
+local/
+*.json
+!examples/queue-63.json
+!examples/queue-report.json
+!skills/check-campaign-links/references/queue.json
+!skills/check-campaign-links/references/receipts.json
+!skills/check-campaign-links/references/saved.json
+!skills/check-campaign-links/references/plan.json
+!skills/check-campaign-links/references/forecast.json
+!skills/check-campaign-links/references/rules.json

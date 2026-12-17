@@ -1,0 +1,92 @@
+"""Rebuild both artifacts and check them from an empty working directory."""
+
+from hashlib import sha256
+import json
+from pathlib import Path
+import re
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
+import unittest
+from zipfile import ZipFile
+
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+import package
+
+
+class Distribution(unittest.TestCase):
+    def setUp(self):
+        work = TemporaryDirectory()
+        self.addCleanup(work.cleanup)
+        self.directory = Path(work.name)
+        self.build = self.directory / "artifacts"
+        package.build(self.build)
+
+    def test_repeatable_archives_and_manifest(self):
+        second = self.directory / "second"
+        package.build(second)
+        lines = (self.build / "SHA256SUMS").read_text().splitlines()
+        self.assertEqual(len(lines), 2)
+        for line in lines:
+            digest, name = line.split()
+            body = (self.build / name).read_bytes()
+            self.assertEqual(body, (second / name).read_bytes())
+            self.assertEqual(sha256(body).hexdigest(), digest)
+
+    def test_standalone_skill_matches_sources(self):
+        expected = {
+            p.relative_to(package.SKILL).as_posix(): p.read_bytes()
+            for p in package.SKILL.rglob("*")
+            if p.is_file() and p.suffix in {".json", ".py", ".md", ".yaml", ".txt"}
+            and not p.name.startswith(".")
+        }
+        with ZipFile(self.build / "check-campaign-links.zip") as archive:
+            self.assertIsNone(archive.testzip())
+            self.assertCountEqual(archive.namelist(), ["check-campaign-links/" + x for x in expected])
+            for name, content in expected.items():
+                self.assertEqual(archive.read("check-campaign-links/" + name), content)
+
+    def test_demo_and_examples_without_checkout(self):
+        with ZipFile(self.build / "check-campaign-links.zip") as z:
+            z.extractall(self.directory)
+        skill = self.directory / "check-campaign-links"
+
+        def run(path, *args, fixture=None):
+            raw = b"" if fixture is None else (skill / "references" / fixture).read_bytes()
+            result = subprocess.run(
+                [sys.executable, "-B", str(path), *args], cwd=self.directory, input=raw,
+                capture_output=True, timeout=5, check=True,
+            )
+            self.assertEqual(result.stderr, b"")
+            return result.stdout
+
+        program = self.build / "check-campaign-links.pyz"
+        tool = skill / "scripts/campaign_cli.py"
+        self.assertEqual(run(program, "demo"), run(tool, "demo"))
+        for mode in ["queue", "receipts"]:
+            fixture = mode + ".json"
+            answer = run(program, mode, fixture=fixture)
+            self.assertEqual(answer, run(tool, mode, fixture=fixture))
+            self.assertFalse(json.loads(answer)["retry_authorized"])
+        for name, mode in [("plan", "postiz"), ("saved", "postiz_saved_x"),
+                           ("forecast", "opentweet_forecast")]:
+            answer = run(skill / "scripts/check.py", "--compact", fixture=name + ".json")
+            self.assertEqual(json.loads(answer)["check"], mode)
+
+    def test_relative_document_links(self):
+        files = [ROOT / "README.md", ROOT / "CONTRIBUTING.md", *ROOT.glob("docs/*.md"),
+                 *package.SKILL.rglob("*.md")]
+        for page in files:
+            for href in re.findall(r"\]\(([^)\n]+)\)", page.read_text(encoding="utf-8")):
+                if href.startswith(("https://", "#")):
+                    continue
+                linked = (page.parent / href.split("#")[0]).resolve()
+                self.assertTrue(linked.is_relative_to(ROOT) and linked.is_file(), (page, href))
+                if page.is_relative_to(package.SKILL):
+                    self.assertTrue(linked.is_relative_to(package.SKILL), (page, href))
+
+
+if __name__ == "__main__":
+    unittest.main()
