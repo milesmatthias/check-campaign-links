@@ -7,7 +7,10 @@ dist/
 .env.*
 # Keep local inputs, snapshots and reports outside the tracked example set.
 local/
+*.csv
+!examples/approved.csv
 *.json
+!examples/postiz-list.json
 !examples/queue-63.json
 !examples/queue-report.json
 !skills/check-campaign-links/references/queue.json

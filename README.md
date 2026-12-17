@@ -28,6 +28,14 @@ The demo uses five fictional scheduled posts and three separate Bluesky attempts
 
 An absent record never authorizes a retry. The checker cannot tell who saw a post, whether a URL works or whether anyone clicked it.
 
+## Audit scheduled posts from two files
+
+Already have a calendar and a Postiz export? [Run the CSV example](docs/calendar.md) from a main-branch checkout. It catches a missing URL, a post queued to the wrong profile and a changed UTM tag even when the saved rows arrive out of order.
+
+```sh
+python3 examples/audit_calendar.py examples/approved.csv --as-of 2026-12-17T18:15:00Z < examples/postiz-list.json
+```
+
 ## Run an actual check
 
 Start with an independently approved original. Join it to a redacted snapshot by **stable ID**. Do not infer IDs from order or reconstruct the approved destination from the result. Keep campaign files outside this repository.

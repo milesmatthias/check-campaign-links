@@ -1,0 +1,33 @@
+{
+  "posts": [
+    {
+      "id": "P03",
+      "integration": {"id": "coffee_x", "providerIdentifier": "x", "name": "Coffee"},
+      "content": "The roastery is open.\n\nSee you this afternoon.",
+      "publishDate": "2026-12-19T10:00:00-05:00",
+      "state": "QUEUE"
+    },
+    {
+      "id": "P04",
+      "integration": {"id": "coffee_x", "providerIdentifier": "x"},
+      "content": "Gift cards https://example.org/gifts?utm_campaign=fall",
+      "publishDate": "2026-12-19T16:00:00Z",
+      "state": "QUEUE"
+    },
+    {
+      "id": "P01",
+      "integration": {"id": "coffee_x", "providerIdentifier": "x"},
+      "content": "Winter menu, now online",
+      "publishDate": "2026-12-19T13:00:00Z",
+      "state": "QUEUE",
+      "settings": {}
+    },
+    {
+      "id": "P02",
+      "integration": {"id": "tea_x", "providerIdentifier": "x"},
+      "content": "Our hours for the holidays.",
+      "publishDate": "2026-12-19T14:00:00Z",
+      "state": "QUEUE"
+    }
+  ]
+}

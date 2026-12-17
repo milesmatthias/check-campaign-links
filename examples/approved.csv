@@ -1,0 +1,7 @@
+id,account,provider,at,text,url,group
+P01,coffee_x,x,2026-12-19T13:00:00Z,"Winter menu, now online https://example.org/menu?utm_campaign=winter",https://example.org/menu?utm_campaign=winter,
+P02,coffee_x,x,2026-12-19T14:00:00Z,Our hours for the holidays.,,
+P03,coffee_x,x,2026-12-19T15:00:00Z,"The roastery is open.
+
+See you this afternoon.",,
+P04,coffee_x,x,2026-12-19T16:00:00Z,Gift cards https://example.org/gifts?utm_campaign=winter,https://example.org/gifts?utm_campaign=winter,
