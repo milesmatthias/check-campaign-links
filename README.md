@@ -68,10 +68,14 @@ gh skill install milesmatthias/check-campaign-links check-campaign-links@v0.1.0 
 
 > Use $check-campaign-links on the approved calendar and saved queue. Which IDs lost a link, changed accounts or need review? Don't change or resend anything.
 
-## Common problems
+## Why did Postiz remove the link from my X post?
 
-- [Why did Postiz remove the URL from my X post or leave a reply empty?](docs/postiz.md)
-- [Can I retry a failed post? What if the visible URL is truncated?](docs/retry.md)
-- [How do I contribute a reproducible case?](CONTRIBUTING.md)
+If an X thread fails with “One of the posts in this thread has no text or media”, check the saved replies. A reply containing only a URL can become empty when the scheduler strips links. Disabling URL shortening is a separate setting. Compare the approved destination with the saved text for that account, then check whether the parent already went live. [Diagnose missing links or an empty reply](docs/postiz.md).
+
+## Can I retry a failed post?
+
+A sender error alone is inconclusive. Look up the original attempt by its stable record ID first. On Bluesky, the link behind shortened text can still be correct. Check its underlying destination, including the campaign parameters. [Check the record before retrying](docs/retry.md).
+
+[Contribute a reproducible case](CONTRIBUTING.md)
 
 Independent open-source project. [MIT license](LICENSE).
