@@ -25,7 +25,13 @@ def options(argv):
         epilog="Read one JSON object from stdin. A result never authorizes a send or retry.",
         allow_abbrev=False,
     )
-    parser.add_argument("mode", choices=["demo", "queue", "receipts"])
+    parser.add_argument("mode", choices=["demo", "queue", "receipts", "activity"])
+    parser.add_argument("--history", metavar="DIR",
+                        help="Private local history directory. No history by default.")
+    parser.add_argument("--campaign", metavar="KEY",
+                        help="Opaque local batch key. Reuse on all rechecks. Requires --history and --fresh-within.")
+    parser.add_argument("--draft", action="store_true",
+                        help="With activity, print an optional public report link. Never opens it.")
     parser.add_argument("--counts-only", action="store_true", help="Omit job IDs from the report")
     parser.add_argument("--strict", action="store_true", help="Exit 1 when the report needs attention")
     parser.add_argument(
@@ -37,6 +43,16 @@ def options(argv):
         check.require(len(argv) == 1)
     if args.fresh_within is not None:
         check.require(1 <= args.fresh_within <= 10080)
+    if args.history is not None:
+        check.require(bool(args.history.strip()) and args.history not in (".", ".."))
+    if args.mode == "activity":
+        check.require(args.history and args.campaign is None and args.fresh_within is None
+                      and not args.strict and not args.counts_only)
+    else:
+        check.require(not args.draft)
+        if args.history is not None or args.campaign is not None:
+            check.require(args.history and args.fresh_within is not None)
+            check.opaque(args.campaign)
     return args
 
 
@@ -108,15 +124,39 @@ def compare(args, payload, now):
     }
 
 
+def local_activity(args, today, payload=None, report=None):
+    # A failed optional write must not hide findings or change the audit's exit code.
+    try:
+        import local_history
+    except ImportError:
+        return None
+    try:
+        if args.mode == "activity":
+            return local_history.activity(args.history, today, args.draft)
+        return local_history.record(args.history, args.campaign, payload, report, today)
+    except (ValueError, OSError, TypeError, OverflowError, local_history.sqlite3.Error):
+        return None
+
+
 def main(argv=None):
     try:
         args = options(sys.argv[1:] if argv is None else argv)
         if args.mode == "demo":
             return demo()
+        if args.mode == "activity":
+            result = local_activity(args, datetime.now(timezone.utc).date())
+            print(json.dumps(result or {
+                "status": "history_unavailable", "retry_authorized": False,
+                "next": "Use a private local directory with recorded checks and Python with SQLite.",
+            }))
+            return 0 if result else 2
         raw = sys.stdin.buffer.read(check.LIMIT + 1)
         check.require(len(raw) <= check.LIMIT)
         payload = json.loads(raw, object_pairs_hook=check.unique, parse_constant=check.invalid)
-        report = compare(args, payload, datetime.now(timezone.utc))
+        now = datetime.now(timezone.utc)
+        report = compare(args, payload, now)
+        if args.history is not None:
+            report["history"] = local_activity(args, now.date(), payload, report) or "unavailable"
     except (ValueError, TypeError, OverflowError, RecursionError):
         print(json.dumps({
             "status": "invalid", "retry_authorized": False,

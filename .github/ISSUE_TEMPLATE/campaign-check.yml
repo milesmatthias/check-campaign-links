@@ -1,0 +1,53 @@
+name: Share a campaign check
+description: Optional public feedback after checking a real campaign. No campaign details needed.
+title: "[Field report] Campaign check"
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **This is public.** Your GitHub account and answers will be visible. Skip this form if you prefer.
+        Use the fixed choices only. Never include a URL, post, screenshot, ID, customer name, key or export.
+        Send at most one first-use report and one later return report. Skip examples and test runs.
+  - type: dropdown
+    id: use
+    attributes:
+      label: Campaign use
+      description: Count a new campaign on a later day. Skip fixes or retries of the earlier one.
+      options:
+        - Checked a real campaign
+        - Checked another campaign on a later UTC day within 30 days
+    validations:
+      required: true
+  - type: dropdown
+    id: decision
+    attributes:
+      label: Decision
+      description: Choose only a change the check helped you make.
+      options:
+        - No change or prefer not to say
+        - Corrected a link or tracking tag
+        - Corrected an account, time or post
+        - Avoided a duplicate
+        - Held a post for review
+    validations:
+      required: true
+  - type: dropdown
+    id: discovery
+    attributes:
+      label: Found through
+      options:
+        - GitHub or GitHub CLI
+        - AgentSkill
+        - aSkill
+        - Skillstore
+        - SkillsMD
+        - An agent or plugin directory
+        - Web search or an AI answer
+        - Another route or prefer not to say
+  - type: checkboxes
+    id: consent
+    attributes:
+      label: Confirmation
+      options:
+        - label: I used this tool on real work and choose to share these answers publicly.
+          required: true

@@ -82,6 +82,10 @@ gh skill install milesmatthias/check-campaign-links check-campaign-links@v0.1.0 
 
 > Use $check-campaign-links on the approved calendar and saved queue. Which IDs lost a link, changed accounts or need review? Don't change or resend anything.
 
+## Did this check help again?
+
+The command keeps no history by default. With [optional local history](skills/check-campaign-links/references/activity.md), see how many different campaigns you checked in the last 30 days and how many needed attention. Checking the same job again after a correction counts once. Nothing is sent. You can [voluntarily report a real check](https://github.com/milesmatthias/check-campaign-links/issues/new?template=campaign-check.yml) using fixed choices. Your GitHub account and answers will be public. Keep all campaign details private.
+
 ## Why did Postiz remove the link from my X post?
 
 If an X thread fails with “One of the posts in this thread has no text or media”, check the saved replies. A reply containing only a URL can become empty when the scheduler strips links. Disabling URL shortening is a separate setting. Compare the approved destination with the saved text for that account, then check whether the parent already went live. [Diagnose missing links or an empty reply](docs/postiz.md).

@@ -17,3 +17,5 @@ From this skill directory, pipe one JSON object into the appropriate command usi
 With `--strict`, exit 1 means read the findings. Exit 2 means invalid input. For a current decision add `--fresh-within MINUTES` to the queue or receipt command using the required tolerance. With no freshness requirement, describe only what held at the supplied time. Use `--counts-only` to omit IDs. Run `python3 scripts/campaign_cli.py demo` for fictional examples.
 
 Report each affected ID once with its reason and the evidence needed next. When checking a correction, reuse the approval and stable IDs across snapshots. A queue match cannot prove delivery. A record match cannot establish reach or clicks. Never publish, change a queue, retry, change accounts, purchase credits or remove links. A missing record cannot establish failure.
+
+Leave history off unless the operator asks for a private activity summary. Then follow the [local history guide](references/activity.md). Keep the same campaign key on rechecks. Never share results or open a report link automatically.

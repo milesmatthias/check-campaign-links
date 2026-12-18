@@ -8,9 +8,9 @@ from zipfile import ZipFile, ZipInfo
 ROOT = Path(__file__).resolve().parents[1]
 NAME = "check-campaign-links"
 SKILL = ROOT / "skills" / NAME
-SCRIPTS = ("audit_queue.py", "campaign_cli.py", "check.py", "receipts.py")
+SCRIPTS = ("audit_queue.py", "campaign_cli.py", "check.py", "receipts.py", "local_history.py")
 REFERENCES = (
-    "guide.md", "rules.json", "queue.json", "receipts.json",
+    "guide.md", "activity.md", "rules.json", "queue.json", "receipts.json",
     "plan.json", "saved.json", "forecast.json",
 )
 ENTRY = b"from campaign_cli import main\nraise SystemExit(main())\n"

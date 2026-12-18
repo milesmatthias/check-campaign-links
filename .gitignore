@@ -7,6 +7,8 @@ dist/
 .env.*
 # Keep local inputs, snapshots and reports outside the tracked example set.
 local/
+*.sqlite3
+*.sqlite3-*
 *.csv
 !examples/approved.csv
 *.json
