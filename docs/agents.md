@@ -51,6 +51,25 @@ The portable plugin is at the repository root.
 copilot plugin install milesmatthias/check-campaign-links
 ```
 
+## Google Antigravity and project skills
+
+[Antigravity](https://antigravity.google/docs/skills/) can discover the skill in a local project. Download the [v0.2.1 skill ZIP](https://github.com/milesmatthias/check-campaign-links/releases/download/v0.2.1/check-campaign-links.zip), check its SHA-256 against [SHA256SUMS](https://github.com/milesmatthias/check-campaign-links/releases/download/v0.2.1/SHA256SUMS) and extract it into `.agents/skills/` in your project. Keep the enclosing folder. Skip this step if you already have the same skill there.
+
+The resulting file should be `.agents/skills/check-campaign-links/SKILL.md`. Test the bundled Python from the project root before handing over any real files.
+
+```sh
+python3 -B .agents/skills/check-campaign-links/scripts/campaign_cli.py demo
+```
+
+If you prefer the [GitHub CLI](https://cli.github.com/manual/gh_skill_install), review the files first. The second command writes the skill into the current project.
+
+```sh
+gh skill preview milesmatthias/check-campaign-links check-campaign-links@v0.2.1
+gh skill install milesmatthias/check-campaign-links check-campaign-links@v0.2.1 --agent antigravity --scope project
+```
+
+[Several GitHub CLI targets](https://github.com/cli/cli/blob/v2.106.0/internal/skills/registry/registry.go) use the same project folder, including Codex, Copilot, Cline and OpenCode. Other agents working in the same project may see this copy. For a remote agent, provide access to the skill separately under your workspace policy.
+
 ## Gemini CLI
 
 Use the Git repository as the extension source. The extension bundles the skill with no startup hook or remote server.

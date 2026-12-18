@@ -77,7 +77,7 @@ Connect your client to `python3 -I -B -S /absolute/path/check-campaign-links.pyz
 
 Prefer the GitHub downloads for an unmodified copy. [See how to check a directory copy](docs/agents.md#if-you-found-this-in-a-directory).
 
-[Choose an install route for Codex, Claude Code, GitHub Copilot CLI or Gemini CLI](docs/agents.md). In recent Claude Code versions, use
+[Choose an install route for Codex, Claude Code, GitHub Copilot CLI, Google Antigravity or Gemini CLI](docs/agents.md). In recent Claude Code versions, use
 
 ```text
 /plugin install check-campaign-links --marketplace milesmatthias/check-campaign-links
