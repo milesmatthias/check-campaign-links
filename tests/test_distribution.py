@@ -85,6 +85,8 @@ class Distribution(unittest.TestCase):
         links = re.findall(r"\]\(references/guide\.md#([^)]+)\)", skill)
         self.assertIn("postiz-audit", links)
         self.assertIn("bluesky-retry", links)
+        self.assertIn("verify-scheduled-posts", links)
+        self.assertIn("postiz-links", links)
         headings = [title.lower().replace(" ", "-")
                     for title in re.findall(r"^#{2,3} ([A-Za-z ]+)$", guide, re.M)]
         for target in links:

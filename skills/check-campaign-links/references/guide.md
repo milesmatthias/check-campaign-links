@@ -37,6 +37,16 @@ The underlying `audit_queue.py` and `receipts.py` helpers return just the domain
 
 Try `python3 scripts/campaign_cli.py queue < references/queue.json` from the skill folder. In the [five-row example](queue.json), hold `row01` for the account and provider, `row02` for the lost link and `row03` for the collapsed paragraphs. Review the encoded space on `row04`. Only `row05` matches. Count each post once even if multiple fields changed.
 
+### Verify scheduled posts
+
+Check the approved ID against the saved record before comparing text. In [the example](queue.json), `row01` and `row05` have the same copy. Only `row05` matches its approval. Matching by text would miss that `row01` was approved for another account and platform.
+
+### Postiz links
+
+For `row02`, the approval ends with `https://example.org/updates?utm_source=x`. The saved copy ends with “See the details.” The checker reports both `expected_url_absent` and `different_text` for that one ID. A link-only reply can lose its entire body this way. Check the thread as a group before deciding what needs attention. Neither result proves that a link was removed by the scheduler or that the post went live.
+
+If you have only X post IDs, expected channels, destinations and saved text, use the narrower [saved X example](saved.json). Run `python3 scripts/check.py --compact < references/saved.json`. The twelve expected links are absent. Eight other rows have no corresponding approval in the sample. Keep them separate from the twelve holds.
+
 ### Saved Postiz queue
 
 Work from two independent inputs. The first is what the person or system actually approved. The second is an existing [list of saved posts](https://docs.postiz.com/public-api/posts/list). Bind each approved row to the opaque post ID returned when it was created. Never infer a successful match from row order or copy the expected URL, text, time or account out of the scheduler. If the original is unavailable, leave that check unresolved.

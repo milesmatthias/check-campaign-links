@@ -70,6 +70,19 @@ gh skill install milesmatthias/check-campaign-links check-campaign-links@v0.2.1 
 
 [Several GitHub CLI targets](https://github.com/cli/cli/blob/v2.106.0/internal/skills/registry/registry.go) use the same project folder, including Codex, Copilot, Cline and OpenCode. Other agents working in the same project may see this copy. For a remote agent, provide access to the skill separately under your workspace policy.
 
+## OpenClaw
+
+OpenClaw [reads skills from a workspace](https://docs.openclaw.ai/tools/skills). Use one copy in a project you control. Extract the verified [skill ZIP](https://github.com/milesmatthias/check-campaign-links/releases/download/v0.2.1/check-campaign-links.zip) under `skills/` in the active workspace. If you already put it in `.agents/skills/` above, keep that copy instead. The workspace's `skills/` takes precedence when both exist.
+
+From that workspace, check that `check-campaign-links` is eligible in the list. Run the offline demo separately to check Python and the bundled files.
+
+```sh
+openclaw skills list --json
+python3 -B skills/check-campaign-links/scripts/campaign_cli.py demo
+```
+
+For the shared project path, use `.agents/skills/check-campaign-links/scripts/campaign_cli.py` in the second command. An eligible skill still needs Python and access to the files in the agent's execution environment. Keep the existing sandbox and approval settings. Neither command needs a posting account.
+
 ## Gemini CLI
 
 Use the Git repository as the extension source. The extension bundles the skill with no startup hook or remote server.
