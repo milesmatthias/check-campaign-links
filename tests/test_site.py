@@ -103,7 +103,8 @@ class StaticDiscovery(unittest.TestCase):
                 elif value.startswith("#"):
                     self.assertIn(url.fragment, ids)
                 elif value != "/":
-                    self.assertTrue((self.product / value).is_file())
+                    item = self.product / value
+                    self.assertTrue((item / "index.html" if value.endswith("/") else item).is_file())
         app, = [json.loads(t) for t in self.page.text if '"@context"' in t]
         server = json.loads((self.product / "server.json").read_bytes())
         self.assertEqual(app["softwareVersion"], server["version"])
@@ -112,6 +113,39 @@ class StaticDiscovery(unittest.TestCase):
         for word in ("fetch(", "sendBeacon", "XMLHttpRequest", "localStorage", "cookie", "WebSocket"):
             self.assertNotIn(word, script)
         self.assertIn("default-src 'none'", (self.path / "_headers").read_text())
+
+    def test_answer_pages_and_replays(self):
+        base = self.product / "postiz-empty-reply"
+        for folder in (base, self.product / "bluesky-retry"):
+            page = Page()
+            page.feed((folder / "index.html").read_text())
+            for tag, attrs in page.tags:
+                self.assertNotIn(tag, {"iframe", "form", "script", "input"})
+                link = attrs.get("href")
+                if not link or link == "/" or link.startswith("https://"):
+                    continue
+                dest = folder / link
+                self.assertTrue(dest.resolve().is_relative_to(self.product.resolve()))
+                self.assertTrue((dest / "index.html" if link.endswith("/") else dest).is_file())
+            self.assertTrue(any(a.get("href") == folder.name + "/" for t, a in self.page.tags if t == "a"))
+        before = json.loads((base / "empty-reply.json").read_bytes())
+        after = json.loads((base / "restored-reply.json").read_bytes())
+        self.assertEqual(before["approved"], after["approved"])
+        self.assertEqual(before["response"], after["previous"]["response"])
+        held = json.loads((base / "empty-reply-result.json").read_bytes())
+        self.assertEqual(held["ids_by_decision"]["hold"], ["intro", "reply"])
+        self.assertEqual(held["exceptions"]["expected_url_absent"], ["reply"])
+        fixed = json.loads((base / "restored-reply-result.json").read_bytes())
+        self.assertEqual(fixed["recheck"]["changes"]["no_longer_flagged"], ["intro", "reply"])
+        self.assertEqual(fixed["ids_by_decision"]["match"], ["intro", "reply"])
+        data = json.loads((self.product / "bluesky-retry/bluesky-records.json").read_bytes())
+        record = data["response"]["posts"][1]["record"]
+        facet, = record["facets"]
+        index = facet["index"]
+        self.assertEqual(record["text"].encode()[index["byteStart"]:index["byteEnd"]], b"Read the news")
+        self.assertTrue(facet["features"][0]["uri"].endswith("utm_campaign=fall"))
+        bsky = json.loads((self.product / "bluesky-retry/bluesky-records-result.json").read_bytes())
+        self.assertEqual(bsky["ids_by_result"], {"observed":["C01"], "different":["C02"], "unresolved":["C03"]})
 
     def test_claims_match_the_fictional_workflows(self):
         calendar = json.loads(subprocess.check_output([

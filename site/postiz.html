@@ -1,0 +1,35 @@
+<p class="lead">Check the saved reply before you resend the thread. If a reply held only a link and the stored copy lost that link, X may receive an empty post. The parent could already be live.</p>
+    <blockquote>“One of the posts in this thread has no text or media.”</blockquote>
+    <p>An <a href="https://bluhook.com/log/x-posts-lost-their-links">operator documented this error</a> after scheduling a URL in a reply. In a <a href="https://github.com/gitroomhq/postiz-app/issues/1939">separate Postiz report</a>, turning off <code>shortLink</code> did not preserve the URL. Check your own deployment before assuming a cause.</p>
+
+    <section>
+      <h2>Which post should the agent hold?</h2>
+      <p>In this fictional thread, the parent promises a menu and the reply should link to it. They share a group so the checker can flag both together. The saved rows arrive in reverse order.</p>
+      <article>
+        <h3>Before the correction</h3>
+        <dl>
+          <dt>Parent</dt><dd>Find the full menu in the reply.</dd>
+          <dt>Approved reply</dt><dd>https://example.org/menu?utm_source=x</dd>
+          <dt>Saved reply</dt><dd><mark>""</mark></dd>
+        </dl>
+        <p><strong>Hold both rows.</strong> The reply lost its URL. The parent still has the right text, but it points to an empty reply.</p>
+      </article>
+    </section>
+
+    <section>
+      <h2>Reproduce the failure and the fix</h2>
+      <p>Save the <a href="https://github.com/milesmatthias/check-campaign-links/releases/download/v0.2.0/check-campaign-links.pyz">Python command</a> and verify its <a href="https://github.com/milesmatthias/check-campaign-links/releases/download/v0.2.0/SHA256SUMS">release checksum</a>. Download both examples to the same folder.</p>
+      <h3>1. Check the <a href="empty-reply.json" download>empty reply</a></h3>
+      <pre><code>python3 check-campaign-links.pyz queue --strict &lt; empty-reply.json</code></pre>
+      <p>Expect exit 1. In the <a href="empty-reply-result.json">expected JSON</a>, <code>ids_by_decision.hold</code> contains <code>intro</code> and <code>reply</code>. This is one missing link affecting two posts.</p>
+      <h3>2. Check the <a href="restored-reply.json" download>restored reply</a></h3>
+      <pre><code>python3 check-campaign-links.pyz queue --strict &lt; restored-reply.json</code></pre>
+      <p>Expect exit 0. The <a href="restored-reply-result.json">second result</a> places both IDs in <code>recheck.changes.no_longer_flagged</code>. The approval and IDs stayed the same. Only the saved evidence changed.</p>
+      <p>MCP clients can pass each input object to <code>audit_postiz_queue</code>. The strict exit codes apply to the command line.</p>
+    </section>
+
+    <section>
+      <h2>What to check in a real thread</h2>
+      <p>Compare your independent approval with the saved <a href="https://docs.postiz.com/public-api/posts/list">Postiz rows</a>. Match stable post IDs, including each dependent reply. Confirm the account, channel, time, queue state, text and exact destination. If the scheduler does not expose the required IDs, leave the comparison unresolved.</p>
+      <p>The tool checks plain text and the supplied URL. It cannot check attached media, explain a platform policy or establish delivery. If a send already began, check each original record before considering another send.</p>
+    </section>

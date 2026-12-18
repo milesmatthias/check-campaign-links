@@ -1,7 +1,11 @@
 """Build a static product page and self-contained Agent Skills indexes. No deployment."""
 import argparse
+from copy import deepcopy
 import json
 from pathlib import Path
+from string import Template
+import subprocess
+import sys
 
 import package
 
@@ -30,6 +34,43 @@ def public_file(name):
     return path.read_bytes()
 
 
+def example(directory, filename, payload, mode, expected_code):
+    command = [sys.executable, "-B", "-S", str(package.ROOT / "campaign.py"), mode, "--strict"]
+    output = subprocess.run(command, input=json.dumps(payload).encode(), capture_output=True, timeout=15)
+    if output.returncode != expected_code:
+        raise ValueError("Check the example and update the guide before releasing")
+    result = json.loads(output.stdout)
+    if result.get("retry_authorized") is not False or result.get("time_basis") != "supplied":
+        raise ValueError("Expected a historical read-only example")
+    put_json(directory / (filename + ".json"), payload)
+    put_json(directory / (filename + "-result.json"), result)
+
+
+def guides(page):
+    template = Template(public_file("site/guide.html").decode())
+    pages = (
+        ("postiz", "postiz-empty-reply", "Why did Postiz lose the link in my X reply?",
+         "Check an empty X reply in a saved Postiz thread. Two example files show how to catch the missing link and verify a correction."),
+        ("bluesky", "bluesky-retry", "Should I retry a failed Bluesky post?",
+         "Check a known AT URI before retrying. Replay a sender error, a changed campaign tag and an unresolved post with sample Bluesky records."),
+    )
+    for key, slug, title, description in pages:
+        html = template.substitute(title=title, description=description, slug=slug,
+                                   body=public_file("site/" + key + ".html").decode().strip())
+        put_file(page / slug / "index.html", html.encode())
+    initial = json.loads(public_file("examples/empty-reply.json"))
+    fixed = deepcopy(initial)
+    fixed["previous"] = {"as_of": initial["as_of"], "response": initial["response"]}
+    fixed["as_of"] = "2026-09-10T12:05:00Z"
+    original, = (r for r in initial["approved"] if r["id"] == "reply")
+    row, = (r for r in fixed["response"]["posts"] if r["id"] == "reply")
+    row["content"] = original["text"]
+    example(page / "postiz-empty-reply", "empty-reply", initial, "queue", 1)
+    example(page / "postiz-empty-reply", "restored-reply", fixed, "queue", 0)
+    example(page / "bluesky-retry", "bluesky-records",
+            json.loads(public_file("skills/" + NAME + "/references/receipts.json")), "receipts", 1)
+
+
 def build(output):
     # Never mix local artifacts, credentials or stale archives into a publishable tree.
     output.mkdir(parents=True, exist_ok=False)
@@ -37,6 +78,7 @@ def build(output):
     for name in STATIC:
         put_file(page / Path(name).name, public_file(name))
     put_file(output / "_headers", public_file("site/_headers"))
+    guides(page)
     skill = package.skill_files()
     front = skill["SKILL.md"].decode("utf-8").split("---", 2)[1].splitlines()
     name, = [s.removeprefix("name: ") for s in front if s.startswith("name: ")]

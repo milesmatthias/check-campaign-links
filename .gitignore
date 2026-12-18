@@ -14,6 +14,7 @@ local/
 *.json
 !examples/postiz-list.json
 !examples/queue-63.json
+!examples/empty-reply.json
 !examples/queue-report.json
 !skills/check-campaign-links/references/queue.json
 !skills/check-campaign-links/references/receipts.json

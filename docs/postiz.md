@@ -4,6 +4,8 @@ If you see “One of the posts in this thread has no text or media”, check whe
 
 Turning off short links and preserving a destination are separate settings. A [workspace operator](https://github.com/gitroomhq/postiz-app/issues/1939#issuecomment-5473740244) reported lost links in 12 of 20 posts. An [MCP user](https://github.com/gitroomhq/postiz-app/issues/1939#issuecomment-5488720716) found the loss in stored content. A [maintainer](https://github.com/gitroomhq/postiz-app/issues/1939#issuecomment-5920249400) attributed the behavior to linked-post costs. These are historical reports. Check your actual deployment and saved content.
 
+[Replay a missing reply and its correction](https://softwarebymiles.com/check-campaign-links/postiz-empty-reply/). The two snapshots share one approval. The example includes both JSON results for testing a CLI or MCP client.
+
 ## Inspect the saved batch
 
 1. Retrieve the original approval independently. Include the required URL with the intended UTM parameters, time with offset, account, platform and approved text. Use the stable ID returned when the scheduler created the row.

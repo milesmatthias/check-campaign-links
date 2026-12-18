@@ -1,0 +1,46 @@
+{
+  "as_of": "2026-09-10T12:00:00Z",
+  "approved": [
+    {
+      "id": "intro",
+      "account": "shop",
+      "provider": "x",
+      "at": "2026-09-11T12:00:00Z",
+      "text": "Find the full menu in the reply.",
+      "group": "menu"
+    },
+    {
+      "id": "reply",
+      "account": "shop",
+      "provider": "x",
+      "at": "2026-09-11T12:01:00Z",
+      "text": "https://example.org/menu?utm_source=x",
+      "url": "https://example.org/menu?utm_source=x",
+      "group": "menu"
+    }
+  ],
+  "response": {
+    "posts": [
+      {
+        "id": "reply",
+        "content": "",
+        "publishDate": "2026-09-11T12:01:00Z",
+        "state": "QUEUE",
+        "integration": {
+          "id": "shop",
+          "providerIdentifier": "x"
+        }
+      },
+      {
+        "id": "intro",
+        "content": "Find the full menu in the reply.",
+        "publishDate": "2026-09-11T12:00:00Z",
+        "state": "QUEUE",
+        "integration": {
+          "id": "shop",
+          "providerIdentifier": "x"
+        }
+      }
+    ]
+  }
+}

@@ -4,6 +4,8 @@
 
 Keep the independent approval and the exact platform record ID for each attempt. With no ID or conflicting IDs, report the evidence gap. Do not bind to the first similar post in a feed.
 
+[Run the three Bluesky cases with a known result](https://softwarebymiles.com/check-campaign-links/bluesky-retry/). The example includes the sender error, a changed underlying UTM tag and an absent record.
+
 ## Check a Bluesky record offline
 
 Use a redacted copy of an existing [getPosts response](https://github.com/bluesky-social/atproto/blob/main/packages/bsky/src/api/app/bsky/feed/getPosts.ts). Keep the approved account DID, post URI, expected time window and exact destination. The [sample](../skills/check-campaign-links/references/receipts.json) uses three invented attempts.

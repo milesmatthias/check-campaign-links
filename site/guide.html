@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>$title · Check Campaign Links</title>
+  <meta name="description" content="$description">
+  <link rel="canonical" href="https://softwarebymiles.com/check-campaign-links/$slug/">
+  <link rel="icon" href="../icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="alternate" type="text/plain" title="Short guide for agents" href="../llms.txt">
+  <link rel="alternate" type="application/json" title="Agent skills index" href="../.well-known/agent-skills/index.json">
+  <meta property="og:title" content="$title">
+  <meta property="og:description" content="$description">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://softwarebymiles.com/check-campaign-links/$slug/">
+  <meta property="og:image" content="https://softwarebymiles.com/check-campaign-links/icon.png">
+</head>
+<body>
+  <header>
+    <a class="brand" href="../">Check Campaign Links</a>
+    <a href="https://github.com/milesmatthias/check-campaign-links">View source <span aria-hidden="true">↗</span></a>
+  </header>
+  <main class="answer">
+    <h1>$title</h1>
+    $body
+    <section>
+      <h2>Use the check in your own workflow</h2>
+      <p>Keep the approved original separate. Work with redacted files and verified IDs. For a current decision, add <code>--fresh-within</code> followed by your limit in minutes. The examples show historical snapshots.</p>
+      <p>Runs offline with Python 3.10+. The checker never sends a post, visits a link or reports a result.</p>
+      <nav aria-label="Next steps">
+        <a href="https://github.com/milesmatthias/check-campaign-links/blob/main/skills/check-campaign-links/references/guide.md">Input guide</a>
+        <a href="https://github.com/milesmatthias/check-campaign-links/blob/main/docs/agents.md">Install the agent skill</a>
+        <a href="https://github.com/milesmatthias/check-campaign-links/blob/main/docs/mcp.md">Set up local MCP</a>
+      </nav>
+    </section>
+  </main>
+  <footer>
+    <a href="../">All examples</a>
+    <a href="../llms.txt">Guide for agents</a>
+    <a href="https://github.com/milesmatthias/check-campaign-links/releases/tag/v0.2.0">Release 0.2.0</a>
+    <a href="/">Software by Miles</a>
+  </footer>
+</body>
+</html>

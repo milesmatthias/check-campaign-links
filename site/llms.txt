@@ -8,6 +8,11 @@
 - [Bluesky retry check](https://github.com/milesmatthias/check-campaign-links/blob/main/docs/retry.md) checks known AT URIs against supplied records. An error can accompany a published post. An absent record does not authorize a retry. Use `receipts` or the `check_bluesky_records` MCP tool.
 - [Input fields](https://github.com/milesmatthias/check-campaign-links/blob/main/skills/check-campaign-links/references/guide.md) include examples, limits and freshness rules. A matched queue is not proof of delivery or a working URL.
 
+## Replay a failure offline
+
+- [Empty X reply after Postiz removed a link](https://softwarebymiles.com/check-campaign-links/postiz-empty-reply/) includes before and after inputs for `audit_postiz_queue` and both expected results. Holding a dependent parent and reply counts as one missing link.
+- [Should I retry a failed Bluesky post?](https://softwarebymiles.com/check-campaign-links/bluesky-retry/) supplies input and expected output for `check_bluesky_records`. One ID matches despite a sender error, one underlying URL changed and one remains unresolved.
+
 ## Files
 
 - [Agent skill index](https://softwarebymiles.com/check-campaign-links/.well-known/agent-skills/index.json) with a SHA-256 digest and a flat ZIP containing SKILL.md, scripts and references.
