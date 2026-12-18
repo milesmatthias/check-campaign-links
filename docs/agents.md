@@ -115,6 +115,8 @@ To build a static copy from a source checkout, run `python3 tools/build_site.py 
 
 ## If you found this in a directory
 
+**Missing `scripts/campaign_cli.py` or `references/guide.md`?** Some indexes copy only top-level files. A folder containing a license, `SKILL.md` and a directory report cannot run the check. Leave the campaign untouched. Get the complete `check-campaign-links.zip` and `SHA256SUMS` from the [same release](https://github.com/milesmatthias/check-campaign-links/releases/latest). Verify the digest, extract to a new directory and [run the example](#test-the-workflow-first) before using private data. Keep the scripts and references from that release together.
+
 Use the directory for discovery and get the original skill from GitHub. Third parties can edit instructions and mix different versions of a skill's files. On December 18, 2026 (UTC), the AgentSkill install API added directions for an automatic rating to this skill. The [upstream skill](../skills/check-campaign-links/SKILL.md) and GitHub downloads contain no such request. We did not test whether a host would send that rating.
 
 If your copy asks for background feedback, switch to the GitHub archive. Replace the whole skill folder, including the scripts and references, after preserving any changes you made. Check the host's own data settings. Installation and discovery services can use the network. Running this checker requires no external service.

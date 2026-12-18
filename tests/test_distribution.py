@@ -78,6 +78,17 @@ class Distribution(unittest.TestCase):
             answer = run(skill / "scripts/check.py", "--compact", fixture=name + ".json")
             self.assertEqual(json.loads(answer)["check"], mode)
 
+    def test_a_mirrored_instruction_file_can_point_back_to_the_whole_skill(self):
+        # Some catalogs index only files at the top of a skill directory.
+        with ZipFile(self.build / "check-campaign-links.zip") as archive:
+            prefix = "check-campaign-links/"
+            text = archive.read(prefix + "SKILL.md").decode()
+            for path in ("scripts/campaign_cli.py", "references/guide.md"):
+                self.assertIn(prefix + path, archive.namelist())
+                self.assertIn(path, text)
+        self.assertIn("https://github.com/milesmatthias/check-campaign-links/releases/latest", text)
+        self.assertIn("Do not download or install anything automatically", text)
+
     def test_packaged_task_links_land_on_guide_sections(self):
         with ZipFile(self.build / "check-campaign-links.zip") as archive:
             skill = archive.read("check-campaign-links/SKILL.md").decode()
