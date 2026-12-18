@@ -2,11 +2,12 @@
 
 ## Start with the offline demo
 
-Use Python 3.10 or later. In the folder containing the [single-file command](https://github.com/milesmatthias/check-campaign-links/releases/download/v0.2.1/check-campaign-links.pyz), run `python3 check-campaign-links.pyz demo`. The fictional queue should flag row02 for a missing URL. The Bluesky example should show C01 as observed despite a sender error. No credentials are needed.
+Use Python 3.10 or later. In the folder containing the [single-file command](https://github.com/milesmatthias/check-campaign-links/releases/download/v0.3.0/check-campaign-links.pyz), run `python3 check-campaign-links.pyz demo`. The fictional queue should flag row02 for a missing URL. The Bluesky example should show C01 as observed despite a sender error. No credentials are needed.
 
 | Symptom | What to check |
 |---|---|
-| Your host only sees instructions | The skill needs its scripts and references. Use the [complete package](https://github.com/milesmatthias/check-campaign-links/blob/main/docs/agents.md). A host without Python or file access cannot execute the checks. |
+| Your approval is a CSV | Use the [calendar skill](docs/calendar.md). Run `python3 -I -B -S audit_calendar.py --demo` from its directory. Expect one match and three holds. |
+| Your host only sees instructions | Check that you have `audit_calendar.py` for CSV, or the scripts and references for combined JSON. Use the [complete package](https://github.com/milesmatthias/check-campaign-links/blob/main/docs/agents.md). A host without Python or file access cannot execute the checks. |
 | A strict command exits 1 | Read the findings. Compare the returned IDs with the [two snapshot example](https://softwarebymiles.com/check-campaign-links/postiz-empty-reply/). |
 | The command rejects the input | Check required fields, unique IDs, time offsets and redaction in the [input guide](https://github.com/milesmatthias/check-campaign-links/blob/main/skills/check-campaign-links/references/guide.md). Use the original approval. |
 | A current check cannot use the evidence | Verify the local clock, the observation time and freshness limit. Obtain a current snapshot. Never replace an old timestamp to force a match. |

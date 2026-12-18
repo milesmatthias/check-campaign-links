@@ -1,7 +1,7 @@
 {
   "name": "check-campaign-links",
-  "version": "0.2.1",
-  "description": "Compare approved posts with a saved Postiz queue for missing links, changed UTM tags or wrong accounts. Check Bluesky records before retrying. Offline with Python 3.10+.",
+  "version": "0.3.0",
+  "description": "Compare a saved Postiz queue with CSV or JSON approvals for missing links, UTM changes and wrong accounts. Check Bluesky records before retrying. Offline with Python 3.10+.",
   "author": {
     "name": "Miles Matthias"
   },

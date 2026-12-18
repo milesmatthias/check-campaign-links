@@ -1,10 +1,10 @@
 # Audit scheduled posts from a CSV calendar and a Postiz export
 
-Use this example when you already have a calendar and a redacted copy of the saved posts. It checks exact links, the intended profile, platform, time, state and text without uploading either file. Use Python 3.10+ with the standard library. The v0.2.1 plugin and command accept [combined JSON](../skills/check-campaign-links/references/guide.md). The calendar skill on the main branch reads the two separate files.
+Use this example when you already have a calendar and a redacted copy of the saved posts. It checks exact links, the intended profile, platform, time, state and text without uploading either file. Use Python 3.10+ with the standard library. The `audit-postiz-queue` skill reads the two files directly. The [portable plugin](agents.md#chatgpt-web-and-portable-plugins) includes both skills. The `queue` command and local MCP tool take [combined JSON](../skills/check-campaign-links/references/guide.md).
 
 ## Use the calendar skill
 
-Review the [instructions](../calendar/skills/audit-postiz-queue/SKILL.md) and [one Python file](../calendar/skills/audit-postiz-queue/audit_calendar.py). Both live at the top of the skill directory. Even if you have only the Python file, `python3 -I -B -S audit_calendar.py --demo` runs the same four fictional rows locally. If you have only the instructions, the check cannot run.
+Download the [calendar skill ZIP](https://github.com/milesmatthias/check-campaign-links/releases/download/v0.3.0/audit-postiz-queue.zip), verify its SHA-256 against the [release checksums](https://github.com/milesmatthias/check-campaign-links/releases/download/v0.3.0/SHA256SUMS) and extract it into a new directory. Review the [instructions](../skills/audit-postiz-queue/SKILL.md) and [one Python file](../skills/audit-postiz-queue/audit_calendar.py). Both live at the top of the skill directory. Even if you have only the Python file, `python3 -I -B -S audit_calendar.py --demo` runs the same four fictional rows locally. If you have only the instructions, the check cannot run.
 
 With a recent [GitHub CLI](https://cli.github.com/manual/gh_skill_preview), preview the skill first. The second command installs it for the current Codex project.
 
@@ -13,7 +13,7 @@ gh skill preview milesmatthias/check-campaign-links audit-postiz-queue
 gh skill install milesmatthias/check-campaign-links audit-postiz-queue --agent codex --scope project
 ```
 
-For a fixed version, append `@COMMIT_SHA` to the skill name in both commands, using the full commit ID you reviewed. Alternatively copy the complete [skill folder](https://github.com/milesmatthias/check-campaign-links/tree/main/calendar/skills/audit-postiz-queue) to a host that supports Agent Skills. No plugin or scheduler credentials are needed.
+For a fixed version, append `@COMMIT_SHA` to the skill name in both commands, using the full commit ID you reviewed. Alternatively copy the complete [skill folder](https://github.com/milesmatthias/check-campaign-links/tree/main/skills/audit-postiz-queue) to a host that supports Agent Skills. No plugin or scheduler credentials are needed.
 
 ## Try a week of posts
 

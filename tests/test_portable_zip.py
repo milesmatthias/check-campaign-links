@@ -35,10 +35,13 @@ class PortableZip(unittest.TestCase):
             prefix = "skills/" + package.NAME + "/"
             with ZipFile(downloadable) as archive:
                 content = package.skill_files()
-                self.assertCountEqual(archive.namelist(), [prefix + k for k in content] + [
+                calendar = {"skills/" + package.CALENDAR + "/" + k: v for k, v in package.calendar_files().items()}
+                self.assertCountEqual(archive.namelist(), [prefix + k for k in content] + list(calendar) + [
                     "plugin.json", "LICENSE", "SUPPORT.md", "PRIVACY.md", "assets/icon.png"])
                 for name, body in content.items():
                     self.assertEqual(archive.read(prefix + name), body)
+                for name, body in calendar.items():
+                    self.assertEqual(archive.read(name), body)
                 manifest = json.loads(archive.read("plugin.json"))
                 self.assertFalse(set(manifest) & {"mcpServers", "hooks", "agents", "commands"})
                 self.assertEqual(manifest["name"], package.NAME)
@@ -60,4 +63,7 @@ class PortableZip(unittest.TestCase):
                 report = json.loads(response)
                 self.assertIn(test_id, report[field][category])
                 self.assertFalse(report["retry_authorized"])
-            self.assertFalse(list(skill.rglob("*.sqlite3")))
+            output = subprocess.check_output([sys.executable, "-I", "-B", "-S", "audit_calendar.py", "--demo"],
+                                             cwd=skill.parent / package.CALENDAR, timeout=8)
+            self.assertEqual(json.loads(output)["counts"], {"hold": 3, "match": 1, "review": 0})
+            self.assertFalse(list(skill.parent.rglob("*.sqlite3")))

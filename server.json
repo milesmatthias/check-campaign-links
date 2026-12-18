@@ -3,7 +3,7 @@
   "name": "io.github.milesmatthias/check-campaign-links",
   "title": "Check Campaign Links",
   "description": "Audit saved Postiz queues and check known Bluesky records before retrying. Offline Python tools.",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "repository": {
     "url": "https://github.com/milesmatthias/check-campaign-links",
     "source": "github"
@@ -11,8 +11,8 @@
   "packages": [
     {
       "registryType": "mcpb",
-      "identifier": "https://github.com/milesmatthias/check-campaign-links/releases/download/v0.2.1/check-campaign-links.mcpb",
-      "fileSha256": "31e5e9cf4233c0cee77dfbb37dedadd2acb1cde46dbf120083fc9db99aad1cbb",
+      "identifier": "https://github.com/milesmatthias/check-campaign-links/releases/download/v0.3.0/check-campaign-links.mcpb",
+      "fileSha256": "8006b0915e410ae1eead116bc60510ced3dcfc87c65d8f774d67b233bab6c4c6",
       "transport": {
         "type": "stdio"
       }

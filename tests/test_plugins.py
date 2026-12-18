@@ -1,4 +1,4 @@
-"""Each plugin distribution must expose the same read-only skill."""
+"""Each plugin distribution must expose the same read-only skills."""
 import json
 from pathlib import Path
 import struct
@@ -21,8 +21,8 @@ class Plugins(unittest.TestCase):
             self.assertEqual({k: plugin[k] for k in base}, base)
             self.assertFalse(set(plugin) & {"hooks", "mcpServers", "skills"})
         self.assertEqual(set(read("plugin.json")["extensions"]["com.openai"]), {"interface"})
-        self.assertEqual([p.parent.name for p in (ROOT / "skills").glob("*/SKILL.md")],
-                         [base["name"]])
+        self.assertCountEqual([p.parent.name for p in (ROOT / "skills").glob("*/SKILL.md")],
+                              [base["name"], "audit-postiz-queue"])
         self.assertTrue((ROOT / "skills" / base["name"] / "scripts" / "campaign_cli.py").is_file())
 
     def test_marketplaces(self):

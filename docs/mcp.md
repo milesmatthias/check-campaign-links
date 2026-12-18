@@ -9,7 +9,7 @@ Use these two local tools when an agent can call MCP tools and you already have 
 
 ## Connect a local client
 
-Download the [Python command](https://github.com/milesmatthias/check-campaign-links/releases/download/v0.2.1/check-campaign-links.pyz). Review the [source](../skills/check-campaign-links/scripts/offline_mcp.py) and verify the [checksums](https://github.com/milesmatthias/check-campaign-links/releases/download/v0.2.1/SHA256SUMS). The command needs Python 3.10+ and no third-party dependencies. Use an absolute path in your client's local stdio configuration. Replace `python3` with your Python executable if necessary.
+Download the [Python command](https://github.com/milesmatthias/check-campaign-links/releases/download/v0.3.0/check-campaign-links.pyz). Review the [source](../skills/check-campaign-links/scripts/offline_mcp.py) and verify the [checksums](https://github.com/milesmatthias/check-campaign-links/releases/download/v0.3.0/SHA256SUMS). The command needs Python 3.10+ and no third-party dependencies. Use an absolute path in your client's local stdio configuration. Replace `python3` with your Python executable if necessary.
 
 ```json
 {
@@ -22,7 +22,7 @@ Download the [Python command](https://github.com/milesmatthias/check-campaign-li
 }
 ```
 
-From a checkout the equivalent command is `python3 -I -B -S campaign.py mcp`. Start it from your client. It waits for protocol messages and exits when the input stream closes. Clients that accept Python MCP bundles can instead open the [MCPB download](https://github.com/milesmatthias/check-campaign-links/releases/download/v0.2.1/check-campaign-links.mcpb). A client may restrict unsigned bundles. Keep your client's trust policy intact.
+From a checkout the equivalent command is `python3 -I -B -S campaign.py mcp`. Start it from your client. It waits for protocol messages and exits when the input stream closes. Clients that accept Python MCP bundles can instead open the [MCPB download](https://github.com/milesmatthias/check-campaign-links/releases/download/v0.3.0/check-campaign-links.mcpb). A client may restrict unsigned bundles. Keep your client's trust policy intact.
 
 ## Try one post
 

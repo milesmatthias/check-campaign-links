@@ -52,7 +52,9 @@ class StaticDiscovery(unittest.TestCase):
             file, twin = (base / folder / "index.json" for base in roots)
             self.assertEqual(file.read_bytes(), twin.read_bytes())
             index = json.loads(file.read_bytes())
-            skill, = index["skills"]
+            expected = [package.NAME] if folder == "skills" else [package.NAME, package.CALENDAR]
+            self.assertEqual([x["name"] for x in index["skills"]], expected)
+            skill = index["skills"][0]
             self.assertEqual(skill["name"], package.NAME)
             self.assertIn("description: " + skill["description"], data["SKILL.md"].decode())
             if folder == "skills":
@@ -82,6 +84,23 @@ class StaticDiscovery(unittest.TestCase):
             cwd=self.path.parent / "demo", timeout=15)
         self.assertIn(b"row02  hold", output)
         self.assertIn(b"C01    observed", output)
+
+    def test_calendar_discovery_is_self_contained(self):
+        index = json.loads((self.path / ".well-known/agent-skills/index.json").read_bytes())
+        entry = index["skills"][1]
+        data = package.calendar_files()
+        self.assertIn("description: " + entry["description"], data["SKILL.md"].decode())
+        self.assertEqual(entry["type"], "archive")
+        url = urlparse(entry["url"])
+        self.assertEqual((url.scheme, url.netloc), ("https", "softwarebymiles.com"))
+        path = self.path / url.path.lstrip("/")
+        digest = sha256(path.read_bytes()).hexdigest()
+        self.assertEqual(entry["digest"], "sha256:" + digest)
+        self.assertEqual(path.name, package.CALENDAR + "-" + digest + ".zip")
+        with ZipFile(path) as z:
+            self.assertCountEqual(z.namelist(), data)
+            for name in z.namelist():
+                self.assertEqual(z.read(name), data[name])
 
     def test_page_links_and_privacy(self):
         ids = [attrs["id"] for tag, attrs in self.page.tags if "id" in attrs]

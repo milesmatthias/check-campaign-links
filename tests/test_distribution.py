@@ -30,7 +30,7 @@ class Distribution(unittest.TestCase):
         lines = (self.build / "SHA256SUMS").read_text().splitlines()
         self.assertCountEqual([line.split()[1] for line in lines], [
             "check-campaign-links.pyz", "check-campaign-links.zip", "check-campaign-links-plugin.zip",
-            "check-campaign-links.mcpb", "server.json",
+            "check-campaign-links.mcpb", "server.json", "audit-postiz-queue.zip",
         ])
         for line in lines:
             digest, name = line.split()
@@ -88,6 +88,15 @@ class Distribution(unittest.TestCase):
                 self.assertIn(path, text)
         self.assertIn("https://github.com/milesmatthias/check-campaign-links/releases/latest", text)
         self.assertIn("Do not download or install anything automatically", text)
+
+    def test_calendar_zip_in_an_empty_directory(self):
+        with ZipFile(self.build / "audit-postiz-queue.zip") as archive:
+            self.assertCountEqual(archive.namelist(), ["audit-postiz-queue/" + k for k in package.calendar_files()])
+            archive.extractall(self.directory)
+        skill = self.directory / package.CALENDAR
+        result = subprocess.check_output([sys.executable, "-I", "-B", "-S", "audit_calendar.py", "--demo"],
+                                         cwd=skill, stdin=subprocess.DEVNULL, timeout=10)
+        self.assertEqual(json.loads(result)["ids_by_decision"]["hold"], ["P01", "P02", "P04"])
 
     def test_packaged_task_links_land_on_guide_sections(self):
         with ZipFile(self.build / "check-campaign-links.zip") as archive:

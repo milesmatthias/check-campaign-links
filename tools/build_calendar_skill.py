@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 CORE = ROOT / "skills" / "check-campaign-links"
 SCRIPTS = CORE / "scripts"
 EXAMPLES = ROOT / "examples"
-TARGET = ROOT / "calendar" / "skills" / "audit-postiz-queue"
+TARGET = ROOT / "skills" / "audit-postiz-queue"
 
 HEADER = '''"""Audit a CSV calendar and a redacted Postiz queue. Standard library only.
 

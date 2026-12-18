@@ -88,24 +88,25 @@ def build(output):
     plugin_name = NAME + "-plugin.zip"
     plugin_hash = package_plugin.build(page / plugin_name, skill)
     put_file(page / "plugin-sha256.txt", (plugin_hash + "  " + plugin_name + "\n").encode("ascii"))
-    front = skill["SKILL.md"].decode("utf-8").split("---", 2)[1].splitlines()
-    name, = [s.removeprefix("name: ") for s in front if s.startswith("name: ")]
-    desc, = [s.removeprefix("description: ") for s in front if s.startswith("description: ")]
-    if name != NAME or not 1 <= len(desc.strip()) <= 1024:
-        raise ValueError("Check the skill name and description")
-
-    # Discovery readers expect SKILL.md at the ZIP root. A manual install needs its own folder.
     folder = page / "skills"
     folder.mkdir()
-    plain = folder / "skill.zip"
-    digest = package.archive(plain, skill)
-    archive = folder / (NAME + "-" + digest + ".zip")
-    plain.rename(archive)
-    entry = {"name": name, "description": desc}
-    modern = {"$schema": SCHEMA, "skills": [dict(
-        entry, type="archive", url=ORIGIN + "/" + archive.relative_to(output).as_posix(),
-        digest="sha256:" + digest)]}
-    legacy = {"skills": [dict(entry, files=list(skill))]}
+    modern = {"$schema": SCHEMA, "skills": []}
+    for expected, files in ((NAME, skill), (package.CALENDAR, package.calendar_files())):
+        front = files["SKILL.md"].decode("utf-8").split("---", 2)[1].splitlines()
+        name, = [s.removeprefix("name: ") for s in front if s.startswith("name: ")]
+        desc, = [s.removeprefix("description: ") for s in front if s.startswith("description: ")]
+        if name != expected or not 1 <= len(desc.strip()) <= 1024:
+            raise ValueError("Check the skill name and description")
+        # Discovery readers need SKILL.md at the archive root.
+        plain = folder / "skill.zip"
+        digest = package.archive(plain, files)
+        archive = folder / (name + "-" + digest + ".zip")
+        plain.rename(archive)
+        entry = {"name": name, "description": desc}
+        modern["skills"].append(dict(entry, type="archive",
+            url=ORIGIN + "/" + archive.relative_to(output).as_posix(), digest="sha256:" + digest))
+    # The legacy per-file route is specific to the original skill.
+    legacy = {"skills": [dict(name=NAME, description=modern["skills"][0]["description"], files=list(skill))]}
     for base in (output, page):
         well_known = base / ".well-known"
         put_json(well_known / "agent-skills" / "index.json", modern)

@@ -9,6 +9,7 @@ from zipfile import ZipFile, ZipInfo
 ROOT = Path(__file__).resolve().parents[1]
 NAME = "check-campaign-links"
 SKILL = ROOT / "skills" / NAME
+CALENDAR = "audit-postiz-queue"
 SCRIPTS = ("audit_queue.py", "campaign_cli.py", "check.py", "receipts.py", "local_history.py", "offline_mcp.py")
 REFERENCES = (
     "guide.md", "activity.md", "rules.json", "queue.json", "receipts.json",
@@ -28,9 +29,24 @@ def archive(path, contents):
     return sha256(path.read_bytes()).hexdigest()
 
 
+def calendar_files():
+    """This skill deliberately needs only files at the top of its folder."""
+    folder = ROOT / "skills" / CALENDAR
+    files = {}
+    for name in ("SKILL.md", "audit_calendar.py", "LICENSE.txt"):
+        file = folder / name
+        if file.is_symlink() or not file.resolve().is_relative_to((ROOT / "skills").resolve()):
+            raise ValueError("Unexpected calendar path")
+        files[name] = file.read_bytes()
+    if files["LICENSE.txt"] != (ROOT / "LICENSE").read_bytes():
+        raise ValueError("Check the calendar license")
+    return files
+
+
 def plugin(contents):
-    """One self-contained skill with its open plugin manifest and supporting files."""
+    """Two independent skills. No new permissions, hooks or remote servers."""
     files = {"skills/" + NAME + "/" + key: data for key, data in contents.items()}
+    files.update({"skills/" + CALENDAR + "/" + key: data for key, data in calendar_files().items()})
     for name in ("plugin.json", "assets/icon.png", "LICENSE", "PRIVACY.md", "SUPPORT.md"):
         path = ROOT / name
         if path.is_symlink() or not path.resolve().is_relative_to(ROOT):
@@ -99,6 +115,7 @@ def build(output):
     output.mkdir(parents=True, exist_ok=True)
     contents = skill_files()
     skill = {NAME + "/" + name: body for name, body in contents.items()}
+    calendar = {CALENDAR + "/" + name: body for name, body in calendar_files().items()}
     command = {
         name.removeprefix("scripts/"): body for name, body in contents.items()
         if name.startswith(("scripts/", "references/")) or name == "LICENSE.md"
@@ -106,7 +123,7 @@ def build(output):
     command["__main__.py"] = ENTRY
     hashes = []
     for filename, data in [(NAME + ".pyz", command), (NAME + ".zip", skill),
-                           (NAME + "-plugin.zip", plugin(contents))]:
+                           (CALENDAR + ".zip", calendar), (NAME + "-plugin.zip", plugin(contents))]:
         hashes.append(archive(output / filename, data) + "  " + filename)
     mcp = bundle(contents)
     file = NAME + ".mcpb"
