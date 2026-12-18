@@ -75,6 +75,18 @@ class Distribution(unittest.TestCase):
             answer = run(skill / "scripts/check.py", "--compact", fixture=name + ".json")
             self.assertEqual(json.loads(answer)["check"], mode)
 
+    def test_packaged_task_links_land_on_guide_sections(self):
+        with ZipFile(self.build / "check-campaign-links.zip") as archive:
+            skill = archive.read("check-campaign-links/SKILL.md").decode()
+            guide = archive.read("check-campaign-links/references/guide.md").decode()
+        links = re.findall(r"\]\(references/guide\.md#([^)]+)\)", skill)
+        self.assertIn("postiz-audit", links)
+        self.assertIn("bluesky-retry", links)
+        headings = [title.lower().replace(" ", "-")
+                    for title in re.findall(r"^#{2,3} ([A-Za-z ]+)$", guide, re.M)]
+        for target in links:
+            self.assertEqual(headings.count(target), 1, target)
+
     def test_relative_document_links(self):
         files = [ROOT / "README.md", ROOT / "CONTRIBUTING.md", *ROOT.glob("docs/*.md"),
                  *package.SKILL.rglob("*.md")]

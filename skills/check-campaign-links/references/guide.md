@@ -33,9 +33,13 @@ Use `--fresh-within MINUTES` for a current comparison, from 1 to 10,080 minutes.
 
 The underlying `audit_queue.py` and `receipts.py` helpers return just the domain report. The experimental `check.py` handles policy checks. These three lower-level programs do not accept the strict or wall-clock flags.
 
-## Compare an approved batch with a Postiz queue
+## Postiz audit
 
-Run `scripts/audit_queue.py` with the [five-row example](queue.json). Work from two independent inputs. The first is what the person or system actually approved. The second is an existing [list of saved posts](https://docs.postiz.com/public-api/posts/list). Bind each approved row to the opaque post ID returned when it was created. Never infer a successful match from row order or copy the expected URL, text, time or account out of the scheduler. If the original is unavailable, leave that check unresolved.
+Try `python3 scripts/campaign_cli.py queue < references/queue.json` from the skill folder. In the [five-row example](queue.json), hold `row01` for the account and provider, `row02` for the lost link and `row03` for the collapsed paragraphs. Review the encoded space on `row04`. Only `row05` matches. Count each post once even if multiple fields changed.
+
+### Saved Postiz queue
+
+Work from two independent inputs. The first is what the person or system actually approved. The second is an existing [list of saved posts](https://docs.postiz.com/public-api/posts/list). Bind each approved row to the opaque post ID returned when it was created. Never infer a successful match from row order or copy the expected URL, text, time or account out of the scheduler. If the original is unavailable, leave that check unresolved.
 
 - Set `as_of` to the observation time with offset. In `approved`, supply the opaque post `id`, approved destination `account` ID and `provider`, intended publication time `at` with explicit offset, and approved plain `text`. Use the current independently confirmed account mapping. Optional `url` is one exact, visible HTTPS destination as its own whitespace-delimited token. Supply it for every required link. Optional `group` stops an inseparable thread when one member needs review.
 - Build `response.posts` by retaining only `id`, `integration.id`, `integration.providerIdentifier`, `publishDate`, `state` and `content` from the saved copy. Use consistent pseudonyms. Keep layout, whitespace and URLs intact when redacting. Never send the data outside the authorized environment. Only `QUEUE` with a future time is eligible to match. A missing, ambiguous, unassigned or malformed row needs separate confirmation.
@@ -71,9 +75,11 @@ The match requires the same post ID, X integration and exact whitespace-delimite
 
 Use [this summary](forecast.json) for an existing [account forecast](https://opentweet.io/docs/api). Preserve the numeric fields and copy only the pseudonymous IDs from `uncovered_posts` into `uncovered_ids`. When fewer IDs than the count are present the rest stay unidentified. Keep a null `credits_needed` as null. A stated credit need that differs from the uncovered count goes to review. A trial can limit the available remedies. Check the current account rule for what will happen to each affected row. The API example and pricing page describe different windows. A forecast on an old queue cannot promise capacity on a new one.
 
-## Check a Bluesky record before considering a retry
+## Bluesky retry
 
-Use `scripts/receipts.py` and [the three-row example](receipts.json). This is a read of supplied evidence. Never post, follow destinations, log in or request publication rights. A [reported error can accompany a successful post](https://status.buffer.com/incidents/01JAVBJ182RAX73DFSZG91BH46). No action is ever authorized by this script.
+Try `python3 scripts/campaign_cli.py receipts < references/receipts.json` from the skill folder. In the [three-row example](receipts.json), `C01` has a matching record despite a sender error. Avoid a duplicate. Inspect the changed destination for `C02`. Ask for fresh evidence for `C03` because a missing record cannot establish failure.
+
+This is a read of supplied evidence. Never post, follow destinations, log in or request publication rights. A [reported error can accompany a successful post](https://status.buffer.com/incidents/01JAVBJ182RAX73DFSZG91BH46). No action is ever authorized by this script.
 
 1. Supply `as_of` (decision time), `observed_at` (when the source was read), and a freshness limit `max_age_minutes` chosen for this job, 1 to 10,080. Use explicit ISO timestamps with offsets throughout. The script trusts those timestamps. A historical snapshot supports only a historical conclusion. Never use a stale result as the current state.
 2. Supply 1 to 25 `expected` rows from original approvals. Each has a pseudonymous job `id`, approved `account` as a did:plc identifier, inclusive expected creation window `from` and `until`, and exactly one approved HTTPS text-link destination `url`. Optional `text` compares the entire exact expected display string. Optional `media` can be `images` or `video` for a coarse media-kind check only. The displayed label can be shorter than the underlying URL. Do not derive the expected fields from the result you are testing.
@@ -82,6 +88,10 @@ Use `scripts/receipts.py` and [the three-row example](receipts.json). This is a 
 5. Read `ids_by_result` for one outcome per job. The `by_reason` notes can overlap. `observed` means the specified fields matched at the observation time. `different` identifies a conflicting account reference, text or destination. `unresolved` includes stale or incomplete evidence, multiple records, an uncertain time or media type, and multiple or absent structured links. `--counts-only` omits local IDs. One ID can have multiple notes. Output never contains the supplied URLs or copy.
 
 Matching an author's stated creation time is not a delivery timestamp. A match cannot prove reach, correct rendering, correct media bytes, persistence, lack of duplicates, a successful click or conversion. Cards alone cannot satisfy this text-link check. Only a known, unique account and post reference are eligible. Keep checking platform-specific records directly for all other networks.
+
+### UTM tags
+
+Compare the approved URL with the structured link target. A displayed label can hide a different destination. For `C02`, the approved URL ends in `utm_campaign=winter` and the supplied link ends in `utm_campaign=fall`. That difference explains `text_link_changed`. Preserve the original query strings when comparing. A mismatch alone cannot tell you where a redirect leads or which analytics system recorded a visit.
 
 ## Reading the result
 

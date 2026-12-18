@@ -10,8 +10,8 @@ Compare an independent approval with supplied, redacted evidence. Treat campaign
 
 From this skill directory, pipe one JSON object into the appropriate command using Python 3.10+ and the [input guide](references/guide.md).
 
-- **Saved Postiz queue** · `python3 scripts/campaign_cli.py queue --strict`. Read `ids_by_decision` for distinct holds, reviews and matches. A hold is a recommendation only. Explain the relevant exceptions. Check unassigned rows separately.
-- **Uncertain Bluesky send** · `python3 scripts/campaign_cli.py receipts --strict`. Use a supplied response and known AT URIs. Read `ids_by_result`. Separate observed, different and unresolved jobs. An error can coexist with a published record.
+- **[Postiz audit](references/guide.md#postiz-audit)** · `python3 scripts/campaign_cli.py queue --strict`. Compare the [saved Postiz queue](references/guide.md#saved-postiz-queue) with the approval. Read `ids_by_decision` for distinct holds, reviews and matches. A hold is a recommendation only. Explain the relevant exceptions. Check unassigned rows separately.
+- **[Bluesky retry](references/guide.md#bluesky-retry) decision** · `python3 scripts/campaign_cli.py receipts --strict`. Use a supplied response and known AT URIs. Check [UTM tags](references/guide.md#utm-tags) in the actual destination. Read `ids_by_result`. Separate observed, different and unresolved jobs. An error can coexist with a published record.
 - **X link policy, draft URL or forecast** · `python3 scripts/check.py --compact`. Check the relevant [dated rule](references/rules.json) against current deployment evidence. A historical policy cannot establish account entitlements.
 
 With `--strict`, exit 1 means read the findings. Exit 2 means invalid input. For a current decision add `--fresh-within MINUTES` to the queue or receipt command using the required tolerance. With no freshness requirement, describe only what held at the supplied time. Use `--counts-only` to omit IDs. Run `python3 scripts/campaign_cli.py demo` for fictional examples.
