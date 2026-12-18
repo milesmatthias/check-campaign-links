@@ -1,0 +1,131 @@
+"""Verify the publishable, dependency-free Agent Skills distribution and examples."""
+from hashlib import sha256
+from html.parser import HTMLParser
+import json
+from pathlib import Path
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
+import unittest
+from urllib.parse import urlparse
+from zipfile import ZipFile
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+import build_site
+import package
+
+
+class Page(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.tags = []
+        self.text = []
+
+    def handle_starttag(self, tag, attrs):
+        self.tags.append((tag, dict(attrs)))
+
+    def handle_data(self, data):
+        self.text.append(data)
+
+
+class StaticDiscovery(unittest.TestCase):
+    def setUp(self):
+        tmp = TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.path = Path(tmp.name) / "web"
+        self.product = self.path / package.NAME
+        build_site.build(self.path)
+        self.page = Page()
+        self.page.feed((self.product / "index.html").read_text())
+
+    def test_staging_requires_an_empty_destination(self):
+        with self.assertRaises(FileExistsError):
+            build_site.build(self.path)
+        self.assertFalse(any(p.is_symlink() for p in self.path.rglob("*")))
+
+    def test_site_and_path_discovery(self):
+        data = package.skill_files()
+        roots = [self.product / ".well-known", self.path / ".well-known"]
+        for folder in ("skills", "agent-skills"):
+            file, twin = (base / folder / "index.json" for base in roots)
+            self.assertEqual(file.read_bytes(), twin.read_bytes())
+            index = json.loads(file.read_bytes())
+            skill, = index["skills"]
+            self.assertEqual(skill["name"], package.NAME)
+            self.assertIn("description: " + skill["description"], data["SKILL.md"].decode())
+            if folder == "skills":
+                self.assertNotIn("$schema", index)
+                self.assertCountEqual(skill["files"], data.keys())
+                for name in skill["files"]:
+                    for base in roots:
+                        f = base / folder / skill["name"] / name
+                        self.assertEqual(f.read_bytes(), data[name])
+                continue
+            self.assertEqual(index["$schema"], "https://schemas.agentskills.io/discovery/0.2.0/schema.json")
+            self.assertEqual(skill["type"], "archive")
+            uri = urlparse(skill["url"])
+            self.assertEqual((uri.scheme, uri.netloc), ("https", "softwarebymiles.com"))
+            archive = self.path / uri.path.lstrip("/")
+            digest = sha256(archive.read_bytes()).hexdigest()
+            self.assertEqual(skill["digest"], "sha256:" + digest)
+            self.assertIn(digest, archive.name)
+            with ZipFile(archive) as z:
+                self.assertIn("SKILL.md", z.namelist())
+                self.assertCountEqual(z.namelist(), data.keys())
+                for part in z.namelist():
+                    self.assertEqual(z.read(part), data[part])
+                z.extractall(self.path.parent / "demo")
+        output = subprocess.check_output(
+            [sys.executable, "-B", "-S", "scripts/campaign_cli.py", "demo"],
+            cwd=self.path.parent / "demo", timeout=15)
+        self.assertIn(b"row02  hold", output)
+        self.assertIn(b"C01    observed", output)
+
+    def test_page_links_and_privacy(self):
+        ids = [attrs["id"] for tag, attrs in self.page.tags if "id" in attrs]
+        self.assertEqual(len(ids), len(set(ids)))
+        for tag, attrs in self.page.tags:
+            self.assertNotIn(tag, {"iframe", "form", "input", "object", "embed", "base", "img"})
+            if "aria-controls" in attrs:
+                self.assertIn(attrs["aria-controls"], ids)
+            for loc in ("src", "href"):
+                if loc not in attrs:
+                    continue
+                value = attrs[loc]
+                url = urlparse(value)
+                if url.netloc:
+                    self.assertEqual(loc, "href")
+                    self.assertEqual(url.scheme, "https")
+                    self.assertIn(url.netloc, {"github.com", "softwarebymiles.com"})
+                    if "/blob/main/" in value:
+                        self.assertTrue((ROOT / url.path.split("/blob/main/")[1]).is_file())
+                elif value.startswith("#"):
+                    self.assertIn(url.fragment, ids)
+                elif value != "/":
+                    self.assertTrue((self.product / value).is_file())
+        app, = [json.loads(t) for t in self.page.text if '"@context"' in t]
+        server = json.loads((self.product / "server.json").read_bytes())
+        self.assertEqual(app["softwareVersion"], server["version"])
+        self.assertEqual(app["url"], build_site.ORIGIN + "/" + package.NAME + "/")
+        script = (self.product / "examples.js").read_text()
+        for word in ("fetch(", "sendBeacon", "XMLHttpRequest", "localStorage", "cookie", "WebSocket"):
+            self.assertNotIn(word, script)
+        self.assertIn("default-src 'none'", (self.path / "_headers").read_text())
+
+    def test_claims_match_the_fictional_workflows(self):
+        calendar = json.loads(subprocess.check_output([
+            sys.executable, "-B", "examples/audit_calendar.py", "examples/approved.csv",
+            "--as-of", "2026-12-17T18:15:00Z"], input=(ROOT / "examples/postiz-list.json").read_bytes(),
+            cwd=ROOT, timeout=15))
+        self.assertEqual(calendar["exceptions"]["expected_url_absent"], ["P01"])
+        self.assertEqual(calendar["exceptions"]["changed_link_or_wrapper"], ["P04"])
+        self.assertTrue({"P01", "P04"} <= set(calendar["ids_by_decision"]["hold"]))
+        records = (package.SKILL / "references/receipts.json").read_bytes()
+        delivery = json.loads(subprocess.check_output(
+            [sys.executable, "-B", "campaign.py", "receipts"], input=records, cwd=ROOT, timeout=15))
+        self.assertIn("C01", delivery["ids_by_result"]["observed"])
+        self.assertFalse(delivery["retry_authorized"])
+        self.assertIn(("C01", "error"), [(a["id"], a["state"]) for a in json.loads(records)["attempts"]])
+        for expected in ("Hold P01.", "Hold P04.", "C01", "Skip the retry.", "utm_campaign=winter"):
+            self.assertIn(expected, "".join(self.page.text))

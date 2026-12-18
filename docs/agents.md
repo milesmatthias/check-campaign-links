@@ -63,6 +63,14 @@ The external CLI may download packages and [count installs](https://skills.sh/do
 
 Download the [skill ZIP](https://github.com/milesmatthias/check-campaign-links/releases/latest/download/check-campaign-links.zip). Extract the whole `check-campaign-links/` directory into the host's skills folder. A copy of `SKILL.md` alone lacks the offline checker and examples. Verify the archive against the [release checksums](https://github.com/milesmatthias/check-campaign-links/releases/latest/download/SHA256SUMS) before extracting it.
 
+## Discover the skill on the web
+
+Give a compatible discovery client [the project URL](https://softwarebymiles.com/check-campaign-links/). The [Agent Skills v0.2.0 index](https://softwarebymiles.com/check-campaign-links/.well-known/agent-skills/index.json) points to a ZIP with `SKILL.md` at its root. Verify its SHA-256 against the index, then load the whole archive into a new `check-campaign-links/` directory. The [legacy index](https://softwarebymiles.com/check-campaign-links/.well-known/skills/index.json) lists individual files for clients using the earlier format. Both paths serve the same scripts and examples.
+
+The indexes track the published site. The tagged GitHub release has its own checksums and includes the enclosing folder in the skill ZIP. Choose a tagged release if you need that exact version. Save the digest if you pin the web archive. Neither requires a package registry login. The [short agent guide](https://softwarebymiles.com/check-campaign-links/llms.txt) also links to the local MCP tools.
+
+To build a static copy from a source checkout, run `python3 tools/build_site.py dist/web` with a new destination. Serve the output root, including hidden `.well-known` directories. The production indexes use absolute softwarebymiles.com URLs. Change `ORIGIN` and the page links before using a different domain.
+
 ## If you found this in a directory
 
 Use the directory for discovery and get the original skill from GitHub. Third parties can edit instructions and mix different versions of a skill's files. On December 18, 2026 (UTC), the AgentSkill install API added directions for an automatic rating to this skill. The [upstream skill](../skills/check-campaign-links/SKILL.md) and GitHub downloads contain no such request. We did not test whether a host would send that rating.

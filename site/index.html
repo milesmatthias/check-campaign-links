@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Check Campaign Links · Postiz queue audits and Bluesky retry checks</title>
+  <meta name="description" content="Find missing links and changed UTM tags in a saved Postiz queue. Check a Bluesky record before retrying. Free, open-source agent skill, CLI and local MCP server.">
+  <link rel="canonical" href="https://softwarebymiles.com/check-campaign-links/">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <link rel="alternate" type="text/plain" title="Guide for agents" href="llms.txt">
+  <link rel="alternate" type="application/json" title="Agent skills index" href=".well-known/agent-skills/index.json">
+  <meta property="og:title" content="Check Campaign Links">
+  <meta property="og:description" content="Compare a saved Postiz queue with approved posts. Check an uncertain Bluesky send before a retry.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://softwarebymiles.com/check-campaign-links/">
+  <meta property="og:image" content="https://softwarebymiles.com/check-campaign-links/icon.png">
+  <meta property="og:image:alt" content="A check mark between two links">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Check Campaign Links",
+    "url": "https://softwarebymiles.com/check-campaign-links/",
+    "applicationCategory": "DeveloperApplication",
+    "description": "Compare a saved Postiz queue with approved posts and check Bluesky records before retrying.",
+    "operatingSystem": "Cross-platform",
+    "softwareRequirements": "Python 3.10 or later",
+    "softwareVersion": "0.2.0",
+    "license": "https://github.com/milesmatthias/check-campaign-links/blob/main/LICENSE",
+    "downloadUrl": "https://github.com/milesmatthias/check-campaign-links/releases/download/v0.2.0/check-campaign-links.pyz",
+    "offers": {"@type":"Offer","price":"0","priceCurrency":"USD"}
+  }
+  </script>
+  <script defer src="examples.js"></script>
+</head>
+<body>
+  <header>
+    <a class="brand" href="/">Software by Miles</a>
+    <a href="https://github.com/milesmatthias/check-campaign-links">View source <span aria-hidden="true">↗</span></a>
+  </header>
+  <main>
+    <h1>Check Campaign Links</h1>
+    <p class="lead">Catch missing links and changed UTM tags in a Postiz queue. Compare a saved Bluesky record with the intended post before your agent retries a send.</p>
+    <div class="actions">
+      <a class="primary" href="https://github.com/milesmatthias/check-campaign-links/releases/download/v0.2.0/check-campaign-links.zip">Get the agent skill <span aria-hidden="true">↓</span></a>
+      <a href="#run">Run it locally</a>
+    </div>
+    <p class="note">Free · MIT license · Python 3.10+ · Offline</p>
+
+    <section class="examples" aria-labelledby="cases">
+      <h2 id="cases">What would the agent catch?</h2>
+      <div id="choices" role="group" aria-label="Choose a fictional example" hidden>
+        <button type="button" aria-pressed="true" aria-controls="missing">Missing link</button>
+        <button type="button" aria-pressed="false" aria-controls="changed">Changed UTM</button>
+        <button type="button" aria-pressed="false" aria-controls="retry">Risky retry</button>
+      </div>
+      <div aria-live="polite" aria-atomic="true">
+        <article id="missing">
+          <h3>Postiz · Winter menu · P01</h3>
+          <dl>
+            <dt>Approved</dt><dd>Winter menu, now online <mark>https://example.org/menu?utm_campaign=winter</mark></dd>
+            <dt>In queue</dt><dd>Winter menu, now online</dd>
+          </dl>
+          <p><strong>Hold P01.</strong> The link is gone. Check the saved post against the original before it goes out.</p>
+        </article>
+        <article id="changed">
+          <h3>Postiz · Gift cards · P04</h3>
+          <dl>
+            <dt>Approved</dt><dd>Gift cards https://example.org/gifts?utm_campaign=<mark>winter</mark></dd>
+            <dt>In queue</dt><dd>Gift cards https://example.org/gifts?utm_campaign=<mark>fall</mark></dd>
+          </dl>
+          <p><strong>Hold P04.</strong> The host and path match, but the campaign tag changed from winter to fall. Confirm the intended tag.</p>
+        </article>
+        <article id="retry">
+          <h3>Bluesky · Launch post · C01</h3>
+          <dl>
+            <dt>Sender</dt><dd>Reported an <mark>error</mark> for this post.</dd>
+            <dt>Record</dt><dd>The saved response <mark>contains this ID</mark>. Account, time window, text and destination match.</dd>
+          </dl>
+          <p><strong>Skip the retry.</strong> A second send could duplicate the post. Current visibility is unknown.</p>
+        </article>
+      </div>
+      <p class="note">Fictional examples from the <a href="https://github.com/milesmatthias/check-campaign-links/blob/main/docs/calendar.md">Postiz calendar</a> and <a href="https://github.com/milesmatthias/check-campaign-links/blob/main/docs/retry.md">Bluesky records</a>.</p>
+    </section>
+
+    <section id="run">
+      <h2>Try it on your machine</h2>
+      <p>Download the <a href="https://github.com/milesmatthias/check-campaign-links/releases/download/v0.2.0/check-campaign-links.pyz">Python command</a>, verify the <a href="https://github.com/milesmatthias/check-campaign-links/releases/download/v0.2.0/SHA256SUMS">checksum</a> and run the built-in demo from the download folder. It includes Bluesky case C01 and a different Postiz queue with five posts.</p>
+      <div class="command"><code id="demo">python3 check-campaign-links.pyz demo</code><button type="button" id="copy" hidden>Copy</button></div>
+      <span id="result" class="sr-only" role="status"></span>
+      <p>For a real check, supply the approved original and a redacted snapshot with stable IDs. The checker never visits links, edits posts or retries a send.</p>
+      <nav aria-label="Installation and usage">
+        <a href="https://github.com/milesmatthias/check-campaign-links/blob/main/skills/check-campaign-links/references/guide.md">Prepare your inputs</a>
+        <a href="https://github.com/milesmatthias/check-campaign-links/blob/main/docs/agents.md">Install in an agent</a>
+        <a href="https://github.com/milesmatthias/check-campaign-links/blob/main/docs/mcp.md">Set up local MCP</a>
+      </nav>
+    </section>
+
+    <section>
+      <h2>How often did you use it?</h2>
+      <p>Checks leave no usage history by default. Turn on <a href="https://github.com/milesmatthias/check-campaign-links/blob/main/skills/check-campaign-links/references/activity.md">private history</a> in the CLI to see how many different campaigns you checked in the last 30 days. Rechecking a fix counts once.</p>
+      <p>The checker sends nothing. The optional <a href="https://github.com/milesmatthias/check-campaign-links/issues/new?template=campaign-check.yml">first or repeat use form</a> is public on GitHub. It shows your account and answers. Keep campaign details private.</p>
+    </section>
+  </main>
+  <footer>
+    <a href="llms.txt">Guide for agents</a>
+    <a href=".well-known/agent-skills/index.json">Skill index</a>
+    <a href="server.json">MCP manifest</a>
+    <a href="https://github.com/milesmatthias/check-campaign-links/releases/tag/v0.2.0">Release 0.2.0</a>
+  </footer>
+</body>
+</html>

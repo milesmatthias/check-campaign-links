@@ -62,8 +62,8 @@ def catalog(manifest, digest):
     return (json.dumps(info, indent=2) + "\n").encode()
 
 
-def build(output):
-    output.mkdir(parents=True, exist_ok=True)
+def skill_files():
+    """Use the same explicit allowlist for releases and website discovery."""
     files = (
         ["SKILL.md", "agents/openai.yaml", "LICENSE.md"]
         + ["scripts/" + name for name in SCRIPTS]
@@ -78,6 +78,12 @@ def build(output):
     if contents["LICENSE.md"] != (ROOT / "LICENSE").read_bytes():
         raise ValueError("Check the two copies of the license")
 
+    return contents
+
+
+def build(output):
+    output.mkdir(parents=True, exist_ok=True)
+    contents = skill_files()
     skill = {NAME + "/" + name: body for name, body in contents.items()}
     command = {
         name.removeprefix("scripts/"): body for name, body in contents.items()

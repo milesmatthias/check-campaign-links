@@ -8,6 +8,8 @@ Runs offline with Python 3.10+ and the standard library. No account access, URL 
 
 [Download the Python command](https://github.com/milesmatthias/check-campaign-links/releases/latest/download/check-campaign-links.pyz) · [Download the agent skill](https://github.com/milesmatthias/check-campaign-links/releases/latest/download/check-campaign-links.zip) · [Download the MCP bundle](https://github.com/milesmatthias/check-campaign-links/releases/latest/download/check-campaign-links.mcpb) · [Read the input guide](skills/check-campaign-links/references/guide.md)
 
+[Inspect three worked examples](https://softwarebymiles.com/check-campaign-links/) · [Guide for agents](https://softwarebymiles.com/check-campaign-links/llms.txt) · [Machine-readable skill index](https://softwarebymiles.com/.well-known/agent-skills/index.json)
+
 ## Try it in 30 seconds
 
 With the downloaded file, run `python3 check-campaign-links.pyz demo`. Or inspect the source and run it from a checkout.

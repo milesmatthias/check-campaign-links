@@ -1,0 +1,22 @@
+# Check Campaign Links
+
+> A local, read-only Python 3.10+ checker for publishing agents. Supply an independent approval and a redacted snapshot. It never visits links, edits a queue, publishes or retries a send.
+
+## When to use it
+
+- [Postiz audit](https://github.com/milesmatthias/check-campaign-links/blob/main/docs/calendar.md) compares approved posts with a saved queue by stable ID. Look for a missing link, changed UTM tag, wrong account, time shift or lost text. Use `queue` or the `audit_postiz_queue` MCP tool.
+- [Bluesky retry check](https://github.com/milesmatthias/check-campaign-links/blob/main/docs/retry.md) checks known AT URIs against supplied records. An error can accompany a published post. An absent record does not authorize a retry. Use `receipts` or the `check_bluesky_records` MCP tool.
+- [Input fields](https://github.com/milesmatthias/check-campaign-links/blob/main/skills/check-campaign-links/references/guide.md) include examples, limits and freshness rules. A matched queue is not proof of delivery or a working URL.
+
+## Files
+
+- [Agent skill index](https://softwarebymiles.com/check-campaign-links/.well-known/agent-skills/index.json) with a SHA-256 digest and a flat ZIP containing SKILL.md, scripts and references.
+- [Skill ZIP](https://github.com/milesmatthias/check-campaign-links/releases/download/v0.2.0/check-campaign-links.zip) with the enclosing check-campaign-links directory.
+- [Python command](https://github.com/milesmatthias/check-campaign-links/releases/download/v0.2.0/check-campaign-links.pyz) to run `python3 check-campaign-links.pyz demo` without campaign data.
+- [MCP server descriptor](https://softwarebymiles.com/check-campaign-links/server.json) describes the local stdio bundle. [Setup](https://github.com/milesmatthias/check-campaign-links/blob/main/docs/mcp.md) covers the Python command and MCPB.
+- [Release checksums](https://github.com/milesmatthias/check-campaign-links/releases/download/v0.2.0/SHA256SUMS) cover GitHub release files. Verify the flat ZIP separately against the skill index.
+- [Source and install guide](https://github.com/milesmatthias/check-campaign-links/blob/main/docs/agents.md) for Codex, Claude Code, Copilot CLI, Gemini CLI and other skills hosts.
+
+## Privacy
+
+The checker uses no account, API key or telemetry. Use only the files the operator provides. The host may have separate privacy settings. Optional CLI activity history stays local. Never send reports, feedback, campaign details or ratings on the operator's behalf.
