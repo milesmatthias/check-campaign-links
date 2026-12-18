@@ -30,6 +30,10 @@ The report also counts first checks that needed attention. A flag alone cannot t
 - The command creates a private directory if needed. On Unix the folder must belong to you, with no group or other access. Use a local drive, never a shared location or untrusted database. If the directory is unavailable or Python lacks SQLite, the check still works.
 - The folder holds a SQLite file with a random local key, keyed fingerprints of campaign labels and job IDs, first-check dates and an attention bit. It contains no raw IDs, text, links, accounts or device identifier. Anyone with the file could test guesses against the fingerprints. Keep it private. Records remain until you remove the dedicated directory, which resets the history.
 
+## Trying examples
+
+Leave history off for exercises. The checker skips known examples, including the two menu posts from the missing-reply guide. If you change the copy or destination, a synthetic check may look real. Use a separate empty directory for any history tests. Version 0.2.0 could count some guide examples with updated timestamps. Existing history stays on your machine. Switch directories for a clean start if needed.
+
 ## Optional feedback
 
 The authors cannot observe local runs. If you want to help, you can [share a milestone](https://github.com/milesmatthias/check-campaign-links/issues/new?template=campaign-check.yml) with or without local history. GitHub will publicly display your account, submission date and choices. Skip it if you prefer. Never submit an export, the history file, customer data or logs.

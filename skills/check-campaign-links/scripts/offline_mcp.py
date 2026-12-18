@@ -8,7 +8,7 @@ from types import SimpleNamespace
 import check
 
 
-INFO = {"name": "check-campaign-links", "version": "0.2.0"}
+INFO = {"name": "check-campaign-links", "version": "0.2.1"}
 MODERN = "2026-07-28"
 LEGACY = ("2025-11-25", "2025-06-18")
 PREFIX = "io.modelcontextprotocol/"

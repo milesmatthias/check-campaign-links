@@ -73,7 +73,7 @@ Connect your client to `python3 -I -B -S /absolute/path/check-campaign-links.pyz
 
 ## Give it to a publishing agent
 
-[ChatGPT plugin ZIP](https://softwarebymiles.com/check-campaign-links/check-campaign-links-plugin.zip) · [Plugin checksum](https://softwarebymiles.com/check-campaign-links/plugin-sha256.txt) · [Import instructions](docs/agents.md#chatgpt-web-and-portable-plugins) · [Privacy](PRIVACY.md) · [Help](SUPPORT.md)
+[ChatGPT plugin ZIP](https://github.com/milesmatthias/check-campaign-links/releases/download/v0.2.1/check-campaign-links-plugin.zip) · [Release checksums](https://github.com/milesmatthias/check-campaign-links/releases/download/v0.2.1/SHA256SUMS) · [Import instructions](docs/agents.md#chatgpt-web-and-portable-plugins) · [Privacy](PRIVACY.md) · [Help](SUPPORT.md)
 
 Prefer the GitHub downloads for an unmodified copy. [See how to check a directory copy](docs/agents.md#if-you-found-this-in-a-directory).
 
@@ -86,8 +86,8 @@ Prefer the GitHub downloads for an unmodified copy. [See how to check a director
 The [skill](skills/check-campaign-links/SKILL.md) includes its own scripts, examples and dated rules. With a [GitHub CLI that supports skills](https://cli.github.com/manual/gh_skill_preview), preview the tagged source before using it. The second command installs it into the current Codex project.
 
 ```sh
-gh skill preview milesmatthias/check-campaign-links check-campaign-links@v0.2.0
-gh skill install milesmatthias/check-campaign-links check-campaign-links@v0.2.0 --agent codex --scope project
+gh skill preview milesmatthias/check-campaign-links check-campaign-links@v0.2.1
+gh skill install milesmatthias/check-campaign-links check-campaign-links@v0.2.1 --agent codex --scope project
 ```
 
 > Use $check-campaign-links on the approved calendar and saved queue. Which IDs lost a link, changed accounts or need review? Don't change or resend anything.

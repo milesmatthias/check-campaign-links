@@ -26,6 +26,9 @@ def is_example(mode, rows):
     text.update({
         "Winter menu, now online https://example.org/menu?utm_campaign=winter",
         "Our hours for the holidays.",
+        "Find the full menu in the reply.",
+        "https://example.org/menu?utm_source=x",
+        "Read more https://example.org/menu?utm_campaign=winter",
         "The roastery is open.\n\nSee you this afternoon.",
         "Gift cards https://example.org/gifts?utm_campaign=winter",
     })

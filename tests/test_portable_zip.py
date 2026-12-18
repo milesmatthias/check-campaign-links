@@ -25,6 +25,9 @@ class PortableZip(unittest.TestCase):
             downloadable = site / package.NAME / "check-campaign-links-plugin.zip"
             local = folder / "other.zip"
             digest = package_plugin.build(local)
+            release = folder / "release"
+            package.build(release)
+            self.assertEqual((release / downloadable.name).read_bytes(), downloadable.read_bytes())
             self.assertEqual(local.read_bytes(), downloadable.read_bytes())
             self.assertEqual(digest, sha256(downloadable.read_bytes()).hexdigest())
             expected = (site / package.NAME / "plugin-sha256.txt").read_text().split()

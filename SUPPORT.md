@@ -2,7 +2,7 @@
 
 ## Start with the offline demo
 
-Use Python 3.10 or later. In the folder containing the [single-file command](https://github.com/milesmatthias/check-campaign-links/releases/download/v0.2.0/check-campaign-links.pyz), run `python3 check-campaign-links.pyz demo`. The fictional queue should flag row02 for a missing URL. The Bluesky example should show C01 as observed despite a sender error. No credentials are needed.
+Use Python 3.10 or later. In the folder containing the [single-file command](https://github.com/milesmatthias/check-campaign-links/releases/download/v0.2.1/check-campaign-links.pyz), run `python3 check-campaign-links.pyz demo`. The fictional queue should flag row02 for a missing URL. The Bluesky example should show C01 as observed despite a sender error. No credentials are needed.
 
 | Symptom | What to check |
 |---|---|

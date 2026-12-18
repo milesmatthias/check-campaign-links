@@ -14,7 +14,7 @@ Expect `row02` for the missing URL, `row01` for the wrong account and `C01` for 
 
 ## ChatGPT web and portable plugins
 
-Download the [plugin ZIP](https://softwarebymiles.com/check-campaign-links/check-campaign-links-plugin.zip) and [its SHA-256](https://softwarebymiles.com/check-campaign-links/plugin-sha256.txt). This is a skills-only package with a root `plugin.json`, one skill, the Python files, examples and icon. The local [MCP server](mcp.md) is distributed separately.
+Download the [plugin ZIP](https://github.com/milesmatthias/check-campaign-links/releases/download/v0.2.1/check-campaign-links-plugin.zip) and [its release checksums](https://github.com/milesmatthias/check-campaign-links/releases/download/v0.2.1/SHA256SUMS). The [website copy](https://softwarebymiles.com/check-campaign-links/check-campaign-links-plugin.zip) also has a [matching checksum file](https://softwarebymiles.com/check-campaign-links/plugin-sha256.txt). This is a skills-only package with a root `plugin.json`, one skill, the Python files, examples and icon. The local [MCP server](mcp.md) is distributed separately.
 
 In a supported ChatGPT web workspace, select **Plugins → Add ZIP file** and choose the plugin ZIP. Follow [OpenAI’s import guide](https://help.openai.com/en/articles/20001256-plugins-in-chatgpt) and your workspace policy. Availability depends on the account and its permissions. It is an imported copy. Updates require a new import. A capable host needs Python 3.10+ and access to the skill files. If it cannot run Python, use the [standalone CLI](../README.md#try-it-in-30-seconds). Never let an agent invent a successful check.
 

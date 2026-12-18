@@ -28,6 +28,20 @@ def archive(path, contents):
     return sha256(path.read_bytes()).hexdigest()
 
 
+def plugin(contents):
+    """One self-contained skill with its open plugin manifest and supporting files."""
+    files = {"skills/" + NAME + "/" + key: data for key, data in contents.items()}
+    for name in ("plugin.json", "assets/icon.png", "LICENSE", "PRIVACY.md", "SUPPORT.md"):
+        path = ROOT / name
+        if path.is_symlink() or not path.resolve().is_relative_to(ROOT):
+            raise ValueError("Unexpected package path")
+        files[name] = path.read_bytes()
+    manifest = json.loads(files["plugin.json"])
+    if manifest["name"] != NAME or set(manifest) & {"mcpServers", "hooks", "agents", "commands"}:
+        raise ValueError("Expected a portable skills-only plugin")
+    return files
+
+
 def bundle(contents):
     """Only the two fixed stdio tools. No local history, environment or installation hook."""
     payload = {
@@ -91,7 +105,8 @@ def build(output):
     }
     command["__main__.py"] = ENTRY
     hashes = []
-    for filename, data in [(NAME + ".pyz", command), (NAME + ".zip", skill)]:
+    for filename, data in [(NAME + ".pyz", command), (NAME + ".zip", skill),
+                           (NAME + "-plugin.zip", plugin(contents))]:
         hashes.append(archive(output / filename, data) + "  " + filename)
     mcp = bundle(contents)
     file = NAME + ".mcpb"

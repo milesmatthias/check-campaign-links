@@ -88,6 +88,31 @@ class LocalHistory(unittest.TestCase):
                              "skipped_example")
         self.assertFalse(self.folder.exists())
 
+    def test_public_guide_demos_never_start_a_real_campaign(self):
+        # Test the distributed executable as if a user advanced the example timestamps.
+        package.build(self.cwd)
+        program = self.cwd / "check-campaign-links.pyz"
+        menu = json.loads((ROOT / "examples/empty-reply.json").read_bytes())
+        doc = (ROOT / "docs/mcp.md").read_text(encoding="utf-8").split("## Try one post")[1]
+        single = json.loads(doc.split("```json", 1)[1].split("```", 1)[0])
+        for case in (menu, single):
+            case["as_of"] = (self.now - timedelta(minutes=1)).isoformat()
+            times = {}
+            for i, row in enumerate(case["approved"]):
+                row["id"] = "example-" + row["id"]
+                row["at"] = (self.now + timedelta(hours=2, minutes=i)).isoformat()
+                times[row["id"]] = row["at"]
+            for post in case["response"]["posts"]:
+                post["id"] = "example-" + post["id"]
+                post["publishDate"] = times[post["id"]]
+            result = self.cli("queue", "--strict", *self.opt, path=program, payload=case, code=1)
+            self.assertEqual(result["status"], "attention")
+            self.assertEqual(result["history"], "skipped_example")
+        menu["response"]["posts"][0]["content"] = menu["approved"][1]["text"]
+        result = self.cli("queue", "--strict", *self.opt, path=program, payload=menu)
+        self.assertEqual(result["history"], "skipped_example")
+        self.assertFalse(self.folder.exists())
+
     def test_later_new_campaign_only(self):
         self.assertEqual(self.put(0, "a", "one", "two", mismatch=True), "recorded")
         self.assertEqual(self.put(0, "b", "three"), "recorded")

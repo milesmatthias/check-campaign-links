@@ -28,7 +28,10 @@ class Distribution(unittest.TestCase):
         second = self.directory / "second"
         package.build(second)
         lines = (self.build / "SHA256SUMS").read_text().splitlines()
-        self.assertEqual(len(lines), 4)
+        self.assertCountEqual([line.split()[1] for line in lines], [
+            "check-campaign-links.pyz", "check-campaign-links.zip", "check-campaign-links-plugin.zip",
+            "check-campaign-links.mcpb", "server.json",
+        ])
         for line in lines:
             digest, name = line.split()
             body = (self.build / name).read_bytes()
