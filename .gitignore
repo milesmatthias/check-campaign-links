@@ -19,3 +19,10 @@ local/
 !skills/check-campaign-links/references/plan.json
 !skills/check-campaign-links/references/forecast.json
 !skills/check-campaign-links/references/rules.json
+
+# Public extension and plugin manifests
+!/gemini-extension.json
+!/plugin.json
+!/.claude-plugin/plugin.json
+!/.claude-plugin/marketplace.json
+!/.agents/plugins/marketplace.json

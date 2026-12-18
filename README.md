@@ -67,6 +67,12 @@ Use the [field guide](skills/check-campaign-links/references/guide.md) for safe 
 
 ## Give it to a publishing agent
 
+[Choose an install route for Codex, Claude Code, GitHub Copilot CLI or Gemini CLI](docs/agents.md). In recent Claude Code versions, use
+
+```text
+/plugin install check-campaign-links --marketplace milesmatthias/check-campaign-links
+```
+
 The [skill](skills/check-campaign-links/SKILL.md) includes its own scripts, examples and dated rules. With a [GitHub CLI that supports skills](https://cli.github.com/manual/gh_skill_preview), preview the tagged source before using it. The second command installs it into the current Codex project.
 
 ```sh

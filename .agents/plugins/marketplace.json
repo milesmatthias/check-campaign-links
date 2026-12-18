@@ -1,0 +1,20 @@
+{
+  "name": "milesmatthias-campaign-tools",
+  "interface": {
+    "displayName": "Campaign tools by Miles Matthias"
+  },
+  "plugins": [
+    {
+      "name": "check-campaign-links",
+      "source": {
+        "source": "local",
+        "path": "./"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}

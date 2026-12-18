@@ -1,0 +1,14 @@
+{
+  "name": "milesmatthias-campaign-tools",
+  "description": "Local checks for scheduled campaigns and uncertain social posts.",
+  "owner": {
+    "name": "Miles Matthias"
+  },
+  "plugins": [
+    {
+      "name": "check-campaign-links",
+      "source": "./",
+      "description": "Compare approved posts with a saved Postiz queue for missing links, changed UTM tags or wrong accounts. Check Bluesky records before retrying. Offline with Python 3.10+."
+    }
+  ]
+}

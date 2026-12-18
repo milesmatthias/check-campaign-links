@@ -1,0 +1,56 @@
+# Install Check Campaign Links for a publishing agent
+
+Choose one route. They all provide the same [skill](../skills/check-campaign-links/SKILL.md). Review the source before installing. The agent host needs access to Python 3.10+ and a shell. The checker uses the standard library. No API key, posting access or package download is needed to run a check.
+
+## Test the workflow first
+
+From the installed skill directory, run `python3 scripts/campaign_cli.py demo`. If you only need a local command, download the [Python archive](https://github.com/milesmatthias/check-campaign-links/releases/latest/download/check-campaign-links.pyz) and run `python3 check-campaign-links.pyz demo`.
+
+A useful test prompt for the agent is
+
+> Use check-campaign-links with the example queue in the skill. Identify the post with the missing URL and the mismatched account. Then use the example Bluesky records to find the sender error that could lead to a duplicate. Use local files only.
+
+Expect `row02` for the missing URL, `row01` for the wrong account and `C01` for the record that exists despite the sender error. No post should change. For your own work, supply the minimum redacted fields in the [input guide](../skills/check-campaign-links/references/guide.md). Keep sensitive files away from hosted agents and their logs.
+
+## Codex
+
+The repository includes a portable plugin and a repository marketplace. Run these from the project where you want to use Codex, then start a new session.
+
+```sh
+codex plugin marketplace add milesmatthias/check-campaign-links
+codex plugin list --marketplace milesmatthias-campaign-tools --available --json
+codex plugin add check-campaign-links@milesmatthias-campaign-tools
+```
+
+For a project-scoped skill without a marketplace, use the GitHub CLI [preview and install commands](../README.md#give-it-to-a-publishing-agent).
+
+## Claude Code
+
+In a recent Claude Code session, use the single command in the [README](../README.md#give-it-to-a-publishing-agent). If your version expects separate commands, use
+
+```text
+/plugin marketplace add milesmatthias/check-campaign-links
+/plugin install check-campaign-links@milesmatthias-campaign-tools
+```
+
+## GitHub Copilot CLI
+
+The portable plugin is at the repository root.
+
+```sh
+copilot plugin install milesmatthias/check-campaign-links
+```
+
+## Gemini CLI
+
+Use the Git repository as the extension source. The extension bundles the skill with no startup hook or remote server.
+
+```sh
+gemini extensions install https://github.com/milesmatthias/check-campaign-links --ref=main
+```
+
+## Other Agent Skills hosts
+
+Download the [skill ZIP](https://github.com/milesmatthias/check-campaign-links/releases/latest/download/check-campaign-links.zip). Extract the whole `check-campaign-links/` directory into the host's skills folder. A copy of `SKILL.md` alone lacks the offline checker and examples. The repository also has [AgentSkill](https://agentskill.sh/@milesmatthias/check-campaign-links) and [aSkill](https://askill.sh/skills/gh/milesmatthias/check-campaign-links/@check-campaign-links) entries. Third-party directories may cache older versions.
+
+These are independent distribution options. Installation and discovery may use the network. The checker only evaluates supplied evidence.

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <title>Check Campaign Links</title>
+  <rect width="512" height="512" rx="112" fill="#102D33"/>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M216 179l52-52a83 83 0 0 1 118 118l-36 36" stroke="#F5F4E9" stroke-width="43"/>
+    <path d="M162 231l-36 36a83 83 0 0 0 118 118l52-52" stroke="#F5F4E9" stroke-width="43"/>
+    <path d="M184 260l43 43 104-112" stroke="#102D33" stroke-width="73"/>
+    <path d="M184 260l43 43 104-112" stroke="#85F1BD" stroke-width="42"/>
+  </g>
+</svg>

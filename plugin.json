@@ -1,0 +1,33 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "check-campaign-links",
+  "version": "0.2.0",
+  "description": "Compare approved posts with a saved Postiz queue for missing links, changed UTM tags or wrong accounts. Check Bluesky records before retrying. Offline with Python 3.10+.",
+  "author": {
+    "name": "Miles Matthias"
+  },
+  "homepage": "https://github.com/milesmatthias/check-campaign-links",
+  "repository": "https://github.com/milesmatthias/check-campaign-links",
+  "license": "MIT",
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Check Campaign Links",
+        "shortDescription": "Compare a Postiz queue with approved posts",
+        "longDescription": "Compare approved posts with a saved Postiz queue for missing links, changed UTM tags or wrong accounts. Check Bluesky records before retrying. Offline with Python 3.10+.",
+        "developerName": "Miles Matthias",
+        "category": "Productivity",
+        "capabilities": [
+          "Read"
+        ],
+        "websiteURL": "https://github.com/milesmatthias/check-campaign-links",
+        "defaultPrompt": [
+          "Compare my approved posts with this saved Postiz queue. Which links or accounts changed?",
+          "Check these Bluesky records before I retry an uncertain send."
+        ],
+        "logo": "./assets/icon.png",
+        "composerIcon": "./assets/icon.png"
+      }
+    }
+  }
+}
