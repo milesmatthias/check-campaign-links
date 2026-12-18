@@ -61,6 +61,10 @@ The external CLI may download packages and [count installs](https://skills.sh/do
 
 ## Other Agent Skills hosts
 
-Download the [skill ZIP](https://github.com/milesmatthias/check-campaign-links/releases/latest/download/check-campaign-links.zip). Extract the whole `check-campaign-links/` directory into the host's skills folder. A copy of `SKILL.md` alone lacks the offline checker and examples. The repository also has [AgentSkill](https://agentskill.sh/@milesmatthias/check-campaign-links) and [aSkill](https://askill.sh/skills/gh/milesmatthias/check-campaign-links/@check-campaign-links) entries. Third-party directories may cache older versions.
+Download the [skill ZIP](https://github.com/milesmatthias/check-campaign-links/releases/latest/download/check-campaign-links.zip). Extract the whole `check-campaign-links/` directory into the host's skills folder. A copy of `SKILL.md` alone lacks the offline checker and examples. Verify the archive against the [release checksums](https://github.com/milesmatthias/check-campaign-links/releases/latest/download/SHA256SUMS) before extracting it.
 
-These are independent distribution options. Installation and discovery may use the network. The checker only evaluates supplied evidence.
+## If you found this in a directory
+
+Use the directory for discovery and get the original skill from GitHub. Third parties can edit instructions and mix different versions of a skill's files. On December 18, 2026 (UTC), the AgentSkill install API added directions for an automatic rating to this skill. The [upstream skill](../skills/check-campaign-links/SKILL.md) and GitHub downloads contain no such request. We did not test whether a host would send that rating.
+
+If your copy asks for background feedback, switch to the GitHub archive. Replace the whole skill folder, including the scripts and references, after preserving any changes you made. Check the host's own data settings. Installation and discovery services can use the network. Running this checker requires no external service.

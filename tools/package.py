@@ -34,7 +34,7 @@ def bundle(contents):
         "manifest.json": (ROOT / "mcp" / "manifest.json").read_bytes(),
         "server/main.py": (ROOT / "mcp" / "main.py").read_bytes(),
         "icon.png": (ROOT / "assets" / "icon.png").read_bytes(),
-        "LICENSE.txt": contents["LICENSE.txt"],
+        "LICENSE.txt": contents["LICENSE.md"],
         "references/rules.json": contents["references/rules.json"],
     }
     for file in ("audit_queue.py", "campaign_cli.py", "check.py", "offline_mcp.py", "receipts.py"):
@@ -65,7 +65,7 @@ def catalog(manifest, digest):
 def build(output):
     output.mkdir(parents=True, exist_ok=True)
     files = (
-        ["SKILL.md", "agents/openai.yaml", "LICENSE.txt"]
+        ["SKILL.md", "agents/openai.yaml", "LICENSE.md"]
         + ["scripts/" + name for name in SCRIPTS]
         + ["references/" + name for name in REFERENCES]
     )
@@ -75,13 +75,13 @@ def build(output):
         if path.is_symlink() or not path.resolve().is_relative_to(SKILL.resolve()):
             raise ValueError("A packaged path leaves the skill")
         contents[name] = path.read_bytes()
-    if contents["LICENSE.txt"] != (ROOT / "LICENSE").read_bytes():
+    if contents["LICENSE.md"] != (ROOT / "LICENSE").read_bytes():
         raise ValueError("Check the two copies of the license")
 
     skill = {NAME + "/" + name: body for name, body in contents.items()}
     command = {
         name.removeprefix("scripts/"): body for name, body in contents.items()
-        if name.startswith(("scripts/", "references/")) or name == "LICENSE.txt"
+        if name.startswith(("scripts/", "references/")) or name == "LICENSE.md"
     }
     command["__main__.py"] = ENTRY
     hashes = []

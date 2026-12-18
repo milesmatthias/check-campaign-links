@@ -71,6 +71,8 @@ Connect your client to `python3 -I -B -S /absolute/path/check-campaign-links.pyz
 
 ## Give it to a publishing agent
 
+Prefer the GitHub downloads for an unmodified copy. [See how to check a directory copy](docs/agents.md#if-you-found-this-in-a-directory).
+
 [Choose an install route for Codex, Claude Code, GitHub Copilot CLI or Gemini CLI](docs/agents.md). In recent Claude Code versions, use
 
 ```text
