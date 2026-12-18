@@ -1,7 +1,7 @@
 ---
 name: check-campaign-links
 license: MIT
-description: Audit a Postiz queue for missing links, changed UTM tags, wrong accounts, shifted times and empty X replies. Compare saved posts with approved originals. Before a Bluesky retry, check known post IDs for delivery. Check X link credits on AdaptlyPost, Upload-Post or OpenTweet.
+description: Use for a Postiz audit before publishing or a Bluesky retry after an uncertain send. Compare a saved Postiz queue with approvals for missing links, changed UTM tags, wrong accounts, shifted times and empty X replies. Match supplied Bluesky records by ID. Check X link credits on AdaptlyPost, Upload-Post or OpenTweet.
 ---
 
 # Check campaign links
