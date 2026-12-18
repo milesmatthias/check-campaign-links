@@ -1,0 +1,59 @@
+{
+  "manifest_version": "0.3",
+  "name": "check-campaign-links",
+  "display_name": "Check Campaign Links",
+  "version": "0.2.0",
+  "description": "Audit a Postiz queue and check known Bluesky records before retrying. Local, read-only Python tools.",
+  "author": {
+    "name": "Miles Matthias"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/milesmatthias/check-campaign-links"
+  },
+  "homepage": "https://github.com/milesmatthias/check-campaign-links",
+  "documentation": "https://github.com/milesmatthias/check-campaign-links/blob/main/docs/mcp.md",
+  "icon": "icon.png",
+  "license": "MIT",
+  "keywords": [
+    "postiz",
+    "bluesky",
+    "social-media",
+    "utm",
+    "campaigns"
+  ],
+  "server": {
+    "type": "python",
+    "entry_point": "server/main.py",
+    "mcp_config": {
+      "command": "python3",
+      "args": [
+        "-I",
+        "-B",
+        "-S",
+        "${__dirname}/server/main.py"
+      ],
+      "env": {},
+      "platform_overrides": {
+        "win32": {
+          "command": "python"
+        }
+      }
+    }
+  },
+  "tools": [
+    {
+      "name": "audit_postiz_queue",
+      "description": "Compare approved posts and saved Postiz rows by ID for changed links, times, accounts and copy."
+    },
+    {
+      "name": "check_bluesky_records",
+      "description": "Check known Bluesky records against approved link targets before considering a retry."
+    }
+  ],
+  "compatibility": {
+    "runtimes": {
+      "python": ">=3.10.0 <4"
+    }
+  }
+}

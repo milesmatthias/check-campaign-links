@@ -28,3 +28,5 @@ local/
 !/.claude-plugin/plugin.json
 !/.claude-plugin/marketplace.json
 !/.agents/plugins/marketplace.json
+!/mcp/manifest.json
+!/server.json

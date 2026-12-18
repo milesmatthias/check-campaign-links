@@ -1,6 +1,7 @@
-"""Build two deterministic ZIP archives from an explicit list of public files."""
+"""Build the deterministic command, skill and MCP bundle from an explicit list of public files."""
 
 from hashlib import sha256
+import json
 from pathlib import Path
 from zipfile import ZipFile, ZipInfo
 
@@ -8,7 +9,7 @@ from zipfile import ZipFile, ZipInfo
 ROOT = Path(__file__).resolve().parents[1]
 NAME = "check-campaign-links"
 SKILL = ROOT / "skills" / NAME
-SCRIPTS = ("audit_queue.py", "campaign_cli.py", "check.py", "receipts.py", "local_history.py")
+SCRIPTS = ("audit_queue.py", "campaign_cli.py", "check.py", "receipts.py", "local_history.py", "offline_mcp.py")
 REFERENCES = (
     "guide.md", "activity.md", "rules.json", "queue.json", "receipts.json",
     "plan.json", "saved.json", "forecast.json",
@@ -25,6 +26,40 @@ def archive(path, contents):
             entry.external_attr = 0o100644 << 16
             package.writestr(entry, body)
     return sha256(path.read_bytes()).hexdigest()
+
+
+def bundle(contents):
+    """Only the two fixed stdio tools. No local history, environment or installation hook."""
+    payload = {
+        "manifest.json": (ROOT / "mcp" / "manifest.json").read_bytes(),
+        "server/main.py": (ROOT / "mcp" / "main.py").read_bytes(),
+        "icon.png": (ROOT / "assets" / "icon.png").read_bytes(),
+        "LICENSE.txt": contents["LICENSE.txt"],
+        "references/rules.json": contents["references/rules.json"],
+    }
+    for file in ("audit_queue.py", "campaign_cli.py", "check.py", "offline_mcp.py", "receipts.py"):
+        payload["server/" + file] = contents["scripts/" + file]
+    return payload
+
+
+def catalog(manifest, digest):
+    origin = "https://github.com/milesmatthias/" + NAME
+    version = manifest["version"]
+    info = {
+        "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+        "name": "io.github.milesmatthias/" + NAME,
+        "title": manifest["display_name"],
+        "description": "Audit saved Postiz queues and check known Bluesky records before retrying. Offline Python tools.",
+        "version": version,
+        "repository": {"url": origin, "source": "github"},
+        "packages": [{
+            "registryType": "mcpb",
+            "identifier": f"{origin}/releases/download/v{version}/{NAME}.mcpb",
+            "fileSha256": digest,
+            "transport": {"type": "stdio"},
+        }],
+    }
+    return (json.dumps(info, indent=2) + "\n").encode()
 
 
 def build(output):
@@ -52,6 +87,13 @@ def build(output):
     hashes = []
     for filename, data in [(NAME + ".pyz", command), (NAME + ".zip", skill)]:
         hashes.append(archive(output / filename, data) + "  " + filename)
+    mcp = bundle(contents)
+    file = NAME + ".mcpb"
+    digest = archive(output / file, mcp)
+    hashes.append(digest + "  " + file)
+    metadata = catalog(json.loads(mcp["manifest.json"]), digest)
+    (output / "server.json").write_bytes(metadata)
+    hashes.append(sha256(metadata).hexdigest() + "  server.json")
     (output / "SHA256SUMS").write_bytes(("\n".join(hashes) + "\n").encode("ascii"))
 
 

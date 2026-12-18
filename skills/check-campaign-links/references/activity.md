@@ -40,4 +40,4 @@ To prepare a link locally, run
 python3 scripts/campaign_cli.py activity --history "$HOME/.campaign-checks" --draft
 ```
 
-The link contains only the form name and one of two milestone descriptions. No dates, IDs, counts or campaign details go in it. Nothing opens or sends. Opening it connects to GitHub. Check the selected milestone before you submit. Report a return only if it was genuinely different work. An agent needs the operator's explicit approval for any public submission.
+The link is identical for everyone. The suggested choice is shown only on your machine. No dates, IDs, counts or campaign details go in the link. Nothing opens or sends. Opening it connects to GitHub. Select the appropriate milestone yourself. Report a return only if it was genuinely different work. An agent needs the operator's explicit approval for any public submission.

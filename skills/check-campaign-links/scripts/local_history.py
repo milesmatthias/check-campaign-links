@@ -7,13 +7,12 @@ import re
 from pathlib import Path
 import sqlite3
 import stat
-from urllib.parse import urlencode
 
 from check import reference, require
 
 
 FILE = "campaign-checks.sqlite3"
-FORM = "https://github.com/milesmatthias/check-campaign-links/issues/new"
+FORM = "https://github.com/milesmatthias/check-campaign-links/issues/new?template=campaign-check.yml"
 FIRST = "Checked a real campaign"
 RETURN = "Checked another campaign on a later UTC day within 30 days"
 
@@ -125,8 +124,9 @@ def activity(directory, today, draft=False):
             stage = RETURN if days >= 2 else FIRST
             summary["draft"] = {
                 "use": stage,
-                "review_url": FORM + "?" + urlencode({"template": "campaign-check.yml", "use": stage}),
-                "warning": "Optional public GitHub issue. Your account and answers will be public. "
+                "review_url": FORM,
+                "warning": "Optional public GitHub issue. Choose the milestone yourself. "
+                           "Your account and answers will be public. "
                            "Review first. Do not include any campaign data. Nothing has been sent.",
             }
     return summary

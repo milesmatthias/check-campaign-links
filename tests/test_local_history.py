@@ -106,6 +106,7 @@ class LocalHistory(unittest.TestCase):
         self.assertEqual((two["campaigns"], two["first_check_days"]), (3, 2))
         self.assertTrue(two["returned_on_different_campaign"])
         self.assertEqual(two["draft"]["use"], history.RETURN)
+        self.assertEqual(two["draft"]["review_url"], one["draft"]["review_url"])
         self.assertFalse(history.activity(self.folder, self.today)["returned_on_different_campaign"])
 
     def test_rolling_window_never_recounts_old_label(self):
@@ -131,7 +132,7 @@ class LocalHistory(unittest.TestCase):
         url = urlsplit(report["draft"]["review_url"])
         self.assertEqual((url.scheme, url.netloc, url.path),
                          ("https", "github.com", "/milesmatthias/check-campaign-links/issues/new"))
-        self.assertEqual(parse_qs(url.query), {"template": ["campaign-check.yml"], "use": [history.FIRST]})
+        self.assertEqual(parse_qs(url.query), {"template": ["campaign-check.yml"]})
         self.assertNotIn(self.today.isoformat(), str(report))
         self.assertNotIn("draft", history.activity(self.folder, self.today))
 

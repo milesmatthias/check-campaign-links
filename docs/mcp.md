@@ -1,0 +1,58 @@
+# Check Campaign Links over MCP
+
+Use these two local tools when an agent can call MCP tools and you already have independent approvals and redacted scheduler or delivery records. The process reads JSON over standard input. It cannot fetch a post, open a supplied path, publish, retry or record usage.
+
+| Tool | Inputs | Useful result |
+| --- | --- | --- |
+| `audit_postiz_queue` | [Approved rows and saved Postiz queue](../skills/check-campaign-links/references/queue.json) | Which IDs lost a link, changed accounts or need review? |
+| `check_bluesky_records` | [Expected links, known attempts and supplied records](../skills/check-campaign-links/references/receipts.json) | Did a reported error leave the intended record? Is the actual destination different? |
+
+## Connect a local client
+
+Download the [Python command](https://github.com/milesmatthias/check-campaign-links/releases/download/v0.2.0/check-campaign-links.pyz). Review the [source](../skills/check-campaign-links/scripts/offline_mcp.py) and verify the [checksums](https://github.com/milesmatthias/check-campaign-links/releases/download/v0.2.0/SHA256SUMS). The command needs Python 3.10+ and no third-party dependencies. Use an absolute path in your client's local stdio configuration. Replace `python3` with your Python executable if necessary.
+
+```json
+{
+  "mcpServers": {
+    "check-campaign-links": {
+      "command": "python3",
+      "args": ["-I", "-B", "-S", "/absolute/path/check-campaign-links.pyz", "mcp"]
+    }
+  }
+}
+```
+
+From a checkout the equivalent command is `python3 -I -B -S campaign.py mcp`. Start it from your client. It waits for protocol messages and exits when the input stream closes. Clients that accept Python MCP bundles can instead open the [MCPB download](https://github.com/milesmatthias/check-campaign-links/releases/download/v0.2.0/check-campaign-links.mcpb). A client may restrict unsigned bundles. Keep your client's trust policy intact.
+
+## Try one post
+
+Pass this object as the arguments to `audit_postiz_queue`. The timestamps are fictional. The saved copy lost the URL.
+
+```json
+{
+  "as_of": "2026-12-17T18:15:00Z",
+  "approved": [{
+    "id": "r7", "provider": "x", "account": "a1", "at": "2026-12-19T13:00:00Z",
+    "text": "Read more https://example.org/menu?utm_campaign=winter",
+    "url": "https://example.org/menu?utm_campaign=winter"
+  }],
+  "response": {
+    "posts": [{
+      "id": "r7", "integration": {"id": "a1", "providerIdentifier": "x"},
+      "publishDate": "2026-12-19T13:00:00Z", "state": "QUEUE", "content": "Read more"
+    }]
+  }
+}
+```
+
+Expect `status: attention`, `ids_by_decision.hold: ["r7"]`, `expected_url_absent` and `retry_authorized: false`. A discrepancy is a successful check. A malformed input or a failed clock check returns a tool error. Read the report before acting. The [Bluesky example](../skills/check-campaign-links/references/receipts.json) should mark C01 observed, C02 different and C03 unresolved.
+
+## What stays local
+
+Both tools take the same object as the [command line](../skills/check-campaign-links/references/guide.md). Add `fresh_within_minutes` from 1 to 10080 for current work. Otherwise the findings describe the supplied time. Add `counts_only: true` to omit job IDs from the output.
+
+Your host or model may receive and log tool arguments and results. Only supply redacted data you can share with that host. Do not include credentials, private customer text or signed URLs. For sensitive work, run the standalone checker in a trusted local environment. The server never starts a network listener and has no history or feedback tool.
+
+Keep requests below 2 MiB. The server allows 4 KiB more for protocol fields. For a larger valid request up to 4 MiB it returns an error with the request ID. Beyond 4 MiB it closes the connection. Split work into independent groups without separating linked replies.
+
+The stdio transport supports the `2026-07-28` request metadata format and the `2025-11-25` and `2025-06-18` handshakes. The only advertised capability is tools. No polling or background service is required.

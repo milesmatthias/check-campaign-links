@@ -25,7 +25,7 @@ def options(argv):
         epilog="Read one JSON object from stdin. A result never authorizes a send or retry.",
         allow_abbrev=False,
     )
-    parser.add_argument("mode", choices=["demo", "queue", "receipts", "activity"])
+    parser.add_argument("mode", choices=["demo", "queue", "receipts", "activity", "mcp"])
     parser.add_argument("--history", metavar="DIR",
                         help="Private local history directory. No history by default.")
     parser.add_argument("--campaign", metavar="KEY",
@@ -39,7 +39,7 @@ def options(argv):
         help="Reject snapshots older than this many minutes relative to the current UTC clock",
     )
     args = parser.parse_args(argv)
-    if args.mode == "demo":
+    if args.mode in ("demo", "mcp"):
         check.require(len(argv) == 1)
     if args.fresh_within is not None:
         check.require(1 <= args.fresh_within <= 10080)
@@ -143,6 +143,9 @@ def main(argv=None):
         args = options(sys.argv[1:] if argv is None else argv)
         if args.mode == "demo":
             return demo()
+        if args.mode == "mcp":
+            from offline_mcp import serve
+            return serve(compare)
         if args.mode == "activity":
             result = local_activity(args, datetime.now(timezone.utc).date())
             print(json.dumps(result or {

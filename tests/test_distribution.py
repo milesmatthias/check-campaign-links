@@ -1,4 +1,4 @@
-"""Rebuild both artifacts and check them from an empty working directory."""
+"""Rebuild all artifacts and check them from an empty working directory."""
 
 from hashlib import sha256
 import json
@@ -28,7 +28,7 @@ class Distribution(unittest.TestCase):
         second = self.directory / "second"
         package.build(second)
         lines = (self.build / "SHA256SUMS").read_text().splitlines()
-        self.assertEqual(len(lines), 2)
+        self.assertEqual(len(lines), 4)
         for line in lines:
             digest, name = line.split()
             body = (self.build / name).read_bytes()

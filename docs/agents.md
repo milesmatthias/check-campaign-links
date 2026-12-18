@@ -49,6 +49,16 @@ Use the Git repository as the extension source. The extension bundles the skill 
 gemini extensions install https://github.com/milesmatthias/check-campaign-links --ref=main
 ```
 
+## Agent Skills CLI
+
+With the [Skills CLI](https://skills.sh/docs/cli), select this skill and choose your host when prompted.
+
+```sh
+npx skills add milesmatthias/check-campaign-links --skill check-campaign-links
+```
+
+The external CLI may download packages and [count installs](https://skills.sh/docs/faq). The direct ZIP below works without that CLI.
+
 ## Other Agent Skills hosts
 
 Download the [skill ZIP](https://github.com/milesmatthias/check-campaign-links/releases/latest/download/check-campaign-links.zip). Extract the whole `check-campaign-links/` directory into the host's skills folder. A copy of `SKILL.md` alone lacks the offline checker and examples. The repository also has [AgentSkill](https://agentskill.sh/@milesmatthias/check-campaign-links) and [aSkill](https://askill.sh/skills/gh/milesmatthias/check-campaign-links/@check-campaign-links) entries. Third-party directories may cache older versions.

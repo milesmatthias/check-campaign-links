@@ -6,7 +6,7 @@ Check a Postiz queue against your approved campaign. For a Bluesky send with a k
 
 Runs offline with Python 3.10+ and the standard library. No account access, URL fetching, telemetry, posting or retries.
 
-[Download the Python command](https://github.com/milesmatthias/check-campaign-links/releases/latest/download/check-campaign-links.pyz) · [Download the agent skill](https://github.com/milesmatthias/check-campaign-links/releases/latest/download/check-campaign-links.zip) · [Read the input guide](skills/check-campaign-links/references/guide.md)
+[Download the Python command](https://github.com/milesmatthias/check-campaign-links/releases/latest/download/check-campaign-links.pyz) · [Download the agent skill](https://github.com/milesmatthias/check-campaign-links/releases/latest/download/check-campaign-links.zip) · [Download the MCP bundle](https://github.com/milesmatthias/check-campaign-links/releases/latest/download/check-campaign-links.mcpb) · [Read the input guide](skills/check-campaign-links/references/guide.md)
 
 ## Try it in 30 seconds
 
@@ -65,6 +65,10 @@ python3 campaign.py queue --strict --fresh-within 10 < local/campaign.json
 
 Use the [field guide](skills/check-campaign-links/references/guide.md) for safe inputs, limits, grouped threads, rechecks and optional X link policy checks. Keep credentials, signed links and customer data out of inputs and issue reports.
 
+## Use as a local MCP server
+
+Connect your client to `python3 -I -B -S /absolute/path/check-campaign-links.pyz mcp`. The server exposes `audit_postiz_queue` and `check_bluesky_records`. It accepts redacted JSON only. Your agent host may log what you share with it. [Copy the client configuration and try a one-post example](docs/mcp.md).
+
 ## Give it to a publishing agent
 
 [Choose an install route for Codex, Claude Code, GitHub Copilot CLI or Gemini CLI](docs/agents.md). In recent Claude Code versions, use
@@ -76,8 +80,8 @@ Use the [field guide](skills/check-campaign-links/references/guide.md) for safe 
 The [skill](skills/check-campaign-links/SKILL.md) includes its own scripts, examples and dated rules. With a [GitHub CLI that supports skills](https://cli.github.com/manual/gh_skill_preview), preview the tagged source before using it. The second command installs it into the current Codex project.
 
 ```sh
-gh skill preview milesmatthias/check-campaign-links check-campaign-links@v0.1.0
-gh skill install milesmatthias/check-campaign-links check-campaign-links@v0.1.0 --agent codex --scope project
+gh skill preview milesmatthias/check-campaign-links check-campaign-links@v0.2.0
+gh skill install milesmatthias/check-campaign-links check-campaign-links@v0.2.0 --agent codex --scope project
 ```
 
 > Use $check-campaign-links on the approved calendar and saved queue. Which IDs lost a link, changed accounts or need review? Don't change or resend anything.
