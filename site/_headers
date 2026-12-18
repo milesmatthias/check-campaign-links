@@ -20,3 +20,27 @@
 /check-campaign-links/llms.txt
   Access-Control-Allow-Origin: *
   Content-Type: text/plain; charset=utf-8
+
+/llms.txt
+  Content-Type: text/plain; charset=utf-8
+
+/check-campaign-links/
+  Link: </check-campaign-links/index.md>; rel="alternate"; type="text/markdown", </check-campaign-links/llms.txt>; rel="describedby"
+
+/check-campaign-links/index.md
+  Content-Type: text/markdown; charset=utf-8
+  Link: </check-campaign-links/llms.txt>; rel="describedby", </check-campaign-links/>; rel="canonical"
+
+/check-campaign-links/postiz-empty-reply/
+  Link: </check-campaign-links/postiz-empty-reply/index.md>; rel="alternate"; type="text/markdown", </check-campaign-links/llms.txt>; rel="describedby"
+
+/check-campaign-links/postiz-empty-reply/index.md
+  Content-Type: text/markdown; charset=utf-8
+  Link: </check-campaign-links/llms.txt>; rel="describedby", </check-campaign-links/postiz-empty-reply/>; rel="canonical"
+
+/check-campaign-links/bluesky-retry/
+  Link: </check-campaign-links/bluesky-retry/index.md>; rel="alternate"; type="text/markdown", </check-campaign-links/llms.txt>; rel="describedby"
+
+/check-campaign-links/bluesky-retry/index.md
+  Content-Type: text/markdown; charset=utf-8
+  Link: </check-campaign-links/llms.txt>; rel="describedby", </check-campaign-links/bluesky-retry/>; rel="canonical"

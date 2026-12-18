@@ -80,6 +80,10 @@ def build(output):
         put_file(page / Path(name).name, public_file(name))
     put_file(output / "_headers", public_file("site/_headers"))
     guides(page)
+    put_file(output / "llms.txt", public_file("site/domain-llms.txt"))
+    for document, directory in (("overview", page), ("postiz", page / "postiz-empty-reply"),
+                                ("bluesky", page / "bluesky-retry")):
+        put_file(directory / "index.md", public_file("site/" + document + ".md"))
     skill = package.skill_files()
     plugin_name = NAME + "-plugin.zip"
     plugin_hash = package_plugin.build(page / plugin_name, skill)

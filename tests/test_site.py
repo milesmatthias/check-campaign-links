@@ -2,6 +2,7 @@
 from hashlib import sha256
 from html.parser import HTMLParser
 import json
+import re
 from pathlib import Path
 import subprocess
 import sys
@@ -117,6 +118,47 @@ class StaticDiscovery(unittest.TestCase):
         for word in ("fetch(", "sendBeacon", "XMLHttpRequest", "localStorage", "cookie", "WebSocket"):
             self.assertNotIn(word, script)
         self.assertIn("default-src 'none'", (self.path / "_headers").read_text())
+
+    def test_markdown_discovery_and_example_links(self):
+        origin = build_site.ORIGIN
+        root = (self.path / "llms.txt").read_text()
+        guide = (self.product / "llms.txt").read_text()
+        self.assertTrue(root.startswith("# Software by Miles\n\n> "))
+        self.assertIn(f"({origin}/.well-known/agent-skills/index.json)", root)
+        headers = (self.path / "_headers").read_text()
+        sources = [root, guide]
+        for part in ("", "postiz-empty-reply/", "bluesky-retry/"):
+            folder = self.product / part
+            page = Page()
+            page.feed((folder / "index.html").read_text())
+            links = [v for t, v in page.tags if t == "link"]
+            self.assertTrue(any(v.get("type") == "text/markdown" and v.get("href") == "index.md"
+                                and v.get("rel") == "alternate" for v in links))
+            by, = [v["href"] for v in links if v.get("rel") == "describedby"]
+            self.assertEqual((folder / by).resolve(), (self.product / "llms.txt").resolve())
+            path = "/" + package.NAME + "/" + part + "index.md"
+            for index in root, guide:
+                self.assertIn(f"({origin}{path})", index)
+            self.assertIn(f"\n{path}\n  Content-Type: text/markdown", headers)
+            self.assertIn(f'Link: <{path}>; rel="alternate"; type="text/markdown"', headers)
+            body = (folder / "index.md").read_text()
+            self.assertTrue(body.startswith("# "))
+            self.assertLess(len(body.encode("utf-8")), 4000)
+            sources.append(body)
+            for sample in folder.glob("*.json"):
+                if sample.name != "server.json":
+                    self.assertIn(f"({origin}/{package.NAME}/{part}{sample.name})", body)
+        for src in sources:
+            for url in re.findall(r"\]\(([^)]+)\)", src):
+                target = urlparse(url)
+                self.assertEqual(target.scheme, "https")
+                self.assertIn(target.hostname, {"softwarebymiles.com", "github.com"})
+                if target.hostname == "softwarebymiles.com" and target.path != "/":
+                    local = self.path / target.path.lstrip("/")
+                    self.assertTrue(local.resolve().is_relative_to(self.path.resolve()))
+                    if target.path.endswith("/"):
+                        local /= "index.html"
+                    self.assertTrue(local.is_file(), url)
 
     def test_answer_pages_and_replays(self):
         base = self.product / "postiz-empty-reply"

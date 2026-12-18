@@ -2,6 +2,10 @@
 
 > A local, read-only Python 3.10+ checker for publishing agents. Supply an independent approval and a redacted snapshot. It never visits links, edits a queue, publishes or retries a send.
 
+## Start here
+
+- [Check Campaign Links](https://softwarebymiles.com/check-campaign-links/index.md) gives the two commands, offline example and prerequisites in Markdown.
+
 ## When to use it
 
 - [Postiz audit](https://github.com/milesmatthias/check-campaign-links/blob/main/docs/calendar.md) compares approved posts with a saved queue by stable ID. Look for a missing link, changed UTM tag, wrong account, time shift or lost text. Use `queue` or the `audit_postiz_queue` MCP tool.
@@ -10,8 +14,8 @@
 
 ## Replay a failure offline
 
-- [Empty X reply after Postiz removed a link](https://softwarebymiles.com/check-campaign-links/postiz-empty-reply/) includes before and after inputs for `audit_postiz_queue` and both expected results. Holding a dependent parent and reply counts as one missing link.
-- [Should I retry a failed Bluesky post?](https://softwarebymiles.com/check-campaign-links/bluesky-retry/) supplies input and expected output for `check_bluesky_records`. One ID matches despite a sender error, one underlying URL changed and one remains unresolved.
+- [Empty X reply after Postiz removed a link](https://softwarebymiles.com/check-campaign-links/postiz-empty-reply/index.md) includes before and after inputs for `audit_postiz_queue` and both expected results. Holding a dependent parent and reply counts as one missing link.
+- [Should I retry a failed Bluesky post?](https://softwarebymiles.com/check-campaign-links/bluesky-retry/index.md) supplies input and expected output for `check_bluesky_records`. One ID matches despite a sender error, one underlying URL changed and one remains unresolved.
 
 ## Files
 
@@ -21,7 +25,7 @@
 - [Python command](https://github.com/milesmatthias/check-campaign-links/releases/download/v0.2.1/check-campaign-links.pyz) to run `python3 check-campaign-links.pyz demo` without campaign data.
 - [MCP server descriptor](https://softwarebymiles.com/check-campaign-links/server.json) describes the local stdio bundle. [Setup](https://github.com/milesmatthias/check-campaign-links/blob/main/docs/mcp.md) covers the Python command and MCPB.
 - [Release checksums](https://github.com/milesmatthias/check-campaign-links/releases/download/v0.2.1/SHA256SUMS) cover GitHub release files. Verify the flat ZIP separately against the skill index.
-- [Source and install guide](https://github.com/milesmatthias/check-campaign-links/blob/main/docs/agents.md) for Codex, Claude Code, Copilot CLI, Gemini CLI and other skills hosts.
+- [Source and install guide](https://github.com/milesmatthias/check-campaign-links/blob/main/docs/agents.md) for Codex, Claude Code, Copilot CLI, OpenClaw, Gemini CLI and other skills hosts.
 
 ## Privacy
 

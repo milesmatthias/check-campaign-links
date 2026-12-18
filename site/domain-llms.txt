@@ -1,0 +1,19 @@
+# Software by Miles
+
+> Miles Matthias builds software for people and their agents. This guide covers Check Campaign Links, a free, open-source tool for comparing approved social posts with saved records.
+
+## Tools for publishing agents
+
+- [Check Campaign Links](https://softwarebymiles.com/check-campaign-links/index.md) compares files locally with Python. The checker never visits links, publishes or retries a send.
+- [Agent skill index](https://softwarebymiles.com/.well-known/agent-skills/index.json) lists the skill archive and its SHA-256 digest.
+- [Local MCP server](https://softwarebymiles.com/check-campaign-links/server.json) describes the downloadable bundle and its transport.
+
+## Worked examples
+
+- [Missing Postiz links](https://softwarebymiles.com/check-campaign-links/postiz-empty-reply/index.md) shows how one missing URL can affect two scheduled posts.
+- [Bluesky retry decision](https://softwarebymiles.com/check-campaign-links/bluesky-retry/index.md) shows why a sender error can coexist with a published record.
+
+## More
+
+- [Project guide](https://softwarebymiles.com/check-campaign-links/llms.txt) links to the input formats, downloads and checksums.
+- [Software by Miles](https://softwarebymiles.com/) lists other projects.
