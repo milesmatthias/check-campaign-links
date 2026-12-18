@@ -53,6 +53,7 @@ dd, code { font-family: ui-monospace, "SFMono-Regular", Consolas, monospace; ove
 mark { padding: .04em .05em; color: var(--ink); background: var(--mark); }
 #retry dd:last-of-type mark, #changed dd:first-of-type mark { background: var(--highlight); }
 article p { border-top: 1px solid var(--rule); padding-top: 1rem; margin-top: 1.1rem; line-height: 1.55; }
+#run h3 { margin-top: 1.6rem; }
 nav { margin-top: .6rem; gap: 0 1.25rem; }
 #run { scroll-margin-top: .75rem; }
 .command { padding: .3rem .625rem .3rem 1rem; margin-top: 1rem; gap: 0 .5rem; }

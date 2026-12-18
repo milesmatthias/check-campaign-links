@@ -1,0 +1,23 @@
+# How Check Campaign Links handles data
+
+December 18, 2026 · Miles Matthias · [Project](https://softwarebymiles.com/check-campaign-links/)
+
+## Running the checker
+
+The Python command reads approved posts and a redacted snapshot from standard input. It writes findings to standard output. The local MCP tools accept JSON from your client over standard input and return their results over standard output. They do not contact a provider, visit a URL, send analytics, or request access to a social account. No registration is required.
+
+Run the standalone command on a machine you trust to keep your work there. An agent, model provider, shell, log collector or workspace can separately see or retain files, arguments and results. In a hosted chat, a file you attach goes to that host. Check the host’s privacy and sharing controls before using it. Remove secrets, signed links, customer details and unrelated records. Use `--counts-only` in the CLI or `counts_only` over MCP to omit job IDs from the report.
+
+## Optional local activity
+
+Default runs leave no activity database. Explicitly choosing `--history` creates a private local SQLite file. It holds a random key, keyed fingerprints of opaque campaign and job IDs, a first-check date and an attention flag. It stores no post content, raw labels, account names or links. Anyone who obtains the file can try to guess identifiers. Protect it and keep it outside synced or shared directories.
+
+The history remains until you remove the dedicated history directory and any backups. Deleting that history resets your counts. Only the command line exposes this option. See the [local activity guide](https://github.com/milesmatthias/check-campaign-links/blob/main/skills/check-campaign-links/references/activity.md) for the counting rules.
+
+## Discovery and feedback
+
+The product website serves static files. Its examples use invented posts and have no input field for your own campaign. Web hosting, GitHub, plugin hosts and directories handle ordinary requests under their own privacy policies. The project uses aggregate web request and download counts to see which resources people find. It has no campaign upload service. A directory may record its own searches, installs or plugin usage. A local execution does not send a receipt to this project.
+
+Voluntary GitHub reports are public. GitHub displays the account, date and answers. The project can count reporting accounts, repeat reports, discovery sources and outcomes. Never submit real campaign information. Preparing a draft through the CLI does not open a browser or send any answer. The agent must not post feedback for you without your explicit instruction.
+
+[Get help with a fictional example](https://github.com/milesmatthias/check-campaign-links/blob/main/SUPPORT.md) · [GitHub privacy information](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement) · [Cloudflare privacy information](https://www.cloudflare.com/privacypolicy/)

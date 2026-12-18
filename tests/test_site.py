@@ -97,7 +97,11 @@ class StaticDiscovery(unittest.TestCase):
                 if url.netloc:
                     self.assertEqual(loc, "href")
                     self.assertEqual(url.scheme, "https")
-                    self.assertIn(url.netloc, {"github.com", "softwarebymiles.com"})
+                    if url.netloc == "help.openai.com":
+                        self.assertEqual(tag, "a")
+                        self.assertEqual(value, "https://help.openai.com/en/articles/20001256-plugins-in-chatgpt")
+                    else:
+                        self.assertIn(url.netloc, {"github.com", "softwarebymiles.com"})
                     if "/blob/main/" in value:
                         self.assertTrue((ROOT / url.path.split("/blob/main/")[1]).is_file())
                 elif value.startswith("#"):

@@ -17,6 +17,7 @@
 
 - [Agent skill index](https://softwarebymiles.com/check-campaign-links/.well-known/agent-skills/index.json) with a SHA-256 digest and a flat ZIP containing SKILL.md, scripts and references.
 - [Skill ZIP](https://github.com/milesmatthias/check-campaign-links/releases/download/v0.2.0/check-campaign-links.zip) with the enclosing check-campaign-links directory.
+- [Portable plugin ZIP](https://softwarebymiles.com/check-campaign-links/check-campaign-links-plugin.zip) contains a root plugin.json and the full skill. Use the [plugin checksum](https://softwarebymiles.com/check-campaign-links/plugin-sha256.txt). Installation and any file uploads require operator authorization.
 - [Python command](https://github.com/milesmatthias/check-campaign-links/releases/download/v0.2.0/check-campaign-links.pyz) to run `python3 check-campaign-links.pyz demo` without campaign data.
 - [MCP server descriptor](https://softwarebymiles.com/check-campaign-links/server.json) describes the local stdio bundle. [Setup](https://github.com/milesmatthias/check-campaign-links/blob/main/docs/mcp.md) covers the Python command and MCPB.
 - [Release checksums](https://github.com/milesmatthias/check-campaign-links/releases/download/v0.2.0/SHA256SUMS) cover GitHub release files. Verify the flat ZIP separately against the skill index.

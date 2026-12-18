@@ -8,6 +8,7 @@ import subprocess
 import sys
 
 import package
+import package_plugin
 
 
 NAME = package.NAME
@@ -80,6 +81,9 @@ def build(output):
     put_file(output / "_headers", public_file("site/_headers"))
     guides(page)
     skill = package.skill_files()
+    plugin_name = NAME + "-plugin.zip"
+    plugin_hash = package_plugin.build(page / plugin_name, skill)
+    put_file(page / "plugin-sha256.txt", (plugin_hash + "  " + plugin_name + "\n").encode("ascii"))
     front = skill["SKILL.md"].decode("utf-8").split("---", 2)[1].splitlines()
     name, = [s.removeprefix("name: ") for s in front if s.startswith("name: ")]
     desc, = [s.removeprefix("description: ") for s in front if s.startswith("description: ")]

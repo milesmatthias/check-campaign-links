@@ -12,6 +12,16 @@ A useful test prompt for the agent is
 
 Expect `row02` for the missing URL, `row01` for the wrong account and `C01` for the record that exists despite the sender error. No post should change. For your own work, supply the minimum redacted fields in the [input guide](../skills/check-campaign-links/references/guide.md). Keep sensitive files away from hosted agents and their logs.
 
+## ChatGPT web and portable plugins
+
+Download the [plugin ZIP](https://softwarebymiles.com/check-campaign-links/check-campaign-links-plugin.zip) and [its SHA-256](https://softwarebymiles.com/check-campaign-links/plugin-sha256.txt). This is a skills-only package with a root `plugin.json`, one skill, the Python files, examples and icon. The local [MCP server](mcp.md) is distributed separately.
+
+In a supported ChatGPT web workspace, select **Plugins → Add ZIP file** and choose the plugin ZIP. Follow [OpenAI’s import guide](https://help.openai.com/en/articles/20001256-plugins-in-chatgpt) and your workspace policy. Availability depends on the account and its permissions. It is an imported copy. Updates require a new import. A capable host needs Python 3.10+ and access to the skill files. If it cannot run Python, use the [standalone CLI](../README.md#try-it-in-30-seconds). Never let an agent invent a successful check.
+
+Try the fictional prompt above in a new chat. Uploading a file to a hosted chat supplies it to the host. For private work that must stay on your machine, run the local command with redacted inputs. [Data handling](../PRIVACY.md) · [Troubleshooting](../SUPPORT.md).
+
+To inspect and rebuild the plugin ZIP from a source checkout, run `python3 -B tools/package_plugin.py`. It prints the checksum and writes to `dist/`. Review the emitted digest against the version you intend to use. Do not use the checksum for the standalone skill ZIP.
+
 ## Codex
 
 The repository includes a portable plugin and a repository marketplace. Run these from the project where you want to use Codex, then start a new session.

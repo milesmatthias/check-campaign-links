@@ -6,7 +6,7 @@
   "author": {
     "name": "Miles Matthias"
   },
-  "homepage": "https://github.com/milesmatthias/check-campaign-links",
+  "homepage": "https://softwarebymiles.com/check-campaign-links/",
   "repository": "https://github.com/milesmatthias/check-campaign-links",
   "license": "MIT",
   "extensions": {
@@ -20,13 +20,15 @@
         "capabilities": [
           "Read"
         ],
-        "websiteURL": "https://github.com/milesmatthias/check-campaign-links",
+        "websiteURL": "https://softwarebymiles.com/check-campaign-links/",
         "defaultPrompt": [
           "Compare my approved posts with this saved Postiz queue. Which links or accounts changed?",
           "Check these Bluesky records before I retry an uncertain send."
         ],
         "logo": "./assets/icon.png",
-        "composerIcon": "./assets/icon.png"
+        "composerIcon": "./assets/icon.png",
+        "supportURL": "https://github.com/milesmatthias/check-campaign-links/blob/main/SUPPORT.md",
+        "privacyPolicyURL": "https://github.com/milesmatthias/check-campaign-links/blob/main/PRIVACY.md"
       }
     }
   }

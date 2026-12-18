@@ -73,6 +73,8 @@ Connect your client to `python3 -I -B -S /absolute/path/check-campaign-links.pyz
 
 ## Give it to a publishing agent
 
+[ChatGPT plugin ZIP](https://softwarebymiles.com/check-campaign-links/check-campaign-links-plugin.zip) · [Plugin checksum](https://softwarebymiles.com/check-campaign-links/plugin-sha256.txt) · [Import instructions](docs/agents.md#chatgpt-web-and-portable-plugins) · [Privacy](PRIVACY.md) · [Help](SUPPORT.md)
+
 Prefer the GitHub downloads for an unmodified copy. [See how to check a directory copy](docs/agents.md#if-you-found-this-in-a-directory).
 
 [Choose an install route for Codex, Claude Code, GitHub Copilot CLI or Gemini CLI](docs/agents.md). In recent Claude Code versions, use
