@@ -1,6 +1,19 @@
 # Audit scheduled posts from a CSV calendar and a Postiz export
 
-Use this example when you already have a calendar and a redacted copy of the saved posts. It checks exact links, the intended profile, platform, time, state and text without uploading either file. It runs in a checkout of the repository’s main branch with Python 3.10+. The standalone v0.1.0 downloads use the [combined JSON input](../skills/check-campaign-links/references/guide.md).
+Use this example when you already have a calendar and a redacted copy of the saved posts. It checks exact links, the intended profile, platform, time, state and text without uploading either file. Use Python 3.10+ with the standard library. The v0.2.1 plugin and command accept [combined JSON](../skills/check-campaign-links/references/guide.md). The calendar skill on the main branch reads the two separate files.
+
+## Use the calendar skill
+
+Review the [instructions](../calendar/skills/audit-postiz-queue/SKILL.md) and [one Python file](../calendar/skills/audit-postiz-queue/audit_calendar.py). Both live at the top of the skill directory. Even if you have only the Python file, `python3 -I -B -S audit_calendar.py --demo` runs the same four fictional rows locally. If you have only the instructions, the check cannot run.
+
+With a recent [GitHub CLI](https://cli.github.com/manual/gh_skill_preview), preview the skill first. The second command installs it for the current Codex project.
+
+```sh
+gh skill preview milesmatthias/check-campaign-links audit-postiz-queue
+gh skill install milesmatthias/check-campaign-links audit-postiz-queue --agent codex --scope project
+```
+
+For a fixed version, append `@COMMIT_SHA` to the skill name in both commands, using the full commit ID you reviewed. Alternatively copy the complete [skill folder](https://github.com/milesmatthias/check-campaign-links/tree/main/calendar/skills/audit-postiz-queue) to a host that supports Agent Skills. No plugin or scheduler credentials are needed.
 
 ## Try a week of posts
 
@@ -35,5 +48,18 @@ python3 examples/audit_calendar.py "$CALENDAR_CSV" --as-of "$OBSERVED_AT" --stri
 ```
 
 Read `ids_by_decision` before inspecting the overlapping reasons. `--counts-only` removes the ID lists. Missing or duplicate saved IDs need review. A changed account is a proposed hold. The script cannot change a post or confirm live delivery.
+
+## Recheck a fix
+
+Keep the independently approved CSV unchanged. Supply both saved exports and their actual observation times. Use the same post IDs across all three inputs. The command below runs from the calendar skill directory.
+
+```sh
+python3 -I -B -S audit_calendar.py "$CALENDAR_CSV" --as-of "$NEW_TIME" \
+  --previous "$OLDER_QUEUE_JSON" --previous-as-of "$OLD_TIME" --strict < "$NEW_QUEUE_JSON"
+```
+
+Read `recheck.changes`. If P02 moved to the correct profile but P03's scheduled time slipped, P02 appears under `no_longer_flagged` and P03 under `newly_flagged`. Check each new reason and any unassigned rows. A change cannot establish who caused it. The older timestamp must precede the newer one. A live check can apply `--fresh-within` to the newer snapshot. The three inputs together must fit in 2 MiB.
+
+This command saves no history. Rechecking a correction is part of the same campaign. A new campaign on a later day can be a return. An operator can choose to [report a check on GitHub](https://github.com/milesmatthias/check-campaign-links/issues/new?template=campaign-check.yml) using fixed choices. The answers and account will be public. Keep all campaign data private.
 
 [Check Campaign Links](../README.md) · [What if a send already happened?](retry.md)

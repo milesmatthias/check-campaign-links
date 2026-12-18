@@ -9,8 +9,8 @@ import sys
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "skills" / "check-campaign-links" / "scripts"))
-import campaign_cli as cli
-import check
+from campaign_cli import Options, compare
+from check import LIMIT, array, exact, invalid, opaque, require, unique
 
 
 REQUIRED = {"id", "account", "provider", "at", "text"}
@@ -21,29 +21,29 @@ def approvals(raw):
     # Preserve embedded line breaks and significant whitespace, including in URLs.
     reader = csv.reader(StringIO(raw.decode("utf-8-sig"), newline=""), strict=True)
     header = next(reader, [])
-    check.require(len(header) == len(set(header)))
-    check.require(REQUIRED <= set(header) <= REQUIRED | OPTIONAL)
+    require(len(header) == len(set(header)))
+    require(REQUIRED <= set(header) <= REQUIRED | OPTIONAL)
     result = []
     for values in reader:
-        check.require(len(values) == len(header))
+        require(len(values) == len(header))
         row = {name: cell for name, cell in zip(header, values) if cell or name in REQUIRED}
         # The normal queue check validates every other field and rejects duplicate IDs.
-        check.opaque(row["id"])
+        opaque(row["id"])
         result.append(row)
-        check.require(len(result) <= 5000)
-    return check.array(result)
+        require(len(result) <= 5000)
+    return array(result)
 
 
 def saved_rows(raw):
-    response = json.loads(raw, object_pairs_hook=check.unique, parse_constant=check.invalid)
-    check.exact(response, "posts")
+    response = json.loads(raw, object_pairs_hook=unique, parse_constant=invalid)
+    exact(response, "posts")
     rows = []
-    for item in check.array(response["posts"], low=0, high=15000):
-        check.exact(item, "id integration content publishDate state", "settings error note releaseURL")
+    for item in array(response["posts"], low=0, high=15000):
+        exact(item, "id integration content publishDate state", "settings error note releaseURL")
         # A provider note or existing publication needs a different review. Do not drop it silently.
-        check.require(all(item.get(k) in (None, "") for k in ("error", "note", "releaseURL")))
+        require(all(item.get(k) in (None, "") for k in ("error", "note", "releaseURL")))
         channel = item["integration"]
-        check.exact(channel, "id providerIdentifier", "name picture")
+        exact(channel, "id providerIdentifier", "name picture")
         rows.append({
             "id": item["id"],
             "integration": {"id": channel["id"], "providerIdentifier": channel["providerIdentifier"]},
@@ -55,18 +55,21 @@ def saved_rows(raw):
 
 
 def arguments(argv):
-    parser = cli.Options(
+    parser = Options(
         prog="audit_calendar.py", allow_abbrev=False,
         description="Compare a UTF-8 calendar CSV to saved Postiz JSON on standard input.",
     )
     parser.add_argument("calendar", type=Path, help="CSV with verified Postiz IDs")
     parser.add_argument("--as-of", required=True, help="Actual snapshot time with UTC offset")
+    parser.add_argument("--previous", type=Path, help="Earlier redacted export for the same calendar")
+    parser.add_argument("--previous-as-of", help="Actual time of the earlier export with UTC offset")
     parser.add_argument("--counts-only", action="store_true", help="Omit job IDs")
     parser.add_argument("--strict", action="store_true", help="Exit 1 for any discrepancy")
     parser.add_argument("--fresh-within", type=int, metavar="MINUTES", help="Check the current clock")
     args = parser.parse_args(argv)
+    require((args.previous is None) == (args.previous_as_of is None))
     if args.fresh_within is not None:
-        check.require(1 <= args.fresh_within <= 10080)
+        require(1 <= args.fresh_within <= 10080)
     args.mode = "queue"
     return args
 
@@ -74,23 +77,30 @@ def arguments(argv):
 def main():
     try:
         args = arguments(sys.argv[1:])
-        check.require(args.calendar.is_file())
+        require(args.calendar.is_file())
         with args.calendar.open("rb") as file:
-            csv_data = file.read(check.LIMIT + 1)
-        check.require(len(csv_data) < check.LIMIT)
-        queue_data = sys.stdin.buffer.read(check.LIMIT - len(csv_data) + 1)
-        check.require(len(csv_data) + len(queue_data) <= check.LIMIT)
+            csv_data = file.read(LIMIT + 1)
+        require(len(csv_data) < LIMIT)
+        queue_data = sys.stdin.buffer.read(LIMIT - len(csv_data) + 1)
+        require(len(csv_data) + len(queue_data) <= LIMIT)
         payload = {
             "as_of": args.as_of,
             "approved": approvals(csv_data),
             "response": saved_rows(queue_data),
         }
-        result = cli.compare(args, payload, datetime.now(timezone.utc))
+        if args.previous is not None:
+            require(args.previous.is_file())
+            available = LIMIT - len(csv_data) - len(queue_data)
+            with args.previous.open("rb") as file:
+                previous = file.read(available + 1)
+            require(len(previous) <= available)
+            payload["previous"] = {"as_of": args.previous_as_of, "response": saved_rows(previous)}
+        result = compare(args, payload, datetime.now(timezone.utc))
     except (OSError, csv.Error, ValueError, TypeError, OverflowError, RecursionError):
         print(json.dumps({
             "status": "invalid", "retry_authorized": False,
             "next": "Check the CSV header, stable IDs, timestamp and saved fields. "
-                    "Review any provider error, note or release URL separately. See docs/calendar.md.",
+                    "Check earlier timestamps and review provider errors, notes or release URLs separately.",
         }))
         return 2
     print(json.dumps(result, separators=(",", ":")))

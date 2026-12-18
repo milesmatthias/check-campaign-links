@@ -1,6 +1,6 @@
 # Install Check Campaign Links for a publishing agent
 
-Choose one route. They all provide the same [skill](../skills/check-campaign-links/SKILL.md). Review the source before installing. The agent host needs access to Python 3.10+ and a shell. The checker uses the standard library. No API key, posting access or package download is needed to run a check.
+If your approval is a CSV calendar, use the [separate Postiz queue skill](calendar.md#use-the-calendar-skill). For combined JSON or Bluesky evidence, choose one of the routes below for [Check Campaign Links](../skills/check-campaign-links/SKILL.md). Review the source before installing. The agent host needs access to Python 3.10+ and a shell. The checker uses the standard library. No API key, posting access or package download is needed to run a check.
 
 ## Test the workflow first
 

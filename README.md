@@ -32,11 +32,13 @@ An absent record never authorizes a retry. The checker cannot tell who saw a pos
 
 ## Audit scheduled posts from two files
 
-Already have a calendar and a Postiz export? [Run the CSV example](docs/calendar.md) from a main-branch checkout. It catches a missing URL, a post queued to the wrong profile and a changed UTM tag even when the saved rows arrive out of order.
+Already have an approved CSV calendar and a Postiz export? The [Postiz queue skill](calendar/skills/audit-postiz-queue/SKILL.md) works directly from those two files. It catches a missing URL, a post queued to the wrong profile and a changed UTM tag even when rows arrive out of order. [Compare a second export](docs/calendar.md#recheck-a-fix) to see whether a correction changed another post. No combined JSON file needed.
 
 ```sh
-python3 examples/audit_calendar.py examples/approved.csv --as-of 2026-12-17T18:15:00Z < examples/postiz-list.json
+python3 -I -B -S calendar/skills/audit-postiz-queue/audit_calendar.py --demo
 ```
+
+For your own CSV, use the [two-file instructions](docs/calendar.md). The calendar skill is available on the main branch separately from the v0.2.1 downloads.
 
 ## Run an actual check
 
