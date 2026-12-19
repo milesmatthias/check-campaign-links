@@ -30,7 +30,7 @@ async function altText(args) {
   }
   const release = args.version.replace(/^v/, "");
   try {
-    const {default: table} = await import("./postiz-alt-text/coverage.json", {with: {type: "json"}});
+    const {table, index} = await import("./postiz-alt-text/release-data.mjs");
     if (!table.versions.includes(release)) return unknown("unreviewed_release");
     if (release === "2.25.2" && args.has_post_token !== false) {
       return {...unknown("check_post_token"), note: table.inputs.tags};
@@ -38,7 +38,6 @@ async function altText(args) {
     const channel = table.channels[args.channel];
     const status = channel.versions[release];
     if (!["mapped", "capped", "empty", "omitted"].includes(status)) return unknown("unreviewed_channel");
-    const {default: index} = await import("./postiz-alt-text/sources.json", {with: {type: "json"}});
     if (table.reviewed !== index.reviewed) return unknown("source_mismatch");
     const row = index.versions[release];
     const link = (key, n) => {
@@ -80,7 +79,7 @@ async function webhook(args) {
   }
   const release = args.version.replace(/^v/, "");
   try {
-    const {default: table} = await import("./postiz-webhook/postiz-webhook.json", {with: {type: "json"}});
+    const {table} = await import("./postiz-webhook/release-data.mjs");
     const row = table.releases[release];
     if (!row) return unknown("unreviewed_release");
     const link = key => {
@@ -117,7 +116,8 @@ async function webhook(args) {
 export const tools = [
   {
     name: "lookup_postiz_alt_text",
-    description: "Check Postiz image alt text by channel for one uploaded JPEG on a new feed post. " +
+    description: "Find out why Postiz alt text is missing. Check Postiz image alt text by channel " +
+      "for one uploaded JPEG on a new feed post. " +
       "Returns source links and possible omission, truncation or validation failure. No image or copy needed.",
     inputSchema: {
       type: "object", additionalProperties: false, required: ["version", "channel"],

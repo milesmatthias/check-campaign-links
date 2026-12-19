@@ -3,27 +3,30 @@ import json
 from pathlib import Path
 import shutil
 import subprocess
+import sys
 from tempfile import TemporaryDirectory
 import unittest
 
 SITE = Path(__file__).resolve().parents[1] / "site"
+sys.path.insert(0, str(SITE.parent / "tools"))
+import build_site
 
 
-@unittest.skipUnless(shutil.which("node"), "requires Node.js 22+ for JSON modules")
+@unittest.skipUnless(shutil.which("node"), "requires Node.js 18+ for module tests")
 class BrowserLookups(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         version = subprocess.check_output(["node", "--version"]).decode()
-        if int(version[1:].split(".")[0]) < 22:
-            raise unittest.SkipTest("requires JSON module imports")
+        if int(version[1:].split(".")[0]) < 18:
+            raise unittest.SkipTest("requires Node.js 18+")
         tmp = TemporaryDirectory()
         cls.addClassCleanup(tmp.cleanup)
         cls.root = Path(tmp.name)
         shutil.copyfile(SITE / "postiz-tools.mjs", cls.root / "postiz-tools.mjs")
-        for name, published in [("alt", "postiz-alt-text"), ("webhook", "postiz-webhook")]:
-            (cls.root / published).mkdir()
-            for asset in (SITE / name).glob("*.json"):
-                shutil.copyfile(asset, cls.root / published / asset.name)
+        for path, data in build_site.reference_modules(build_site.public_file).items():
+            module = cls.root / path
+            module.parent.mkdir(exist_ok=True)
+            module.write_bytes(data)
         cls.alt = json.loads((SITE / "alt/coverage.json").read_bytes())
         cls.proof = json.loads((SITE / "alt/sources.json").read_bytes())
         cls.webhook = json.loads((SITE / "webhook/postiz-webhook.json").read_bytes())

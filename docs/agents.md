@@ -14,7 +14,7 @@ For a required image description, use the [Postiz alt text guide](https://softwa
 
 ## Look up a Postiz release
 
-With WebMCP support, open the [product page](https://softwarebymiles.com/check-campaign-links/) and inspect the tools the browser offers. These two lookups use exact worker releases. They load fixed, public JSON tables on demand. They never send the arguments to this site. For private files use the [offline checks](mcp.md).
+With WebMCP support, open the [product page](https://softwarebymiles.com/check-campaign-links/) and inspect the tools the browser offers. These two lookups use exact worker releases. They load public release tables as fixed JavaScript modules on demand. If a module is unavailable, use the linked JSON guides. They never send the arguments to this site. For private files use the [offline checks](mcp.md).
 
 | Question | Browser tool and example arguments | Expected answer |
 | --- | --- | --- |

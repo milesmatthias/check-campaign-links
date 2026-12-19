@@ -28,6 +28,20 @@ def put_file(path, data):
         f.write(data)
 
 
+def reference_modules(read):
+    """Package the same public data for on-demand browser imports, without network APIs."""
+    def export(name, path):
+        # Parse as JSON data even for names like "__proto__". No executable substitutions.
+        compact = json.dumps(json.loads(read(path)), separators=(",", ":"), allow_nan=False)
+        return f"export const {name} = JSON.parse({json.dumps(compact)});\n".encode("ascii")
+
+    return {
+        "postiz-alt-text/release-data.mjs": (export("table", "site/alt/coverage.json")
+                                             + export("index", "site/alt/sources.json")),
+        "postiz-webhook/release-data.mjs": export("table", "site/webhook/postiz-webhook.json"),
+    }
+
+
 def put_json(path, obj):
     put_file(path, (json.dumps(obj, indent=2) + "\n").encode())
 
@@ -186,6 +200,8 @@ def build(output):
         put_file(page / Path(name).name, public_file(name))
     put_file(output / "_headers", public_file("site/_headers"))
     guides(page)
+    for name, data in reference_modules(public_file).items():
+        put_file(page / name, data)
     lookup = page / "postiz-alt-text"
     put_file(lookup / "index.html", alt_guide.render(public_file))
     for name in ("index.md", "coverage.json", "sources.json", "guide.css", "guide.js"):

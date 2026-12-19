@@ -179,10 +179,14 @@ class StaticDiscovery(unittest.TestCase):
     def test_browser_lookups_load_only_fixed_public_data(self):
         self.assertIn(("script", {"type": "module", "src": "postiz-tools.mjs"}), self.page.tags)
         script = (self.product / "postiz-tools.mjs").read_text()
-        self.assertEqual(re.findall(r'import\("([^"]+)",', script),
-                         ["./postiz-alt-text/coverage.json", "./postiz-alt-text/sources.json",
-                          "./postiz-webhook/postiz-webhook.json"])
-        self.assertEqual(script.count("import("), 3)
+        modules = build_site.reference_modules(build_site.public_file)
+        self.assertEqual(set(modules), {"postiz-alt-text/release-data.mjs", "postiz-webhook/release-data.mjs"})
+        self.assertEqual(re.findall(r'import\("\./([^"]+)"\)', script), list(modules))
+        self.assertEqual(script.count("import("), 2)
+        for name, data in modules.items():
+            self.assertEqual((self.product / name).read_bytes(), data)
+            self.assertIn("/check-campaign-links/" + name + "\n  Content-Type: text/javascript",
+                          (self.path / "_headers").read_text())
         for word in ("fetch(", "sendBeacon", "XMLHttpRequest", "WebSocket", "console.", "cookie",
                      "localStorage", "sessionStorage", "indexedDB", "location.", "exposedTo", "innerHTML"):
             self.assertNotIn(word, script)

@@ -20,7 +20,7 @@ The history remains until you remove the dedicated history directory and any bac
 
 The product website serves static files. Examples use invented posts. The [browser counter](https://softwarebymiles.com/check-campaign-links/postiz-bluesky-length/check/) accepts one redacted draft. It calculates locally without sending or saving the text or count. It clears the text box when the page is hidden by navigation. An optional read-only WebMCP tool measures only the text the agent supplies. Never include sensitive data. Browsers, extensions and agent providers have their own access and retention settings.
 
-The two browser lookups on the product page use fixed, public Postiz version tables. They load those files from this site on demand. Their addresses contain no input values. If an agent uses a third-party registry to run a tool, that service receives the arguments and results. Use public references or invented examples there. Keep real campaign work offline.
+The two browser lookups on the product page use fixed, public Postiz version tables. They load the relevant tables from this site in a JavaScript module on demand. Their addresses contain no input values. If an agent uses a third-party registry to run a tool, that service receives the arguments and results. Use public references or invented examples there. Keep real campaign work offline.
 
 Web hosting, GitHub, plugin hosts and directories handle ordinary requests under their own privacy policies. The project uses aggregate web request and download counts to see which resources people find. It has no campaign upload service. A directory may record its own searches, installs or plugin usage. A local execution does not send a receipt to this project.
 
