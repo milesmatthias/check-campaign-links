@@ -1,6 +1,8 @@
 <p class="lead">Look up the original post by its AT URI before retrying. A sender error can coexist with a saved post. A missing result leaves the outcome open.</p>
     <p>Use the exact ID from the original attempt and a redacted <a href="https://github.com/bluesky-social/atproto/blob/main/packages/api/lexicons/app/bsky/feed/getPosts.json">Bluesky getPosts response</a>. If the ID is missing, look for a reliable mapping. Similar text in a feed cannot identify the attempt.</p>
 
+    <p>Got a length error instead? <a href="../postiz-bluesky-length/">Check which Bluesky reply exceeds the Postiz limit.</a></p>
+
     <section>
       <h2>Postiz says Bluesky may have already published this post</h2>
       <p><strong>Hold the retry.</strong> This <a href="https://github.com/gitroomhq/postiz-app/blob/ed3eeb6df2054dbc9697b2a525967553b471f31b/libraries/nestjs-libraries/src/integrations/social/bluesky.provider.ts#L505-L519">Postiz warning</a> means the sender could not establish the outcome. Keep the attempt time, account, approval and sending log. A scheduling ID cannot stand in for the Bluesky URI.</p>

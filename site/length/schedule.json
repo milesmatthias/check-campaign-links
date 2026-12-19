@@ -1,0 +1,49 @@
+{
+  "type": "schedule",
+  "date": "2027-03-04T15:00:00Z",
+  "shortLink": false,
+  "posts": [
+    {
+      "integration": {
+        "id": "studio-1"
+      },
+      "settings": {
+        "__type": "bluesky"
+      },
+      "value": [
+        {
+          "content": "We're opening the print studio this Saturday. Bring a sketch or a photograph and try making a two-color poster with our team. We'll have ink, paper and spare aprons ready. Reserve a free place in the morning or afternoon session. https://example.org/spring?utm_source=bluesky&utm_campaign=workshop",
+          "image": []
+        }
+      ]
+    },
+    {
+      "integration": {
+        "id": "studio-2"
+      },
+      "settings": {
+        "__type": "bluesky"
+      },
+      "value": [
+        {
+          "content": "<p>We're opening the print studio this Saturday. Bring a sketch or a photograph and try making a two-color poster with our team. We'll have ink, paper and spare aprons ready. Reserve a free place in the morning or afternoon session. https://example.org/spring?utm_source=bluesky&amp;utm_campaign=workshop</p>",
+          "image": []
+        }
+      ]
+    },
+    {
+      "integration": {
+        "id": "studio-3"
+      },
+      "settings": {
+        "__type": "bluesky"
+      },
+      "value": [
+        {
+          "content": "We're opening the print studio this Saturday. Bring a sketch or a photograph and try making a two-color poster with our team. We'll have ink, paper and spare aprons ready. Reserve a free spot in the morning or afternoon session. https://example.org/spring?utm_source=bluesky&utm_campaign=workshop",
+          "image": []
+        }
+      ]
+    }
+  ]
+}

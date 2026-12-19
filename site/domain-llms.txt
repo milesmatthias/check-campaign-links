@@ -15,6 +15,7 @@
 ## Worked examples
 
 - [Missing Postiz links](https://softwarebymiles.com/check-campaign-links/postiz-empty-reply/index.md) shows how one missing URL can affect two scheduled posts.
+- [Postiz says a Bluesky post is too long](https://softwarebymiles.com/check-campaign-links/postiz-bluesky-length/index.md) checks each reply before scheduling.
 - [Why a TikTok post ID changed](https://softwarebymiles.com/check-campaign-links/tiktok-post-id/index.md) covers rounded IDs, multiple posts per upload and a Postiz inbox handoff marked PUBLISHED. Use the [19 offline parser tests](https://softwarebymiles.com/check-campaign-links/tiktok-post-id/cases.json) with raw status text.
 - [Check Postiz image alt text](https://softwarebymiles.com/check-campaign-links/postiz-alt-text/index.md) by exact worker release and channel. Use the [offline version table](https://softwarebymiles.com/check-campaign-links/postiz-alt-text/coverage.json) for one feed photo.
 - [Verify a Bluesky thread](https://softwarebymiles.com/check-campaign-links/bluesky-thread/index.md) by checking the root and parent of each reply, the order of sends and the actual link targets. Local MCP tool `verify_bluesky_thread` accepts [this example](https://softwarebymiles.com/check-campaign-links/bluesky-thread/thread.json).

@@ -190,6 +190,15 @@ def build(output):
     for name in ("index.md", "coverage.json", "sources.json", "guide.css", "guide.js"):
         put_file(lookup / name, public_file("site/alt/" + name))
     # Standalone fixtures. Keep these separate from versioned skill and MCP bundles.
+    length = page / "postiz-bluesky-length"
+    checksums = []
+    for name in ("index.html", "length.css", "index.md", "postiz_bluesky.py",
+                 "schedule.json", "result.json"):
+        data = public_file("site/length/" + name)
+        put_file(length / name, data)
+        if name.endswith((".py", ".json")):
+            checksums.append(f"{sha256(data).hexdigest()}  {name}")
+    put_file(length / "sha256.txt", ("\n".join(checksums) + "\n").encode("ascii"))
     receipts = page / "tiktok-post-id"
     for name in ("index.html", "example.css", "example.js", "index.md", "cases.json",
                  "read-status.mjs", "read-status.test.mjs"):

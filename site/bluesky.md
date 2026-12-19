@@ -2,6 +2,8 @@
 
 A sender error can happen even when the post exists. Check the known record URI, account, creation window and underlying link against the approval. An absent record leaves the outcome unresolved. Never resend from that evidence alone.
 
+For a 400 length error, [check the request before editing](https://softwarebymiles.com/check-campaign-links/postiz-bluesky-length/index.md). A 297-character draft can count as 301.
+
 ## Postiz says Bluesky may have already published this post
 
 Hold the retry. The [Postiz warning](https://github.com/gitroomhq/postiz-app/blob/ed3eeb6df2054dbc9697b2a525967553b471f31b/libraries/nestjs-libraries/src/integrations/social/bluesky.provider.ts#L505-L519) leaves the outcome unresolved. Retain the original approval, sending account, time, log and any returned Bluesky URI. A scheduler ID does not identify the public record. With permission, look for the exact author and underlying link around the send time and check each candidate by its own URI. A candidate needs independent evidence linking it to the attempt. No match is inconclusive.

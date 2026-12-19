@@ -16,6 +16,16 @@ One TikTok upload can yield multiple posts. In the original Content Posting API 
 
 [Test your integration](https://softwarebymiles.com/check-campaign-links/tiktok-post-id/tiktok-post-id-tests.zip) with [19 fictional responses](site/tiktok/cases.json). Review the [decoder](site/tiktok/read-status.mjs) and [test file](site/tiktok/read-status.test.mjs), then run `node --test read-status.test.mjs` from the unpacked folder in Node with JSON reviver source support. These standalone examples include `SEND_TO_USER_INBOX` and `PUBLISH_COMPLETE`. See [how to interpret the receipt](site/tiktok/index.md).
 
+## Why does Postiz say a Bluesky post is too long at 297 characters?
+
+One `&` between campaign tags can add four units to the scheduler’s count. [Compare three drafts](https://softwarebymiles.com/check-campaign-links/postiz-bluesky-length/) or check a saved request from this checkout. The [standalone Python file](site/length/postiz_bluesky.py) also works by itself.
+
+```sh
+python3 -I -B -S site/length/postiz_bluesky.py < site/length/schedule.json
+```
+
+Expect exit 1. The first item counts as 301. The same text in a paragraph counts as 297. A one-word edit fits at 300 with the full destination. [Supported inputs](site/length/index.md) · [Postiz 2.30.0 source notes](docs/postiz-bluesky-length.md)
+
 ## Does Postiz send image alt text?
 
 [Check the publishing worker and channel](https://softwarebymiles.com/check-campaign-links/postiz-alt-text/) before relying on the description. For a single feed photo on 2.30.0, Pinterest takes up to 500 UTF-16 code units and Slack sets an empty field. Pinterest on 2.26.0 omits it. [Read the source notes](site/alt/index.md) or use [the version table](site/alt/coverage.json) offline. There’s no need to install the checker.

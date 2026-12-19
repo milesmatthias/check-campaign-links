@@ -135,3 +135,20 @@
   Content-Disposition: attachment; filename="tiktok-post-id-tests.zip"
   Cache-Control: no-cache
   Link: </check-campaign-links/tiktok-post-id/sha256.txt>; rel="describedby"
+
+/check-campaign-links/postiz-bluesky-length/
+  Link: </check-campaign-links/postiz-bluesky-length/index.md>; rel="alternate"; type="text/markdown", </check-campaign-links/llms.txt>; rel="describedby"
+
+/check-campaign-links/postiz-bluesky-length/index.md
+  Content-Type: text/markdown; charset=utf-8
+  Link: </check-campaign-links/llms.txt>; rel="describedby", </check-campaign-links/postiz-bluesky-length/>; rel="canonical"
+
+/check-campaign-links/postiz-bluesky-length/postiz_bluesky.py
+  Content-Type: text/plain; charset=utf-8
+  Content-Disposition: attachment; filename="postiz_bluesky.py"
+  Cache-Control: no-cache
+  Link: </check-campaign-links/postiz-bluesky-length/sha256.txt>; rel="describedby"
+
+/check-campaign-links/postiz-bluesky-length/sha256.txt
+  Content-Type: text/plain; charset=utf-8
+  Cache-Control: no-cache

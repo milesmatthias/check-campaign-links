@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Postiz says a Bluesky post is too long at 297 characters. Why?</title>
+  <meta name="description" content="Diagnose the Postiz 400 length error on a Bluesky schedule. See why 297 characters can count as 301 and check a request offline with Python.">
+  <link rel="canonical" href="https://softwarebymiles.com/check-campaign-links/postiz-bluesky-length/">
+  <link rel="icon" href="../icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="length.css">
+  <link rel="alternate" type="text/markdown" href="index.md">
+  <link rel="describedby" href="../llms.txt">
+  <meta property="og:title" content="Why does Postiz count 297 characters as 301?">
+  <meta property="og:description" content="Check a saved Bluesky request for a length error before scheduling. Your draft stays on your computer.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://softwarebymiles.com/check-campaign-links/postiz-bluesky-length/">
+  <meta property="og:image" content="https://softwarebymiles.com/check-campaign-links/icon.png">
+  <script defer src="../examples.js"></script>
+</head>
+<body>
+  <header>
+    <a class="brand" href="../">Check Campaign Links</a>
+    <a href="index.md">Agent guide</a>
+  </header>
+  <main class="answer">
+    <h1>Why does Postiz count 297 characters as 301?</h1>
+    <p class="lead">A single ampersand in a tracked link can push a Bluesky draft past 300. Postiz 2.30.0 counts <code>&amp;amp;</code> where you see <code>&amp;</code> in plain text.</p>
+    <section class="comparison">
+      <h2>One link, three drafts</h2>
+      <div id="choices" role="group" aria-label="Compare fictional drafts" hidden>
+        <button type="button" aria-controls="plain" aria-pressed="true">Plain text</button>
+        <button type="button" aria-controls="paragraph" aria-pressed="false">Paragraph</button>
+        <button type="button" aria-controls="edited" aria-pressed="false">Shorter copy</button>
+      </div>
+      <div aria-live="polite">
+        <article id="plain" aria-label="Plain text">
+          <h3><span>Plain text</span> One unit over the limit</h3>
+          <dl class="counts">
+            <div><dt>Text</dt><dd>297</dd></div>
+            <div><dt>Escaping</dt><dd>+4</dd></div>
+            <div><dt>Postiz</dt><dd><mark>301</mark> / 300</dd></div>
+          </dl>
+          <p class="excerpt">… Reserve a free <strong>place</strong> in the morning or afternoon session.</p>
+          <code class="url">…?utm_source=bluesky<wbr><mark>&amp;amp;</mark>utm_campaign=workshop</code>
+          <p>One <code>&amp;</code> between two tracking parameters expands to five units in Postiz’s length check.</p>
+        </article>
+        <article id="paragraph" aria-label="Paragraph">
+          <h3><span>Paragraph</span> Three units left</h3>
+          <dl class="counts">
+            <div><dt>Text</dt><dd>297</dd></div>
+            <div><dt>Escaping</dt><dd>+0</dd></div>
+            <div><dt>Postiz</dt><dd><mark>297</mark> / 300</dd></div>
+          </dl>
+          <p class="excerpt">… Reserve a free <strong>place</strong> in the morning or afternoon session.</p>
+          <code class="url">…?utm_source=bluesky<wbr><mark>&amp;</mark>utm_campaign=workshop</code>
+          <p>The same copy arrived in a simple <code>&lt;p&gt;</code> element. The validator decodes the ampersand when it removes the tags.</p>
+        </article>
+        <article id="edited" aria-label="Shorter copy">
+          <h3><span>Shorter copy</span> Exactly at the limit</h3>
+          <dl class="counts">
+            <div><dt>Text</dt><dd>296</dd></div>
+            <div><dt>Escaping</dt><dd>+4</dd></div>
+            <div><dt>Postiz</dt><dd><mark>300</mark> / 300</dd></div>
+          </dl>
+          <p class="excerpt">… Reserve a free <strong>spot</strong> in the morning or afternoon session.</p>
+          <code class="url">…?utm_source=bluesky<wbr><mark>&amp;amp;</mark>utm_campaign=workshop</code>
+          <p>A one-letter saving in the plain text keeps both tracking parameters intact. Review any edit before scheduling.</p>
+        </article>
+      </div>
+      <p class="note">These excerpts show what the validator counts. The destination stays the same in all three drafts.</p>
+    </section>
+    <section>
+      <h2>Find the item to edit</h2>
+      <p>After HTTP 400 <code>post is too long, please fix it</code>, check every reply in the request. A single overlong item can block the batch.</p>
+      <div class="actions">
+        <a class="primary" href="postiz_bluesky.py" download>Download the Python check</a>
+        <a href="schedule.json" download>Save the example</a>
+      </div>
+      <div class="command"><code id="demo">python3 -I -B -S postiz_bluesky.py &lt; schedule.json</code><button type="button" id="copy" hidden>Copy</button></div>
+      <span id="result" class="sr-only" role="status"></span>
+      <p>The <a href="result.json">example result</a> flags the first channel. Exit 1 means an item is over the limit or needs review. Exit 0 covers length alone. Exit 2 means the input could not be checked.</p>
+      <p>Use a redacted request for your own work. Confirm each Bluesky integration. For one known draft, supply a JSON object with a <code>content</code> field. Complex formatting needs review.</p>
+      <p class="note">Python 3.10+ · No dependencies, uploads or posting. <a href="https://github.com/milesmatthias/check-campaign-links/blob/main/site/length/postiz_bluesky.py">Inspect the code</a> · <a href="sha256.txt">Checksums</a> · <a href="index.md">Input guide</a></p>
+    </section>
+    <section>
+      <h2>Why does it fit in the Bluesky app?</h2>
+      <p><a href="https://github.com/bluesky-social/atproto/blob/c359beb45a1565b88ccae524c5ba6215e45d2bff/packages/api/lexicons/app/bsky/feed/post.json#L13-L26">Bluesky</a> allows 300 graphemes and 3,000 bytes of text. The app can <a href="https://github.com/bluesky-social/social-app/blob/e6660c1004ff6d5f8d8fc749616fdb2b1c1b578c/src/lib/api/index.ts#L206-L220">shorten the visible link</a> while keeping its destination. There’s no fixed allowance of 23 characters per link.</p>
+      <p><a href="https://github.com/gitroomhq/postiz-app/blob/9b382b32ca609d46f46e326489ec336c73aec74f/libraries/helpers/src/utils/count.length.ts#L41-L51">Postiz counts UTF-16 units</a> after processing the text. An emoji such as 🎨 takes two units. Check what your sender submits before cutting any copy.</p>
+      <p><a href="https://github.com/milesmatthias/check-campaign-links/blob/main/docs/postiz-bluesky-length.md">See the source and measured cases</a></p>
+    </section>
+  </main>
+  <footer>
+    <a href="../bluesky-retry/">Check a saved link</a>
+    <a href="../postiz-timeout/">After a timeout</a>
+    <a href="../">All checks</a>
+  </footer>
+</body>
+</html>

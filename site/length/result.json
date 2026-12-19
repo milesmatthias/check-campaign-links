@@ -1,0 +1,37 @@
+{
+  "rule": "postiz_2.30.0_bluesky_length",
+  "limit": 300,
+  "selected_post": null,
+  "results": [
+    {
+      "post": 1,
+      "item": 1,
+      "status": "over",
+      "format": "plain",
+      "text_units": 297,
+      "escape_extra": 4,
+      "postiz_units": 301,
+      "remaining": -1
+    },
+    {
+      "post": 2,
+      "item": 1,
+      "status": "within",
+      "format": "paragraphs",
+      "text_units": 297,
+      "escape_extra": 0,
+      "postiz_units": 297,
+      "remaining": 3
+    },
+    {
+      "post": 3,
+      "item": 1,
+      "status": "within",
+      "format": "plain",
+      "text_units": 296,
+      "escape_extra": 4,
+      "postiz_units": 300,
+      "remaining": 0
+    }
+  ]
+}

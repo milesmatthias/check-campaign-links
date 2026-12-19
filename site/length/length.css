@@ -1,0 +1,19 @@
+.comparison { border-top: 0; margin-top: 2rem; padding-top: 0; }
+#choices { gap: 0 clamp(.85rem, 4vw, 1.5rem); }
+.comparison h3 { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: .25rem 1rem; }
+.comparison h3 span { font-weight: 450; color: var(--secondary); }
+.counts { display: grid; grid-template-columns: .9fr 1fr 1.45fr; gap: .5rem; margin: .9rem 0; padding: .8rem 0; border-block: 1px solid var(--rule); }
+.counts dt { margin-top: 0; font-size: var(--small); color: var(--secondary); }
+.counts dd { font: 550 clamp(1.1rem, 4.2vw, 1.4rem)/1.45 ui-monospace, monospace; margin: 0; white-space: nowrap; letter-spacing: -.04em; }
+mark { background: var(--highlight); color: inherit; }
+#plain mark { background: var(--mark); }
+.answer .excerpt { margin-bottom: .25rem; padding: 0; border: 0; }
+.url { display: block; overflow-wrap: anywhere; text-wrap: balance; }
+.answer p code, .answer a, .command code { overflow-wrap: anywhere; }
+.command code { min-width: min(15rem, 100%); }
+@media (max-width: 23rem) {
+  .counts dd { font-size: 1rem; }
+  .counts dt { font-size: .8125rem; }
+  #choices { column-gap: .75rem; }
+  #choices button { font-size: .8rem; }
+}

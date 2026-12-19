@@ -182,7 +182,7 @@ class StaticDiscovery(unittest.TestCase):
         self.assertIn(f"({origin}/.well-known/agent-skills/index.json)", root)
         headers = (self.path / "_headers").read_text()
         sources = [root, guide]
-        for part in ("", "postiz-empty-reply/", "bluesky-retry/", "postiz-duplicates/", "postiz-timeout/", "bluesky-thread/", "postiz-alt-text/", "tiktok-post-id/"):
+        for part in ("", "postiz-empty-reply/", "bluesky-retry/", "postiz-duplicates/", "postiz-timeout/", "bluesky-thread/", "postiz-alt-text/", "tiktok-post-id/", "postiz-bluesky-length/"):
             folder = self.product / part
             page = Page()
             page.feed((folder / "index.html").read_text())
@@ -217,6 +217,33 @@ class StaticDiscovery(unittest.TestCase):
                     if target.path.endswith("/"):
                         local /= "index.html"
                     self.assertTrue(local.is_file(), url)
+
+    def test_bluesky_length_download_and_result(self):
+        root = self.product / "postiz-bluesky-length"
+        files = {name: digest for digest, name in
+                 (line.split() for line in (root / "sha256.txt").read_text().splitlines())}
+        self.assertEqual(set(files), {"postiz_bluesky.py", "schedule.json", "result.json"})
+        for name, digest in files.items():
+            data = (root / name).read_bytes()
+            self.assertEqual(sha256(data).hexdigest(), digest)
+            self.assertEqual((ROOT / "site" / "length" / name).read_bytes(), data)
+        proc = subprocess.run([sys.executable, "-I", "-B", "-S", "postiz_bluesky.py"],
+                              input=(root / "schedule.json").read_bytes(), cwd=root,
+                              capture_output=True, timeout=7)
+        self.assertEqual((proc.returncode, proc.stderr), (1, b""))
+        self.assertEqual(json.loads(proc.stdout), json.loads((root / "result.json").read_bytes()))
+        view = Page()
+        view.feed((root / "index.html").read_text())
+        articles = [attrs["id"] for tag, attrs in view.tags if tag == "article"]
+        switches = [attrs["aria-controls"] for _, attrs in view.tags if "aria-controls" in attrs]
+        self.assertEqual(articles, ["plain", "paragraph", "edited"])
+        self.assertEqual(switches, articles)
+        self.assertEqual([v.get("src") for t, v in view.tags if t == "script"], ["../examples.js"])
+        for t, attrs in view.tags:
+            self.assertNotIn(t, {"iframe", "form", "input", "textarea", "object", "embed", "base"})
+            if t == "a" and not attrs["href"].startswith("https://"):
+                link = root / attrs["href"]
+                self.assertTrue(link.exists())
 
     def test_tiktok_download_and_status_examples(self):
         root = self.product / "tiktok-post-id"
@@ -287,7 +314,7 @@ class StaticDiscovery(unittest.TestCase):
         links = [entry.text for entry in ET.parse(self.product / "sitemap.xml").iterfind(".//{*}loc")]
         self.assertCountEqual(links, [f"{build_site.ORIGIN}/{package.NAME}/{slug}"
                                      for slug in ("", "postiz-duplicates/", "bluesky-retry/",
-                                                  "postiz-empty-reply/", "postiz-timeout/", "bluesky-thread/", "postiz-alt-text/", "tiktok-post-id/")])
+                                                  "postiz-empty-reply/", "postiz-timeout/", "bluesky-thread/", "postiz-alt-text/", "tiktok-post-id/", "postiz-bluesky-length/")])
         self.assertIn('href="sitemap.xml"',(self.product / "index.html").read_text())
 
     def test_timeout_examples_explain_why_the_error_needs_a_provider_check(self):
