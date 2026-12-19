@@ -3,6 +3,7 @@ from hashlib import sha256
 from html.parser import HTMLParser
 import json
 import re
+import shutil
 from pathlib import Path
 import subprocess
 import sys
@@ -195,6 +196,35 @@ class StaticDiscovery(unittest.TestCase):
         self.assertIn("WebMCP", (ROOT / "PRIVACY.md").read_text())
         self.assertIn("post is too long", (self.product / "postiz-bluesky-length/check/count.mjs").read_text())
         self.assertIn("Postiz Bluesky length", (self.product / "postiz-bluesky-length/check/count.mjs").read_text())
+
+    @unittest.skipUnless(shutil.which("node"), "requires Node.js for browser examples")
+    def test_agent_guide_examples_work_as_printed(self):
+        text = (self.product / "llms.txt").read_text()
+        section = text.split("## WebMCP\n", 1)[1].split("\n## ", 1)[0]
+        calls = re.findall(r"`([a-z_]+)` · `(\{[^\n`]+\})`", section)
+        self.assertEqual([name for name, _ in calls], [
+            "explain_postiz_webhook", "lookup_postiz_alt_text", "check_postiz_bluesky_length"])
+        self.assertIn("Use fictional text only with a relay", section)
+        self.assertIn("has_post_token:false", section)
+        script = """
+            import {readFileSync} from 'node:fs';
+            import {tools} from './postiz-tools.mjs';
+            import {lengthTool} from './postiz-bluesky-length/check/count.mjs';
+            const results = [];
+            for (const [name, input] of JSON.parse(readFileSync(0, 'utf8'))) {
+                const tool = [...tools, lengthTool].find(t => t.name === name);
+                results.push(await tool.execute(JSON.parse(input)));
+            }
+            process.stdout.write(JSON.stringify(results));
+        """
+        out = subprocess.run(["node", "--input-type=module", "-e", script], cwd=self.product,
+                             input=json.dumps(calls), text=True, capture_output=True, timeout=10)
+        self.assertEqual(out.returncode, 0, out.stderr)
+        webhook, image, draft = json.loads(out.stdout)
+        self.assertEqual(webhook["status"], "channel_lookup_on_miss")
+        self.assertFalse(webhook["retry_authorized"])
+        self.assertEqual(image["length"], "truncated")
+        self.assertEqual(draft["postiz_units"], 9)
 
     def test_agent_guide_answers_and_local_examples(self):
         data = (self.product / "llms.txt").read_bytes()
