@@ -36,7 +36,7 @@ def calendar_files():
     """This skill deliberately needs only files at the top of its folder."""
     folder = ROOT / "skills" / CALENDAR
     files = {}
-    for name in ("SKILL.md", "audit_calendar.py", "LICENSE.txt"):
+    for name in ("SKILL.md", "audit_calendar.py", "scan_queue.py", "LICENSE.txt"):
         file = folder / name
         if file.is_symlink() or not file.resolve().is_relative_to((ROOT / "skills").resolve()):
             raise ValueError("Unexpected calendar path")

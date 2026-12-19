@@ -62,6 +62,8 @@ A1 and A2 already use the wording, even though the proposal changes spacing, cap
 
 ## Check for duplicate posts with one saved Postiz list
 
+If a skill directory omitted `audit_calendar.py`, [scan one saved queue](docs/calendar.md#what-if-the-skill-is-missing-audit_calendarpy) with `scan_queue.py`. It reads only standard input. You need the full checker for a calendar, proposed post or lost scheduling response.
+
 Have a redacted `postiz posts:list` export or List Posts JSON? Start with the [single Python file](skills/audit-postiz-queue/audit_calendar.py). Review it and run the command below from the checkout. No CSV, API key or live account is needed.
 
 ```sh

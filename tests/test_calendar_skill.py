@@ -53,8 +53,51 @@ class CalendarSkill(unittest.TestCase):
         self.assertEqual(before, {p:p.read_bytes() for p in self.temp.rglob("*") if p.is_file()})
         return result
 
+    def test_small_scan_is_self_contained_and_reproducible(self):
+        src = self.skill / "scan_queue.py"
+        self.assertEqual(src.read_bytes(), build.render_scan())
+        self.assertLess(len(src.read_bytes()), 30_000)
+        self.assertIn((ROOT / "LICENSE").read_bytes().strip(), src.read_bytes())
+        with TemporaryDirectory() as blank:
+            standalone = Path(blank) / src.name
+            copyfile(src, standalone)
+            rows = [{"id": k, "content": "Keep PRIVATE", "platform": "x", "integrationId": "privateAcct",
+                     "state": "QUEUE", "publishDate": "2026-12-19T10:" + minute + ":00",
+                     "error": None, "note": None} for k, minute in (("P1", "00"), ("P2", "07"))]
+            command = [sys.executable, "-I", "-B", "-S", str(standalone)]
+            partial = ["--postiz-tool", "--within-minutes", "10", "--repeat-days", "7", "--strict"]
+            data = json.dumps({"output": {"posts": rows}}).encode()
+            for option in ([], ["--counts-only"]):
+                small = subprocess.run(command + partial + option, input=data, capture_output=True, cwd=blank, timeout=5)
+                complete = subprocess.run(command[:4] + [str(self.skill / "audit_calendar.py"), "--scan"]
+                                          + partial + option, input=data, capture_output=True, cwd=blank, timeout=5)
+                self.assertEqual((small.returncode, complete.returncode), (1, 1))
+                self.assertEqual(small.stdout, complete.stdout)
+                self.assertEqual(small.stderr, b"")
+                self.assertNotIn(b"PRIVATE", small.stdout)
+                self.assertNotIn(b"privateAcct", small.stdout)
+                if option:
+                    self.assertNotIn(b"P1", small.stdout)
+                else:
+                    self.assertEqual(json.loads(small.stdout)["groups"]["nearby_times"], [["P1", "P2"]])
+            self.assertEqual(list(Path(blank).iterdir()), [standalone])
+
+    def test_small_scan_never_substitutes_for_a_file_check(self):
+        script = self.skill / "scan_queue.py"
+        private = "PRIVATE.csv"
+        for flags in ([private], ["--attempt", private], ["--candidate", private], ["--previous", private],
+                      ["--id-map", private], ["--as-of", ""], ["--fresh-within", "15"],
+                      ["--repeat-days", "91"], ["--postiz-tool", "--postiz-list"]):
+            p = subprocess.run([sys.executable, "-I", "-B", "-S", str(script), *flags],
+                               cwd=self.temp, input=b'{"posts":[]}', capture_output=True, timeout=5)
+            self.assertEqual(p.returncode, 2)
+            self.assertEqual(p.stderr, b"")
+            self.assertNotIn(b"PRIVATE", p.stdout)
+            self.assertFalse(json.loads(p.stdout)["retry_authorized"])
+            self.assertEqual(json.loads(p.stdout)["status"], "invalid")
+
     def test_regeneration_and_isolated_demo(self):
-        self.assertEqual({p.name for p in self.skill.iterdir()}, {"SKILL.md", "LICENSE.txt", "audit_calendar.py"})
+        self.assertEqual({p.name for p in self.skill.iterdir()}, {"SKILL.md", "LICENSE.txt", "audit_calendar.py", "scan_queue.py"})
         script = self.skill / "audit_calendar.py"
         self.assertEqual(script.read_bytes(), build.render())
         self.assertEqual((self.skill / "LICENSE.txt").read_bytes(), (ROOT / "LICENSE").read_bytes())

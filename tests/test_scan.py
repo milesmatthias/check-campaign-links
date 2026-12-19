@@ -41,7 +41,10 @@ class SavedList(unittest.TestCase):
         if raw is None:
             raw = ("📋 Posts:\r\n" + json.dumps(dict(posts=rows))).encode("utf-8")
         results = []
-        for path in ["examples/audit_calendar.py", "skills/audit-postiz-queue/audit_calendar.py"]:
+        programs = ["examples/audit_calendar.py", "skills/audit-postiz-queue/audit_calendar.py"]
+        if "--scan" in args:
+            programs.append("skills/audit-postiz-queue/scan_queue.py")
+        for path in programs:
             p = subprocess.run([sys.executable, "-I", "-B", "-S", str(ROOT / path), *args, "--strict"],
                                cwd=self.directory, input=raw, capture_output=True, timeout=8)
             self.assertEqual(p.returncode, code, (path, p.stdout[:250], p.stderr[:250]))
@@ -50,6 +53,12 @@ class SavedList(unittest.TestCase):
                 self.assertNotIn(secret, p.stdout)
             results.append(json.loads(p.stdout))
         self.assertEqual(results[0], results[1])
+        if len(programs) == 3:
+            if code == 2:
+                self.assertEqual(results[2]["status"], "invalid")
+                self.assertFalse(results[2]["retry_authorized"])
+            else:
+                self.assertEqual(results[0], results[2])
         self.assertFalse(results[0]["retry_authorized"])
         self.assertEqual(original, {f: f.read_bytes() for f in self.directory.iterdir()})
         return results[0]

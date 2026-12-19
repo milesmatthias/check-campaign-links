@@ -17,6 +17,16 @@ gh skill install milesmatthias/check-campaign-links audit-postiz-queue --agent c
 
 For a fixed version, append `@COMMIT_SHA` to the skill name in both commands, using the full commit ID you reviewed. Alternatively copy the complete [skill folder](https://github.com/milesmatthias/check-campaign-links/tree/main/skills/audit-postiz-queue) to a host that supports Agent Skills. No plugin or scheduler credentials are needed.
 
+## What if the skill is missing audit_calendar.py?
+
+For one saved list, the [current skill instructions](../skills/audit-postiz-queue/SKILL.md) also includes [scan_queue.py](../skills/audit-postiz-queue/scan_queue.py). It needs only Python 3.10+ and standard input. The full script and the v0.8.0 ZIP keep working as before. The smaller program accepts the same list options, including time gaps and repeat wording. For a plain list omit `--postiz-tool`. For a saved postsListTool result, try
+
+```sh
+python3 -I -B -S scan_queue.py --postiz-tool --within-minutes 10 --strict < saved.json
+```
+
+Approval comparisons, proposed posts and lost responses need the [full program and checksum](https://softwarebymiles.com/check-campaign-links/postiz-duplicates/index.md). If the right program is absent, report that the check did not run.
+
 ## Scan for duplicate scheduled posts
 
 From the extracted skill folder, start with a redacted List Posts response or saved `postiz posts:list` output. You can leave its standard heading in place. No approval, setup or credentials are required to scan an existing file. Review the [example and standalone file](https://softwarebymiles.com/check-campaign-links/postiz-duplicates/).
