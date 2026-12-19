@@ -32,6 +32,8 @@ Use `scan_postiz_queue` when the operator already has a redacted [postsListTool 
 
 Try these [fictional tool arguments](../skills/check-campaign-links/references/postiz-tool.json). Expect `repeated_queued_text` for A1 and A2, and `same_time` for A2 and A3. A4 uses another account. For a minimum gap add `within_minutes` beside `output`. For example, 60 flags adjacent posts less than an hour apart within a profile. The agent tool drops fractions of a second, so a gap displayed as exactly 60 minutes needs a more precise timestamp. This scan can miss replies, recurring jobs and publication references. An empty list never establishes that a retry is safe.
 
+If the agent tool omitted `note`, see the [server version table and offline fallback](postiz-list.md#why-is-note-missing-from-postslisttool). A saved List Posts API response has a different shape. Use the standalone scan for that file.
+
 ## Verify a Bluesky thread
 
 Pass the [four-part example](../examples/bluesky-thread.json) as the arguments to `verify_bluesky_thread`. Keep the sender receipts in planned order. The readback can be shuffled. Expect a parent mismatch on 3 and a destination change on 4. [Check the original evidence and limits](bluesky-thread.md). For a single send, use `check_bluesky_records` instead.

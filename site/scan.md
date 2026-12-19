@@ -1,6 +1,6 @@
 # How do I find duplicate scheduled posts in Postiz?
 
-Check a proposed post before scheduling or scan a saved list. Both run offline with Python 3.10+ and the standard library. No account access, telemetry, post changes or retries.
+Scan a saved list or check a draft offline with Python 3.10+ and its standard library. No account access, telemetry, edits or retries.
 
 With the operator's permission, save [audit_calendar.py](https://softwarebymiles.com/check-campaign-links/postiz-duplicates/audit_calendar.py). Verify the [checksum](https://softwarebymiles.com/check-campaign-links/postiz-duplicates/audit_calendar.py.sha256) and review the [source](https://github.com/milesmatthias/check-campaign-links/blob/v0.8.0/skills/audit-postiz-queue/audit_calendar.py).
 
@@ -12,7 +12,7 @@ Try this fictional [draft](https://softwarebymiles.com/check-campaign-links/post
 python3 -I -B -S audit_calendar.py --scan --candidate candidate.json --strict < queue.json
 ```
 
-A1 and A2 already use this wording. The new tracking link, spacing and case do not hide it. A4 belongs to another profile. Check the destination separately. Include seven days on each side of the draft time or change the window with `--repeat-days N`. Include adjacent months. The draft needs `integrationId`, `platform`, `publishDate` with an offset and `content`.
+A1 and A2 match despite a new tracking link, spacing and case. A4 uses another profile. Check the destination separately. Cover seven days either side, across months if needed, or set `--repeat-days N`. The draft needs `integrationId`, `platform`, `publishDate` with an offset and `content`.
 
 ## Check the whole saved list
 
@@ -28,8 +28,12 @@ Use List Posts JSON or `postiz posts:list` output. Keep `posts` with each `id`, 
 
 For a [saved agent result](https://softwarebymiles.com/check-campaign-links/postiz-duplicates/postiz-tool.json) add `--postiz-tool` to either command. Preserve UTC seconds without a suffix, `integrationId`, `platform`, `error` and `note`. Resolve uncertain boundaries with finer timestamps.
 
-Pass these [complete arguments](https://softwarebymiles.com/check-campaign-links/postiz-duplicates/preflight.json) to `scan_postiz_queue` over [local MCP](https://github.com/milesmatthias/check-campaign-links/blob/v0.8.0/docs/mcp.md#check-a-proposed-post). A `candidate` alongside `output` focuses the check on that proposal. Read `warnings`, `unresolved` and `limitations` in the [expected result](https://softwarebymiles.com/check-campaign-links/postiz-duplicates/preflight-result.json).
+Pass [these arguments](https://softwarebymiles.com/check-campaign-links/postiz-duplicates/preflight.json) to `scan_postiz_queue` over [local MCP](https://github.com/milesmatthias/check-campaign-links/blob/v0.8.0/docs/mcp.md#check-a-proposed-post). Add a `candidate` beside `output` to check one proposal. Read `warnings`, `unresolved` and `limitations` in the [expected result](https://softwarebymiles.com/check-campaign-links/postiz-duplicates/preflight-result.json).
 
 Exit 1 asks for review. Exit 2 means invalid input. For a current check, add `--as-of` and `--fresh-within MINUTES` with the true observation time and operator's tolerance. Exit 0 cannot confirm approval, delivery or a complete date range. Never infer a failed send from a missing row.
+
+## Missing note or repeated releaseURL?
+
+Some older agent results omit `note`. Use the full export without `--postiz-tool`. For recurring posts, `actualDate` is the original schedule. One link can appear on several dates. [Check the version and two Mondays example](https://github.com/milesmatthias/check-campaign-links/blob/main/docs/postiz-list.md).
 
 [Check approvals by stable ID](https://github.com/milesmatthias/check-campaign-links/blob/v0.8.0/docs/calendar.md) · [Missing replies](https://softwarebymiles.com/check-campaign-links/postiz-empty-reply/index.md) · [Uncertain sends](https://softwarebymiles.com/check-campaign-links/bluesky-retry/index.md)

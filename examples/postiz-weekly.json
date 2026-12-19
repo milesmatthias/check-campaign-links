@@ -1,0 +1,66 @@
+{
+  "posts": [
+    {
+      "id": "weekly",
+      "content": "Fictional weekly update",
+      "integration": {
+        "id": "shop",
+        "providerIdentifier": "x"
+      },
+      "publishDate": "2026-12-07T15:00:00Z",
+      "actualDate": "2026-12-07T15:00:00Z",
+      "intervalInDays": 7,
+      "releaseId": "post-a",
+      "releaseURL": "https://example.org/posts/post-a",
+      "state": "PUBLISHED",
+      "error": null,
+      "note": null
+    },
+    {
+      "id": "weekly",
+      "content": "Fictional weekly update",
+      "integration": {
+        "id": "shop",
+        "providerIdentifier": "x"
+      },
+      "publishDate": "2026-12-14T15:00:00Z",
+      "actualDate": "2026-12-07T15:00:00Z",
+      "intervalInDays": 7,
+      "releaseId": "post-a",
+      "releaseURL": "https://example.org/posts/post-a",
+      "state": "PUBLISHED",
+      "error": null,
+      "note": null
+    },
+    {
+      "id": "menu-a",
+      "content": "Fictional menu",
+      "integration": {
+        "id": "shop",
+        "providerIdentifier": "x"
+      },
+      "publishDate": "2026-12-15T15:00:00Z",
+      "intervalInDays": null,
+      "releaseId": null,
+      "releaseURL": null,
+      "state": "QUEUE",
+      "error": null,
+      "note": null
+    },
+    {
+      "id": "menu-b",
+      "content": "Fictional menu",
+      "integration": {
+        "id": "shop",
+        "providerIdentifier": "x"
+      },
+      "publishDate": "2026-12-15T16:00:00Z",
+      "intervalInDays": null,
+      "releaseId": null,
+      "releaseURL": null,
+      "state": "QUEUE",
+      "error": null,
+      "note": null
+    }
+  ]
+}

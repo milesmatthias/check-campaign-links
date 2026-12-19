@@ -45,6 +45,13 @@
       <p>To check one proposal from your agent, pass a <code>candidate</code> beside <code>output</code>. Compare the <a href="preflight.json">complete example</a> and its <a href="preflight-result.json">expected result</a>. Read the warnings and unresolved IDs before making a decision.</p>
     </section>
 
+    <section id="recurring">
+      <h2>Why does one post show up on two dates?</h2>
+      <p>Postiz can show a weekly post on two Mondays with the same ID and link. <code>actualDate</code> holds the original scheduled time. <code>publishDate</code> changes with each occurrence. Check the native publication time for each delivery.</p>
+      <p>In the <a href="https://github.com/milesmatthias/check-campaign-links/blob/main/docs/postiz-list.md">two Mondays example</a>, the scan sets the recurring post aside and flags two separately queued posts with identical wording. Two rows marked <code>PUBLISHED</code> alone cannot establish how many sends reached the audience.</p>
+      <p><strong>Missing <code>note</code> in a saved tool result?</strong> Postiz 2.25.2, 2.25.3 and 2.26.0 through 2.26.4 omit it. Look for the original List Posts export and run the scan without <code>--postiz-tool</code>. <a href="https://github.com/milesmatthias/check-campaign-links/blob/main/docs/postiz-list.md#why-is-note-missing-from-postslisttool">Check the version and fallback</a> before changing a copy.</p>
+    </section>
+
     <section>
       <h2>Did Postiz save what I approved?</h2>
       <p>For a stronger check, keep the approved calendar intact. Use the <a href="https://github.com/milesmatthias/check-campaign-links/blob/v0.8.0/docs/calendar.md#use-scheduling-receipts">scheduling receipts</a> to connect approval IDs to Postiz IDs. This can catch a wrong account, a missing link or a changed tracking tag that a queue alone cannot reveal.</p>

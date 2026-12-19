@@ -72,6 +72,12 @@ python3 -I -B -S campaign.py scan --strict < skills/check-campaign-links/referen
 
 The [example](skills/check-campaign-links/references/postiz-tool.json) returns A1 and A2 for repeated copy and A2 and A3 for a shared time. Exit 1 means review them. Replace the example with a [redacted agent result](skills/check-campaign-links/references/guide.md#postiz-agent-result). Keep provider warnings. The checker needs no credentials or posting permissions.
 
+**Missing `note` in a saved `postsListTool` result?** Check [which fields your version returns](docs/postiz-list.md#why-is-note-missing-from-postslisttool). For a full List Posts export use the single-file command above without `--postiz-tool`.
+
+## Why does Postiz show the same link on two dates?
+
+A recurring post can show the same `releaseURL` under several `publishDate` values. Its `actualDate` is the original scheduled time. [Try two Mondays](docs/postiz-list.md) to see which duplicates need attention and why two published rows cannot prove two deliveries.
+
 ## Try it in 30 seconds
 
 With the downloaded file, run `python3 check-campaign-links.pyz demo`. Or inspect the source and run it from a checkout.

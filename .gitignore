@@ -13,6 +13,7 @@ local/
 !examples/approved.csv
 *.json
 !examples/postiz-list.json
+!examples/postiz-weekly.json
 !examples/candidate.json
 !examples/timeout-attempt.json
 !examples/timeout-list.json

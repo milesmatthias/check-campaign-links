@@ -99,6 +99,8 @@ Read `ids_by_decision` before inspecting the overlapping reasons. `--counts-only
 
 ## Use a saved postsListTool result
 
+If a nonempty result lacks `note`, [check the producer version and the full export](postiz-list.md#why-is-note-missing-from-postslisttool). Keep original warnings. For a recurring ID, [compare the occurrence and original schedule](postiz-list.md#which-date-owns-the-link) before interpreting the row count.
+
 When a publishing agent has already saved [this form of Postiz output](../skills/check-campaign-links/references/postiz-tool.json), use `--postiz-tool`. Keep the `output` wrapper or just the inner object with `posts`. This is the only input mode that treats the tool’s exact suffix-free timestamps as UTC. [How to redact the tool result](../skills/check-campaign-links/references/guide.md#postiz-agent-result).
 
 ```sh

@@ -52,6 +52,31 @@ class AgentExport(unittest.TestCase):
         self.assertEqual(original, {f: f.read_bytes() for f in self.cwd.iterdir()})
         return results[0]
 
+    def test_weekly_list_counts_rows_and_separates_the_queued_pair(self):
+        raw = (ROOT / "examples" / "postiz-weekly.json").read_bytes()
+        scan = self.run_local(raw, "--scan")
+        self.assertEqual(scan["state_counts"]["PUBLISHED"], 2)
+        self.assertEqual(scan["excluded_from_comparison"], {"recurring_post": ["weekly"]})
+        self.assertEqual(scan["groups"], {"repeated_queued_text": [["menu-a", "menu-b"]]})
+        self.assertFalse(scan["delivery_verified"])
+        self.assertEqual(self.run_local("📋 Posts:\n".encode("utf-8") + raw, "--scan"), scan)
+
+    def test_missing_note_from_an_old_tool_stays_visible_on_a_marked_copy(self):
+        original = saved(row("a"), row("b", error="privateError"))
+        for item in original["output"]["posts"]:
+            del item["note"], item["integrationPicture"]
+        with self.assertRaises(ValueError):
+            scan_tool(original, False, None, NOW)
+        marked = saved(*(dict(item, note="unavailable in source") for item in original["output"]["posts"]))
+        scan = self.run_local(marked, "--scan", "--postiz-tool")
+        self.assertEqual(scan, self.run_local(marked, "scan", packaged=True))
+        self.assertEqual(scan["exceptions"]["provider_note"], ["a", "b"])
+        self.assertEqual(scan["exceptions"]["provider_error"], ["b"])
+        self.assertEqual(scan["groups"]["repeated_queued_text"], [["a", "b"]])
+        self.assertEqual(scan["status"], "attention")
+        self.assertNotIn("unavailable in source", json.dumps(scan))
+        self.assertNotIn("note", original["output"]["posts"][0])
+
     def test_handoff_with_and_without_outer_output(self):
         data = saved(row("A"), row("B", publishDate="2027-01-08T09:30:00"),
                      row("C", content="privateOther"), row("D", integrationId="separate"),
