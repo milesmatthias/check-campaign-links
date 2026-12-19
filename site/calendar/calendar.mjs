@@ -140,8 +140,8 @@ element("copy").addEventListener("click",async () => {
 
 const tool = {
   name:"plan_postiz_day",
-  description:"Check why a scheduled Postiz post is missing from a calendar day. " +
-    "Calculate inclusive UTC List Posts bounds and compare an optional prior query. " +
+  description:"Scheduled post missing from the Postiz calendar? Get UTC bounds for a local calendar day in the Postiz timezone. " +
+    "Check a prior List Posts range. " +
     "Uses IANA 2026f for 2010–2028. Does not read posts or authorize retries. " +
     "Use only approved dates and zone names. Never pass credentials or post content.",
   inputSchema:{
