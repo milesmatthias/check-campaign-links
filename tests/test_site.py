@@ -184,7 +184,7 @@ class StaticDiscovery(unittest.TestCase):
         self.assertIn(f"({origin}/.well-known/agent-skills/index.json)", root)
         headers = (self.path / "_headers").read_text()
         sources = [root, guide]
-        for part in ("", "postiz-empty-reply/", "bluesky-retry/", "postiz-duplicates/", "postiz-timeout/", "bluesky-thread/", "postiz-alt-text/", "tiktok-post-id/", "postiz-bluesky-length/"):
+        for part in ("", "postiz-empty-reply/", "bluesky-retry/", "postiz-duplicates/", "postiz-timeout/", "bluesky-thread/", "postiz-alt-text/", "tiktok-post-id/", "postiz-bluesky-length/", "postiz-webhook/"):
             folder = self.product / part
             page = Page()
             page.feed((folder / "index.html").read_text())
@@ -212,6 +212,8 @@ class StaticDiscovery(unittest.TestCase):
                 allowed = {"softwarebymiles.com", "github.com"}
                 if src == (self.product / "tiktok-post-id" / "index.md").read_text():
                     allowed.update({"developers.tiktok.com", "developer.mozilla.org"})
+                if src == (self.product / "postiz-webhook" / "index.md").read_text():
+                    allowed.add("docs.discord.com")
                 self.assertIn(target.hostname, allowed)
                 if target.hostname == "softwarebymiles.com" and target.path != "/":
                     local = self.path / target.path.lstrip("/")
@@ -343,7 +345,7 @@ class StaticDiscovery(unittest.TestCase):
         links = [entry.text for entry in ET.parse(self.product / "sitemap.xml").iterfind(".//{*}loc")]
         self.assertCountEqual(links, [f"{build_site.ORIGIN}/{package.NAME}/{slug}"
                                      for slug in ("", "postiz-duplicates/", "bluesky-retry/",
-                                                  "postiz-empty-reply/", "postiz-timeout/", "bluesky-thread/", "postiz-alt-text/", "tiktok-post-id/", "postiz-bluesky-length/")])
+                                                  "postiz-empty-reply/", "postiz-timeout/", "bluesky-thread/", "postiz-alt-text/", "tiktok-post-id/", "postiz-bluesky-length/", "postiz-webhook/")])
         self.assertIn('href="sitemap.xml"',(self.product / "index.html").read_text())
 
     def test_timeout_examples_explain_why_the_error_needs_a_provider_check(self):

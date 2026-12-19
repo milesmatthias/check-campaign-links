@@ -12,6 +12,7 @@ import sys
 import alt_guide
 import package
 import package_plugin
+import webhook_guide
 
 
 NAME = package.NAME
@@ -190,6 +191,10 @@ def build(output):
     for name in ("index.md", "coverage.json", "sources.json", "guide.css", "guide.js"):
         put_file(lookup / name, public_file("site/alt/" + name))
     # Standalone fixtures. Keep these separate from versioned skill and MCP bundles.
+    webhook = page / "postiz-webhook"
+    put_file(webhook / "index.html", webhook_guide.render(public_file))
+    for name in ("index.md", "postiz-webhook.json", "webhook.css", "webhook.js"):
+        put_file(webhook / name, public_file("site/webhook/" + name))
     length = page / "postiz-bluesky-length"
     checksums = []
     for name in ("index.html", "length.css", "index.md", "postiz_bluesky.py",

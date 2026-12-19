@@ -41,6 +41,7 @@ local/
 # Public Postiz version reference
 !/site/alt/coverage.json
 !/site/alt/sources.json
+!/site/webhook/postiz-webhook.json
 
 # Fictional status bodies for the public TikTok decoder tests
 !/site/tiktok/cases.json

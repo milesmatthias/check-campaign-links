@@ -30,6 +30,12 @@ Expect exit 1. The first item counts as 301. The same text in a paragraph counts
 
 [Check the publishing worker and channel](https://softwarebymiles.com/check-campaign-links/postiz-alt-text/) before relying on the description. For a single feed photo on 2.30.0, Pinterest takes up to 500 UTF-16 code units and Slack sets an empty field. Pinterest on 2.26.0 omits it. [Read the source notes](site/alt/index.md) or use [the version table](site/alt/coverage.json) offline. There’s no need to install the checker.
 
+## Why does my Postiz webhook send an empty array?
+
+Hold the retry. If the “empty body” was actually `[]`, the post may have succeeded. [Check the webhook lookup for your release](https://softwarebymiles.com/check-campaign-links/postiz-webhook/). Postiz 2.23.0 can mistake the platform ID for an internal ID. On 2.24.0 it also tries `releaseId` on the same channel. The webhook row omits that field.
+
+A green **Send test** can still accompany a Discord HTTP 400. Check the receiver separately. [Agent guide](site/webhook/index.md) · [18 releases with exact source lines](site/webhook/postiz-webhook.json)
+
 ## Postiz timed out. Should I retry the batch?
 
 Hold the retry. If `posts:create` lost the response, compare the original scheduling request with a later list. Try five fictional channels from the checkout.

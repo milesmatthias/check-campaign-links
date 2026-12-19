@@ -152,3 +152,15 @@
 /check-campaign-links/postiz-bluesky-length/sha256.txt
   Content-Type: text/plain; charset=utf-8
   Cache-Control: no-cache
+
+/check-campaign-links/postiz-webhook/
+  Link: </check-campaign-links/postiz-webhook/index.md>; rel="alternate"; type="text/markdown", </check-campaign-links/llms.txt>; rel="describedby"
+
+/check-campaign-links/postiz-webhook/index.md
+  Content-Type: text/markdown; charset=utf-8
+  Link: </check-campaign-links/llms.txt>; rel="describedby", </check-campaign-links/postiz-webhook/>; rel="canonical"
+
+/check-campaign-links/postiz-webhook/postiz-webhook.json
+  Content-Type: application/json; charset=utf-8
+  Link: </check-campaign-links/postiz-webhook/index.md>; rel="describedby"
+  Cache-Control: no-cache

@@ -8,6 +8,7 @@
 
 ## When to use it
 
+- [Postiz webhook sent an empty array](https://softwarebymiles.com/check-campaign-links/postiz-webhook/index.md) explains which IDs to check before a retry. Use the [version lookup](https://softwarebymiles.com/check-campaign-links/postiz-webhook/postiz-webhook.json) for 18 releases and check Discord HTTP 400 separately.
 - [Postiz timed out after posts:create](https://softwarebymiles.com/check-campaign-links/postiz-timeout/index.md) checks each destination against a saved list before a retry. Includes a five-channel example and local MCP arguments.
 - [Check a proposed Postiz post](https://softwarebymiles.com/check-campaign-links/postiz-duplicates/preflight.json) with these fictional arguments to `scan_postiz_queue`. Match earlier and later wording on the same profile, even after a tracking link changes.
 - [Find duplicate scheduled posts in Postiz](https://softwarebymiles.com/check-campaign-links/postiz-duplicates/index.md) with the single-file `--scan` command. Use `--postiz-tool` for a saved `postsListTool` result. The local MCP tool `scan_postiz_queue` accepts [the same object](https://softwarebymiles.com/check-campaign-links/postiz-duplicates/postiz-tool.json). No CSV or API key needed.
