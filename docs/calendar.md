@@ -4,7 +4,7 @@ Start with a redacted list. For a stronger check, add the independently approved
 
 ## Use the calendar skill
 
-Download the [calendar skill ZIP](https://github.com/milesmatthias/check-campaign-links/releases/download/v0.5.0/audit-postiz-queue.zip), verify its SHA-256 against the [release checksums](https://github.com/milesmatthias/check-campaign-links/releases/download/v0.5.0/SHA256SUMS) and extract it into a new directory. Review the [instructions](../skills/audit-postiz-queue/SKILL.md) and [one Python file](../skills/audit-postiz-queue/audit_calendar.py). Both live at the top of the skill directory. Even if you have only the Python file, `python3 -I -B -S audit_calendar.py --demo` runs the same four fictional rows locally. If you have only the instructions, the check cannot run.
+Download the [calendar skill ZIP](https://github.com/milesmatthias/check-campaign-links/releases/download/v0.6.0/audit-postiz-queue.zip), verify its SHA-256 against the [release checksums](https://github.com/milesmatthias/check-campaign-links/releases/download/v0.6.0/SHA256SUMS) and extract it into a new directory. Review the [instructions](../skills/audit-postiz-queue/SKILL.md) and [one Python file](../skills/audit-postiz-queue/audit_calendar.py). Both live at the top of the skill directory. Even if you have only the Python file, `python3 -I -B -S audit_calendar.py --demo` runs the same four fictional rows locally. If you have only the instructions, the check cannot run.
 
 With a recent [GitHub CLI](https://cli.github.com/manual/gh_skill_preview), preview the skill first. The second command installs it for the current Codex project.
 
@@ -27,6 +27,21 @@ python3 -I -B -S audit_calendar.py --scan --strict < queue.json
 - `possible_prior_publication` groups queued IDs with other IDs showing a published state or release reference and the same text. The publication can be intentional. Check the original provider records before acting. Never retry, merge or delete on this basis.
 - Check `excluded_from_comparison` for recurring posts and ambiguous IDs. Review the date range. An empty queue needs investigation. The list can omit replies, and copy edits and media differences are outside this scan.
 - A scan without `--as-of` has no observation time. It cannot detect an overdue send. For live decisions, include the actual snapshot time and `--fresh-within MINUTES`. Exit 1 asks for attention with `--strict` or a failed time check. Exit 2 indicates invalid input. Add `--counts-only` to omit IDs.
+
+## Check one post before scheduling
+
+A [Postiz user reported two repeats within a week](https://github.com/gitroomhq/postiz-app/issues/2566). To check for that risk, use the same service and profile aliases in the saved list and the [proposed post](../examples/candidate.json). Include the exact proposed time with an offset. The proposal has no saved ID or state.
+
+```sh
+python3 -I -B -S audit_calendar.py --scan --candidate candidate.json --strict < queue.json
+```
+
+For a saved `postsListTool` result, add `--postiz-tool`. Only the proposed post is checked. Include the entire date range in the saved list, even when it crosses a month boundary. Use seven days before and after by default or set `--repeat-days N` to 1–90 days. Each day is 24 hours. Both endpoints count.
+
+- Review `warnings` for matches against queued posts, published posts or publication references. The suffix describes the saved time relative to the proposal. Check `unresolved` for ambiguous IDs, recurrence, provider warnings and missing evidence. Read `limitations` even if there are no matches.
+- A displayed UTC second in a Postiz tool result represents a range. The checker reports an uncertain window or minimum gap if that range crosses a boundary. Use the full List Posts response to resolve it. For a minimum gap of 10 minutes, include `--within-minutes 10`.
+- Without a candidate, `--repeat-days 7` adds `repeat_queued` for adjacent matching queued posts and `repeat_publication` for the nearest publication evidence on either side. Check `repeat_window_precision` separately. The ordinary exact groups still cover the whole list.
+- Wording comparisons fold case, normalize Unicode and spacing, and ignore stand-alone HTTP(S) links. They preserve words, numbers and punctuation. They skip unsuitable copy such as links alone. Check edited links and media separately. Repeated wording can be intentional. The checker never blocks, sends or removes a post.
 
 ## Use scheduling receipts
 

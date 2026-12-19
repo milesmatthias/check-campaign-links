@@ -203,6 +203,21 @@ class StaticDiscovery(unittest.TestCase):
         self.assertFalse(data["approvals_checked"] or data["retry_authorized"])
         self.assertIn('Content-Disposition: attachment; filename="audit_calendar.py"', (self.path / "_headers").read_text())
 
+    def test_proposed_post_example_and_sitemap(self):
+        import xml.etree.ElementTree as ET
+        folder = self.product / "postiz-duplicates"
+        self.assertEqual((folder / "candidate.json").read_bytes(), (ROOT / "examples/candidate.json").read_bytes())
+        args = json.loads((folder / "preflight.json").read_bytes())
+        self.assertEqual(args["candidate"], json.loads((folder / "candidate.json").read_bytes()))
+        self.assertEqual(args["output"], json.loads((folder / "postiz-tool.json").read_bytes())["output"])
+        result = json.loads((folder / "preflight-result.json").read_bytes())
+        self.assertEqual(result["warnings"], {"repeat_queued_before": ["A1", "A2"]})
+        self.assertFalse(result["range_verified"] or result["delivery_verified"] or result["retry_authorized"])
+        links = [entry.text for entry in ET.parse(self.product / "sitemap.xml").iterfind(".//{*}loc")]
+        self.assertCountEqual(links, [f"{build_site.ORIGIN}/{package.NAME}/{slug}"
+                                     for slug in ("", "postiz-duplicates/", "bluesky-retry/", "postiz-empty-reply/")])
+        self.assertIn('href="sitemap.xml"',(self.product / "index.html").read_text())
+
     def test_answer_pages_and_replays(self):
         base = self.product / "postiz-empty-reply"
         for folder in (base, self.product / "bluesky-retry", self.product / "postiz-duplicates"):

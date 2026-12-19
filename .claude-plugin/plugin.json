@@ -1,6 +1,6 @@
 {
   "name": "check-campaign-links",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "Scan a saved Postiz queue for duplicate posts and scheduling conflicts. Verify links, accounts and times against CSV or JSON approvals. Check Bluesky records before retrying. Offline with Python 3.10+.",
   "author": {
     "name": "Miles Matthias"

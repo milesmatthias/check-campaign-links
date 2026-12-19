@@ -13,6 +13,7 @@ local/
 !examples/approved.csv
 *.json
 !examples/postiz-list.json
+!examples/candidate.json
 !examples/queue-63.json
 !examples/empty-reply.json
 !examples/queue-report.json

@@ -59,7 +59,7 @@ def read_bounded(path, remaining):
     return data
 
 
-def saved_rows(raw, *, postiz_list=False, postiz_tool=False):
+def saved_rows(raw, *, postiz_list=False, postiz_tool=False, scan=False):
     # Postiz CLI prints a label to stdout before the JSON. Accept only that exact line.
     if postiz_list and not postiz_tool:
         text = raw.decode("utf-8-sig")
@@ -67,7 +67,7 @@ def saved_rows(raw, *, postiz_list=False, postiz_tool=False):
             text = text.split("\n", 1)[1]
         raw = text
     response = json.loads(raw, object_pairs_hook=unique, parse_constant=invalid)
-    return normalize_list(response, postiz_list=postiz_list, postiz_tool=postiz_tool)
+    return normalize_list(response, postiz_list=postiz_list, postiz_tool=postiz_tool, scan=scan)
 
 
 def approval_flags(approved, published, flags, post_ids, *, seconds_only=False):
@@ -107,6 +107,8 @@ def arguments(argv):
     parser.add_argument("--id-map", type=Path, help="Receipt CSV with approval_id,post_id pairs")
     parser.add_argument("--scan", action="store_true", help="Check one saved list for conflicts without a calendar")
     parser.add_argument("--within-minutes", type=int, help="Also flag smaller gaps on the same account in --scan")
+    parser.add_argument("--candidate", type=Path, help="In --scan, focus on one proposed post from a JSON file")
+    parser.add_argument("--repeat-days", type=int, help="Compare wording within 1–90 days on each side. With --candidate the default is 7")
     parser.add_argument("--as-of", help="Actual snapshot time with UTC offset. Required with a calendar or freshness")
     parser.add_argument("--previous", type=Path, help="Earlier redacted export for the same calendar")
     parser.add_argument("--previous-as-of", help="Actual time of the earlier export with UTC offset")
@@ -126,9 +128,11 @@ def arguments(argv):
         require(args.calendar is None and args.id_map is None and args.previous is None)
         require(args.within_minutes is None or 1 <= args.within_minutes <= 1440)
         require(args.as_of is None or bool(args.as_of))
+        require(args.repeat_days is None or 1 <= args.repeat_days <= 90)
         args.postiz_list = True
     else:
         require(args.calendar is not None and args.as_of and args.within_minutes is None)
+        require(args.candidate is None and args.repeat_days is None)
     if args.fresh_within is not None:
         require(args.as_of and 1 <= args.fresh_within <= 10080)
     args.mode = "queue"
@@ -140,6 +144,11 @@ def main():
         args = arguments(sys.argv[1:])
         available = LIMIT
         post_ids = None
+        if args.candidate is not None:
+            proposal = read_bounded(args.candidate, available)
+            available -= len(proposal)
+            args.candidate = json.loads(proposal, object_pairs_hook=unique, parse_constant=invalid)
+            require(type(args.candidate) is dict)
         if args.id_map is not None:
             pairs = read_bounded(args.id_map, available)
             available -= len(pairs)
@@ -150,7 +159,7 @@ def main():
         queue_data = sys.stdin.buffer.read(available + 1)
         require(len(queue_data) <= available)
         formats = {"postiz_list": args.postiz_list, "postiz_tool": args.postiz_tool}
-        current, flags, published = saved_rows(queue_data, **formats)
+        current, flags, published = saved_rows(queue_data, scan=args.scan, **formats)
         if args.scan:
             return emit_result(args, queue_scan(args, current, flags, datetime.now(timezone.utc)))
         current_flag_ids = set(flags)
@@ -180,7 +189,7 @@ def main():
             "status": "invalid", "retry_authorized": False,
             "next": "Check the CSV header, one-to-one ID mapping, timestamp and saved fields. "
                     "Use --postiz-list for a saved Postiz CLI list or full list response. "
-                    "Use --postiz-tool for a saved postsListTool result. For a list alone use --scan. Check earlier timestamps and preserve provider evidence.",
+                    "Use --postiz-tool for a saved postsListTool result. Use --scan for a list alone or add --candidate with an explicit time offset. Check provider evidence.",
         }))
         return 2
     return emit_result(args, result)

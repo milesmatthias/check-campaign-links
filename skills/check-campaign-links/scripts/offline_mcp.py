@@ -8,7 +8,7 @@ from types import SimpleNamespace
 import check
 
 
-INFO = {"name": "check-campaign-links", "version": "0.5.0"}
+INFO = {"name": "check-campaign-links", "version": "0.6.0"}
 MODERN = "2026-07-28"
 LEGACY = ("2025-11-25", "2025-06-18")
 PREFIX = "io.modelcontextprotocol/"
@@ -82,12 +82,17 @@ TOOLS = [
           "expected": rows(EXPECTED, 25), "attempts": rows(ATTEMPT, 125, 0),
           "response": obj({"posts": rows(POST, 25, 0)})}),
     tool("scan_postiz_queue",
-         "Find duplicate scheduled posts, time conflicts or possible prior publication on one account. "
-         "Supply redacted postsListTool output. No approval file or account connection needed. "
-         "Omit settings, group, pictures and names. Keep error and note signals. No posting or retries.",
+         "Check a proposed Postiz post for repeat copy before scheduling or scan a saved queue for duplicates. "
+         "Supply redacted postsListTool output. Add candidate to focus on one proposed post. "
+         "repeat_days checks wording ignoring case, spacing and stand-alone web links. Keep error and note signals. "
+         "No posting or retries.",
          {"output": obj({"posts": rows(AGENT_POST, 15000, 0)}), "as_of": STAMP,
-          "within_minutes": {"type": "integer", "minimum": 1, "maximum": 1440}},
-         ("as_of", "within_minutes")),
+          "within_minutes": {"type": "integer", "minimum": 1, "maximum": 1440},
+          "candidate": {**obj({"integrationId": ID, "platform": ID, "publishDate": STAMP, "content": TEXT}),
+                        "description": "One proposed post with an explicit UTC offset. Compare only that post."},
+          "repeat_days": {"type": "integer", "minimum": 1, "maximum": 90,
+                          "description": "Days before and after, inclusive. Defaults to 7 with candidate. Otherwise opt in."}},
+         ("as_of", "within_minutes", "candidate", "repeat_days")),
 ]
 MODES = {TOOLS[0]["name"]: "queue", TOOLS[1]["name"]: "receipts", TOOLS[2]["name"]: "scan"}
 

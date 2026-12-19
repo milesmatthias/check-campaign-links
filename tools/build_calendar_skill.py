@@ -94,7 +94,7 @@ if __name__ == "__main__":
                     "instant answer HARD safe_text compare_content inspect one_snapshot evaluate"),
         definitions(SCRIPTS / "campaign_cli.py", "Options"),
         queue_comparison(),
-        definitions(SCRIPTS / "queue_scan.py", "tool_posts normalize_list tool_scope comparable_copy queue_scan"),
+        definitions(SCRIPTS / "queue_scan.py", "tool_posts normalize_list tool_scope comparable_copy plain_web_link repeat_text repeat_groups check_candidate queue_scan"),
         definitions(EXAMPLES / "audit_calendar.py",
                     "REQUIRED OPTIONAL approvals receipt_map read_bounded saved_rows "
                     "approval_flags arguments main emit_result"),

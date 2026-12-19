@@ -16,7 +16,7 @@ NAME = package.NAME
 ORIGIN = "https://softwarebymiles.com"
 SCHEMA = "https://schemas.agentskills.io/discovery/0.2.0/schema.json"
 STATIC = ("site/index.html", "site/style.css", "site/examples.js", "site/llms.txt",
-          "assets/icon.svg", "assets/icon.png", "server.json")
+          "assets/icon.svg", "assets/icon.png", "server.json", "site/sitemap.xml")
 
 
 def put_file(path, data):
@@ -52,7 +52,7 @@ def guides(page):
     template = Template(public_file("site/guide.html").decode())
     pages = (
         ("scan", "postiz-duplicates", "How do I find duplicate scheduled posts in Postiz?",
-         "Check a saved Postiz list for repeated posts and scheduling conflicts. One local Python file. No account access or upload."),
+         "Check a proposed post against a saved Postiz list before scheduling. Find repeat copy and time conflicts locally. No account access or upload."),
         ("postiz", "postiz-empty-reply", "Why did Postiz lose the link in my X reply?",
          "Check an empty X reply in a saved Postiz thread. Two example files show how to catch the missing link and verify a correction."),
         ("bluesky", "bluesky-retry", "Should I retry a failed Bluesky post?",
@@ -100,6 +100,21 @@ def queue_example(page):
     if trial.returncode != 1 or trial.stderr or json.loads(trial.stdout)["groups"] != report["groups"]:
         raise ValueError("Review the postsListTool example")
     put_file(folder / "postiz-tool.json", tool_example)
+    candidate = public_file("examples/candidate.json")
+    put_file(folder / "candidate.json", candidate)
+    args = {**json.loads(tool_example), "candidate": json.loads(candidate)}
+    proposal = subprocess.run([*command, "--postiz-tool", "--candidate", str(folder / "candidate.json")],
+                              input=tool_example, capture_output=True, timeout=10)
+    agent = subprocess.run([sys.executable, "-IBS", str(package.ROOT / "campaign.py"), "scan", "--strict"],
+                           input=json.dumps(args).encode(), capture_output=True, timeout=10)
+    if any(result.returncode != 1 or result.stderr for result in (proposal, agent)):
+        raise ValueError("Review both proposed post commands")
+    result = json.loads(proposal.stdout)
+    if (result != json.loads(agent.stdout) or result["warnings"] != {"repeat_queued_before": ["A1", "A2"]}
+            or result["unresolved"] or result["retry_authorized"] or result["range_verified"]):
+        raise ValueError("Review the proposed post example")
+    put_json(folder / "preflight.json", args)
+    put_json(folder / "preflight-result.json", result)
 
 
 def build(output):

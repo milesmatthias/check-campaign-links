@@ -4,6 +4,8 @@ from collections import Counter
 from datetime import timedelta
 import re
 from types import SimpleNamespace
+import unicodedata
+from urllib.parse import urlsplit
 
 from audit_queue import instant, safe_text
 from check import array, exact, opaque, require
@@ -40,7 +42,7 @@ def tool_posts(response):
     return {"posts": rows}
 
 
-def normalize_list(response, *, postiz_list=False, postiz_tool=False):
+def normalize_list(response, *, postiz_list=False, postiz_tool=False, scan=False):
     if postiz_tool:
         response = tool_posts(response)
         postiz_list = True
@@ -54,6 +56,10 @@ def normalize_list(response, *, postiz_list=False, postiz_tool=False):
     for item in array(response["posts"], low=0, high=15000):
         exact(item, "id integration content publishDate state", metadata)
         key = opaque(item["id"])
+        # A scan can contain repeated IDs on different profiles. Keep warnings
+        # attached to the originating row. Approval joins still require stable IDs.
+        if scan:
+            key = len(rows)
         # Preserve conflicting evidence as reasons, without copying private values to output.
         # The original minimal format remains strict. Do not infer approval groups from Postiz.
         for field, reason in (("error", "provider_error"), ("note", "provider_note"),
@@ -84,14 +90,18 @@ def normalize_list(response, *, postiz_list=False, postiz_tool=False):
 def tool_scope(report):
     report["source_format"] = "postsListTool"
     report["scope_note"] = ("Postiz returns UTC seconds without a suffix. Only the supplied window is visible. "
-                            "An exact gap at the chosen limit needs finer timestamps. The list can omit replies, recurrence and publication references. "
+                            "Use finer timestamps for uncertain boundaries. The list can omit replies, recurrence and publication references. "
                             "Check independent evidence before changing a schedule.")
     return report
 
 
 def scan_tool(data, counts_only, fresh_within, now):
     """The MCP tool and the packaged CLI accept the same redacted agent result."""
-    exact(data, "output", "as_of within_minutes")
+    exact(data, "output", "as_of within_minutes candidate repeat_days")
+    if "candidate" in data:
+        require(type(data["candidate"]) is dict)
+    if "repeat_days" in data:
+        require(type(data["repeat_days"]) is int and 1 <= data["repeat_days"] <= 90)
     exact(data["output"], "posts")
     if "as_of" in data:
         instant(data["as_of"])
@@ -100,8 +110,9 @@ def scan_tool(data, counts_only, fresh_within, now):
         require(type(n) is int and 1 <= n <= 1440)
     require(fresh_within is None or "as_of" in data)
     opts = SimpleNamespace(as_of=data.get("as_of"), within_minutes=data.get("within_minutes"), postiz_tool=True,
-                           counts_only=counts_only, fresh_within=fresh_within)
-    rows, flags, _ = normalize_list(data["output"], postiz_tool=True)
+                           counts_only=counts_only, fresh_within=fresh_within,
+                           candidate=data.get("candidate"), repeat_days=data.get("repeat_days"))
+    rows, flags, _ = normalize_list(data["output"], postiz_tool=True, scan=True)
     return tool_scope(queue_scan(opts, rows, flags, now))
 
 
@@ -111,28 +122,233 @@ def comparable_copy(text):
     return type(text) is str and safe_text(text.replace("\u200d", ""))
 
 
+def plain_web_link(token):
+    """Recognize a whole URL token conservatively, without decoding or visiting it."""
+    if not token.lower().startswith(("http://", "https://")) or len(token) > 8192:
+        return False
+    if token[-1] in ".,!;:" or re.search(r"""[<>"{}|^\\\x60]|%(?![0-9a-fA-F]{2})""", token):
+        return False
+    try:
+        link = urlsplit(token)
+        if not link.hostname or link.username is not None or link.port == 0 or link.netloc.endswith(":"):
+            return False
+        if link.netloc.startswith("["):
+            if not re.fullmatch(r"\[[0-9a-fA-F:.]+\](?::[0-9]+)?", link.netloc):
+                return False
+        else:
+            host = link.hostname.encode("idna").decode("ascii")
+            if not re.fullmatch(r"[a-zA-Z0-9.-]+", host) or any(
+                    not part or part.startswith("-") or part.endswith("-") for part in host.split(".")):
+                return False
+    except (ValueError, UnicodeError):
+        return False
+    # Parentheses can be part of a path. Do not discard an unmatched wrapper.
+    depth = 0
+    for char in token:
+        if char == "(":
+            depth += 1
+        if char == ")":
+            depth -= 1
+            if depth < 0:
+                return False
+    return depth == 0
+
+
+def repeat_text(text):
+    """Compare wording only. Never change a URL check or an approved-text comparison."""
+    if not comparable_copy(text) or len(text) > 65536:
+        return None
+    key = " ".join(token for token in text.split() if not plain_web_link(token))
+    if not any(ch.isalnum() for ch in key):
+        return None
+    # Bound combining runs before canonical normalization on untrusted input.
+    marks = 0
+    for ch in key:
+        marks = marks + 1 if unicodedata.combining(ch) else 0
+        if marks > 128:
+            return None
+    return unicodedata.normalize("NFC", key.casefold())
+
+
+def repeat_groups(records, days, truncated, conflicts, review):
+    """Use adjacent queued neighbors and the closest publication on each side."""
+    horizon = timedelta(days=days)
+    seen = set()
+
+    def pair(first, second, reason):
+        at, key, _, _ = first
+        later, peer, _, _ = second
+        distance = abs(later - at)
+        if distance > horizon or key == peer:
+            return
+        if truncated and distance == horizon:
+            reason = "repeat_window_precision"
+        ids = tuple(sorted((key, peer)))
+        if (reason, ids) not in seen:
+            conflicts.setdefault(reason, []).append(list(ids))
+            seen.add((reason, ids))
+        review.setdefault(reason, set()).add(key)
+        if second[2]:
+            review[reason].add(peer)
+
+    for items in records.values():
+        items.sort()
+        for order in (items, reversed(items)):
+            queued = published = None
+            for item in order:
+                if item[2]:
+                    if queued is not None:
+                        pair(item, queued, "repeat_queued")
+                    if published is not None:
+                        pair(item, published, "repeat_publication")
+                    queued = item
+                if item[3]:
+                    published = item
+
+
+def check_candidate(args, rows, flags, base, observed, now):
+    """One unscheduled proposal against a saved date range. No fictional saved ID."""
+    proposed = args.candidate
+    exact(proposed, "integrationId platform publishDate content")
+    profile = opaque(proposed["integrationId"]), opaque(proposed["platform"])
+    require(type(proposed["content"]) is str)
+    wanted = repeat_text(proposed["content"])
+    when = instant(proposed["publishDate"])
+    days = args.repeat_days if args.repeat_days is not None else 7
+    horizon = timedelta(days=days)
+    gap = timedelta(minutes=args.within_minutes or 0)
+    precision = timedelta(microseconds=999999) if args.postiz_tool else timedelta()
+    zero = timedelta()
+    basis = now if args.fresh_within is not None else observed
+    counts = Counter(row["id"] for row in rows)
+    warnings, unresolved = {}, {}
+    compared, in_range = 0, 0
+    issues = []
+
+    if wanted is None:
+        issues.append("proposal_copy_unavailable")
+    if basis and when <= basis:
+        if args.fresh_within is not None:
+            return {**base, "status": "time_passed", "next": "Check the intended time and delivery records."}
+        issues.append("proposal_time_passed")
+
+    for index, row in enumerate(rows):
+        key = row["id"]
+        channel = row["integration"]
+        account = opaque(channel["id"]), opaque(channel["providerIdentifier"])
+        state = opaque(row["state"])
+        if account != profile:
+            continue
+        prior = flags.get(index, set())
+        if state == "PUBLISHED":
+            prior = prior - {"publication_reference", "published_state"}
+        if counts[key] > 1 or "recurrence_needs_review" in prior:
+            if counts[key] > 1:
+                unresolved.setdefault("ambiguous_saved_id", set()).add(key)
+            if "recurrence_needs_review" in prior:
+                unresolved.setdefault("recurring_post", set()).add(key)
+            for reason in prior - {"recurrence_needs_review"}:
+                unresolved.setdefault(reason, set()).add(key)
+            continue
+        if state == "DRAFT" and not prior:
+            continue
+        try:
+            start = instant(row["publishDate"]) - when
+        except (ValueError, OverflowError):
+            unresolved.setdefault("unconfirmed_time", set()).add(key)
+            for reason in prior:
+                unresolved.setdefault(reason, set()).add(key)
+            continue
+        end = start + precision
+        if start > horizon or end < -horizon:
+            continue
+        in_range += 1
+        for reason in prior:
+            unresolved.setdefault(reason, set()).add(key)
+        if state not in ("QUEUE", "PUBLISHED", "DRAFT", "ERROR"):
+            unresolved.setdefault("check_delivery_state", set()).add(key)
+        if state not in ("QUEUE", "PUBLISHED") and "publication_reference" not in prior:
+            continue
+        if end < zero:
+            relative = "before"
+        elif start > zero:
+            relative = "after"
+        else:
+            relative = "same_second" if precision else "same_time"
+        if state == "QUEUE":
+            if basis and start <= basis - when:
+                # With a truncated time, wait for the whole displayed second to elapse.
+                uncertain = args.postiz_tool and basis - when - start < timedelta(seconds=1)
+                reason = "due_time_precision_unknown" if uncertain else "mistimed_or_overdue"
+                unresolved.setdefault(reason, set()).add(key)
+            if start <= zero <= end:
+                warnings.setdefault(relative, set()).add(key)
+            elif max(abs(start), abs(end)) < gap:
+                warnings.setdefault("nearby_times", set()).add(key)
+            elif min(abs(start), abs(end)) < gap:
+                unresolved.setdefault("gap_precision_unknown", set()).add(key)
+        signature = repeat_text(row["content"])
+        if signature is None:
+            unresolved.setdefault("repeat_copy_unavailable", set()).add(key)
+            continue
+        if wanted is None:
+            continue
+        compared += 1
+        if signature != wanted:
+            continue
+        if start < -horizon or end > horizon:
+            unresolved.setdefault("repeat_window_precision", set()).add(key)
+            continue
+        kind = ("published" if state == "PUBLISHED" else
+                "queued" if state == "QUEUE" else "publication_reference")
+        warnings.setdefault(f"repeat_{kind}_{relative}", set()).add(key)
+
+    if not compared:
+        issues.append("no_comparable_posts")
+    def report_ids(mapping):
+        return {reason: len(keys) if args.counts_only else sorted(keys)
+                for reason, keys in sorted(mapping.items())}
+    return {
+        **base, "status": "attention" if warnings or unresolved or issues else "checked",
+        "time_basis": "clock_checked" if args.fresh_within is not None else "supplied" if observed else "unknown",
+        "repeat_days": days, "within_minutes": args.within_minutes,
+        "saved_rows": len(rows), "profile_rows_in_window": in_range, "copy_comparisons": compared,
+        "warnings": report_ids(warnings), "unresolved": report_ids(unresolved), "limitations": issues,
+        "range_verified": False,
+        "limits": ("Same profile and service. Ignores case, whitespace differences and stand-alone web links. "
+                   "Compares wording only. Repeats can be intentional. No semantic or media comparison."),
+        "next": ("Check that the list covers both sides of the proposed time. Review IDs, original links and "
+                 "delivery evidence. Never send, delete, reschedule or retry from this scan."),
+    }
+
+
 def queue_scan(args, response, flags, now):
     """Group independent IDs by exact, local-only comparisons. Keep text out of results."""
     observed = instant(args.as_of) if args.as_of else None
     truncated = getattr(args, "postiz_tool", False)
-    base = {"check": "postiz_scan", "retry_authorized": False, "approvals_checked": False,
+    proposal = getattr(args, "candidate", None) is not None
+    days = getattr(args, "repeat_days", None)
+    base = {"check": "postiz_candidate" if proposal else "postiz_scan", "retry_authorized": False, "approvals_checked": False,
             "replies_checked": False, "delivery_verified": False}
     if args.fresh_within is not None:
         if not now - timedelta(minutes=args.fresh_within) <= observed <= now:
             return {**base, "status": "unusable_time", "next": "Check the snapshot time and obtain a fresh list."}
     rows = response["posts"]
+    if proposal:
+        return check_candidate(args, rows, flags, base, observed, now)
+    records = {}
     counts = Counter(row["id"] for row in rows)
     states = dict.fromkeys(("QUEUE", "PUBLISHED", "DRAFT", "ERROR", "OTHER"), 0)
     scheduled = {}
     by_time, by_copy, published, by_channel = {}, {}, {}, {}
     review, excluded, conflicts = {}, {}, {}
-    for row in rows:
+    for index, row in enumerate(rows):
         key = row["id"]
         channel = row["integration"]
         account = opaque(channel["id"]), opaque(channel["providerIdentifier"])
         state = opaque(row["state"])
         states[state if state in states else "OTHER"] += 1
-        prior = flags.get(key, set())
+        prior = flags.get(index, set())
         # Do not hide provider warnings on non-queued, recurring or ambiguous IDs.
         for reason in ("provider_note", "provider_error"):
             if reason in prior:
@@ -143,7 +359,19 @@ def queue_scan(args, response, flags, now):
             continue
         text = row["content"]
         # A returned release ID or URL can contradict a queued state.
-        if "publication_reference" in prior or state == "PUBLISHED":
+        evidence = "publication_reference" in prior or state == "PUBLISHED"
+        if days and (evidence or state == "QUEUE"):
+            wording = repeat_text(text)
+            if wording is None:
+                review.setdefault("repeat_copy_unavailable", set()).add(key)
+            else:
+                try:
+                    timestamp = instant(row["publishDate"])
+                except (ValueError, OverflowError):
+                    review.setdefault("repeat_time_unconfirmed", set()).add(key)
+                else:
+                    records.setdefault((account, wording), []).append((timestamp, key, state == "QUEUE", evidence))
+        if evidence:
             if comparable_copy(text):
                 published.setdefault((account, text), []).append(key)
         if state != "QUEUE":
@@ -173,8 +401,10 @@ def queue_scan(args, response, flags, now):
         by_time.setdefault((account, at), []).append(key)
         if args.within_minutes:
             by_channel.setdefault(account, []).append((at, key))
-        if observed and at <= (now if args.fresh_within is not None else observed):
-            review.setdefault("mistimed_or_overdue", set()).add(key)
+        basis = now if args.fresh_within is not None else observed
+        if basis and at <= basis:
+            uncertain = truncated and basis - at < timedelta(seconds=1)
+            review.setdefault("due_time_precision_unknown" if uncertain else "mistimed_or_overdue", set()).add(key)
 
     def group(reason, keys):
         if len(keys) > 1:
@@ -204,11 +434,18 @@ def queue_scan(args, response, flags, now):
                     # A displayed gap of exactly N minutes can be just below N.
                     group("gap_precision_unknown", [first, second])
 
+    scope = {}
+    if days:
+        repeat_groups(records, days, truncated, conflicts, review)
+        scope = {"repeat_days": days, "range_verified": False,
+                 "repeat_scope": ("Additional wording comparison ignores case, whitespace differences and stand-alone "
+                                  "web links. Shows neighboring queued pairs and nearest publication evidence on each "
+                                  "side. Exact groups still cover the full supplied list. Check both ends of the window.")}
     flagged = set().union(*review.values(), *excluded.values())
     def ids(keys):
         return len(keys) if args.counts_only else sorted(keys)
     return {
-        **base,
+        **base, **scope,
         "status": "attention" if flagged or not scheduled else "checked",
         "evidence_at": observed.isoformat() if observed else None,
         "time_basis": "clock_checked" if args.fresh_within is not None else "supplied" if observed else "unknown",

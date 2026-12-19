@@ -24,7 +24,7 @@
 
     <section>
       <h2>Reproduce the failure and the fix</h2>
-      <p>Save the <a href="https://github.com/milesmatthias/check-campaign-links/releases/download/v0.5.0/check-campaign-links.pyz">Python command</a> and verify its <a href="https://github.com/milesmatthias/check-campaign-links/releases/download/v0.5.0/SHA256SUMS">release checksum</a>. Download both examples to the same folder.</p>
+      <p>Save the <a href="https://github.com/milesmatthias/check-campaign-links/releases/download/v0.6.0/check-campaign-links.pyz">Python command</a> and verify its <a href="https://github.com/milesmatthias/check-campaign-links/releases/download/v0.6.0/SHA256SUMS">release checksum</a>. Download both examples to the same folder.</p>
       <h3>1. Check the <a href="empty-reply.json" download>empty reply</a></h3>
       <pre><code>python3 check-campaign-links.pyz queue --strict &lt; empty-reply.json</code></pre>
       <p>Expect exit 1. In the <a href="empty-reply-result.json">expected JSON</a>, <code>ids_by_decision.hold</code> contains <code>intro</code> and <code>reply</code>. This is one missing link affecting two posts.</p>

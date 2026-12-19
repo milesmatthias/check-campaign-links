@@ -19,7 +19,7 @@ All examples are synthetic. The queue combines several publicly reported issues.
 
 ## Command and time limits
 
-`scripts/campaign_cli.py` is the entry point for queue and receipt checks. Both modes accept one JSON object on standard input and return JSON with a `status` field and `retry_authorized` set to false.
+`scripts/campaign_cli.py` is the entry point for scan, queue and receipt checks. All three modes accept one JSON object on standard input and return JSON with a `status` field and `retry_authorized` set to false.
 
 | Status | Meaning | Exit code |
 | --- | --- | --- |
@@ -29,7 +29,7 @@ All examples are synthetic. The queue combines several publicly reported issues.
 | `time_passed` | A scheduled time has passed during a current queue check | 1 |
 | `invalid` | Invalid arguments or unsupported input | 2 |
 
-Use `--fresh-within MINUTES` for a current comparison, from 1 to 10,080 minutes. Supply accurate timestamps and use a reliable UTC clock. The command also respects a shorter receipt freshness limit in the data. A clock failure suppresses the entire set of decisions. Without this flag, `time_basis` is `supplied` and the answer is historical. Exit codes never grant publishing authority.
+Use `--fresh-within MINUTES` for a current comparison, from 1 to 10,080 minutes. Supply accurate timestamps and use a reliable UTC clock. The command also respects a shorter receipt freshness limit in the data. A clock failure suppresses the entire set of decisions. Without this flag, a supplied time is historical. A scan with no `as_of` has an unknown time basis. Exit codes never grant publishing authority.
 
 The underlying `audit_queue.py` and `receipts.py` helpers return just the domain report. The experimental `check.py` handles policy checks. These three lower-level programs do not accept the strict or wall-clock flags.
 
@@ -46,6 +46,18 @@ Keep the `output.posts` array with each `id`, `integrationId`, `platform`, `publ
 Start with `repeated_queued_text`, `same_time` and `possible_prior_publication` in `groups`. One ID can have several reasons. Inspect the original approval and any receipt for each pair. A time conflict calls for a schedule review. A prior publication calls for delivery evidence before another attempt.
 
 Read `state_counts` for row counts, `queued_ids_to_review` and `other_ids_to_review` for work, `groups` for related IDs, and `exceptions` for overlapping reasons. A queue scan cannot verify a whole thread, delivery, approvals or records outside the list. Do not retry or change anything based on a scan.
+
+### Before queueing a post
+
+To check one proposal with `scan` or `scan_postiz_queue`, add this fictional `candidate` alongside `output`. Keep the real proposal's UTC offset. Use a trusted client with permission to read both inputs.
+
+```json
+{"integrationId":"coffee","platform":"bluesky","publishDate":"2027-01-09T09:00:00Z","content":"WINTER  menu https://example.org/new"}
+```
+
+Use the same profile and platform aliases in both files. The default is seven 24-hour periods on each side, inclusive. Set `repeat_days` to an integer from 1 to 90 for a different window. Check that the source really covers both sides, including any month boundary. A saved draft does not count as scheduled. Warnings describe possible repeats by state and time relative to the proposal. Check `unresolved` for provider notices, duplicate IDs and uncertain times. Review `limitations` even if there are no matches.
+
+Without a candidate, add `repeat_days` for extra repeat groups within the saved queue. Existing exact comparisons still span the whole list. Both repeat checks fold case, normalize Unicode and spacing and ignore stand-alone web links. They preserve numbers, punctuation and words. Check actual links separately. Wording alone cannot establish identity or verify delivery. Never publish, delete or retry from these results.
 
 ## Postiz audit
 

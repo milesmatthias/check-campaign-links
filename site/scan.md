@@ -1,37 +1,35 @@
 # How do I find duplicate scheduled posts in Postiz?
 
-Scan a redacted saved List Posts response or the output of `postiz posts:list` locally. A CSV, account session and live API key are unnecessary. No uploads, posting, deletion, telemetry or automatic retries.
+Check a proposed post before scheduling or scan a saved list. Both run offline with Python 3.10+ and the standard library. No account access, telemetry, post changes or retries.
 
-## Run one local file
+With the operator's permission, save [audit_calendar.py](https://softwarebymiles.com/check-campaign-links/postiz-duplicates/audit_calendar.py). Verify the [checksum](https://softwarebymiles.com/check-campaign-links/postiz-duplicates/audit_calendar.py.sha256) and review the [source](https://github.com/milesmatthias/check-campaign-links/blob/v0.6.0/skills/audit-postiz-queue/audit_calendar.py).
 
-With the operator's permission, save [audit_calendar.py](https://softwarebymiles.com/check-campaign-links/postiz-duplicates/audit_calendar.py) and the [SHA-256 checksum](https://softwarebymiles.com/check-campaign-links/postiz-duplicates/audit_calendar.py.sha256). Review the [tagged source](https://github.com/milesmatthias/check-campaign-links/blob/v0.5.0/skills/audit-postiz-queue/audit_calendar.py) before running it. Use Python 3.10+ and the standard library.
+## Did I already schedule this?
+
+Try this fictional [draft](https://softwarebymiles.com/check-campaign-links/postiz-duplicates/candidate.json) and [queue](https://softwarebymiles.com/check-campaign-links/postiz-duplicates/queue.json).
+
+```sh
+python3 -I -B -S audit_calendar.py --scan --candidate candidate.json --strict < queue.json
+```
+
+A1 and A2 already use this wording. The new tracking link, spacing and case do not hide it. A4 belongs to another profile. Check the destination separately. Include seven days on each side of the draft time or change the window with `--repeat-days N`. Include adjacent months. The draft needs `integrationId`, `platform`, `publishDate` with an offset and `content`.
+
+## Check the whole saved list
 
 ```sh
 python3 -I -B -S audit_calendar.py --scan --strict < queue.json
 ```
 
-Use a top-level `posts` array. Keep each saved `id`, `integration.id`, `integration.providerIdentifier`, `state`, `content` and `publishDate` with its UTC offset. Keep provider notes, publication signals and recurrence information. Exclude secrets and signed URLs. Use consistent aliases. The optional CLI heading is accepted. Limit the file to 2 MiB.
+Read the [result](https://softwarebymiles.com/check-campaign-links/postiz-duplicates/scan-result.json). A1 and A2 repeat exact text. A2 and A3 share a time. Add `--within-minutes 60` for gaps under one hour. Add `--repeat-days 7` for repeated wording within a week. Check publication evidence, provider notices and excluded IDs.
 
-Read `groups` and `excluded_from_comparison`. Exact repeated text and the same instant are separate findings within a provider and account. To flag adjacent gaps shorter than an hour, add `--within-minutes 60`. A returned release ID, URL or published state can indicate earlier publication. Verify the original attempt independently. Never use an empty list to infer failed delivery.
-
-Try the [fictional queue](https://softwarebymiles.com/check-campaign-links/postiz-duplicates/queue.json) and [expected output](https://softwarebymiles.com/check-campaign-links/postiz-duplicates/scan-result.json). A1 and A2 repeat the same text. A2 and A3 share the same instant. A4 belongs to a different account. Exit 1 means review with `--strict`. Exit 2 means invalid input. An exit of 0 cannot establish approval or delivery. An empty list requires review.
+Use List Posts JSON or `postiz posts:list` output. Keep `posts` with each `id`, `integration.id`, `integration.providerIdentifier`, `state`, `content` and `publishDate` with an offset. Retain error, recurrence and publication signals. Use consistent aliases, no secrets or signed links. Limit inputs to 2 MiB total.
 
 ## Scan postsListTool output directly
 
-For a saved [Postiz agent result](https://softwarebymiles.com/check-campaign-links/postiz-duplicates/postiz-tool.json) use the command below. Keep the `output.posts` array or the inner object with `posts`. The tool omits the UTC suffix and fractional seconds.
+For a [saved agent result](https://softwarebymiles.com/check-campaign-links/postiz-duplicates/postiz-tool.json) add `--postiz-tool` to either command. Preserve UTC seconds without a suffix, `integrationId`, `platform`, `error` and `note`. Resolve uncertain boundaries with finer timestamps.
 
-```sh
-python3 -I -B -S audit_calendar.py --scan --postiz-tool --strict < postiz-tool.json
-```
+Pass these [complete arguments](https://softwarebymiles.com/check-campaign-links/postiz-duplicates/preflight.json) to `scan_postiz_queue` over [local MCP](https://github.com/milesmatthias/check-campaign-links/blob/v0.6.0/docs/mcp.md#check-a-proposed-post). A `candidate` alongside `output` focuses the check on that proposal. Read `warnings`, `unresolved` and `limitations` in the [expected result](https://softwarebymiles.com/check-campaign-links/postiz-duplicates/preflight-result.json).
 
-An agent with [the local MCP server](https://github.com/milesmatthias/check-campaign-links/blob/v0.5.0/docs/mcp.md#scan-a-saved-postiz-tool-result) can pass the redacted object with `output.posts` to `scan_postiz_queue`. Preserve `id`, `integrationId`, `platform`, `publishDate`, `content`, `state`, `error` and `note`. Keep nulls. Mark sensitive messages with nonempty aliases. Omit names, settings, groups and photos. Check a full export for gaps exactly at your limit. Preserve blanks and invisible characters. If masking changes the comparison or the host lacks access, work on a trusted local device.
+Exit 1 asks for review. Exit 2 means invalid input. For a current check, add `--as-of` and `--fresh-within MINUTES` with the true observation time and operator's tolerance. Exit 0 cannot confirm approval, delivery or a complete date range. Never infer a failed send from a missing row.
 
-## Verify the approval separately
-
-If the calendar predates the Postiz IDs, provide an independent `approval_id,post_id` CSV from the original scheduling receipts. Use the actual export time with a UTC offset. Never infer a mapping from order, text or time. Postiz may omit replies.
-
-```sh
-python3 -I -B -S audit_calendar.py approved.csv --id-map receipts.csv --postiz-list --as-of "$OBSERVED_AT" --strict < queue.json
-```
-
-For a current decision, add `--fresh-within MINUTES` with the operator's tolerance and include `--as-of` on the scan too. [Calendar guide](https://github.com/milesmatthias/check-campaign-links/blob/v0.5.0/docs/calendar.md) · [Missing replies](https://softwarebymiles.com/check-campaign-links/postiz-empty-reply/index.md) · [Uncertain sends](https://softwarebymiles.com/check-campaign-links/bluesky-retry/index.md)
+[Check approvals by stable ID](https://github.com/milesmatthias/check-campaign-links/blob/v0.6.0/docs/calendar.md) · [Missing replies](https://softwarebymiles.com/check-campaign-links/postiz-empty-reply/index.md) · [Uncertain sends](https://softwarebymiles.com/check-campaign-links/bluesky-retry/index.md)

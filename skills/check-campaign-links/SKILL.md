@@ -1,8 +1,8 @@
 ---
 name: check-campaign-links
 license: MIT
-description: Use for a Postiz audit or a Bluesky retry decision. Scan postsListTool for duplicate scheduled posts or verify scheduled posts by comparing a saved Postiz queue with approvals. Check Postiz links, UTM tags, accounts and times. Find missing links in X replies. Match supplied Bluesky records by ID. Check X link credits on AdaptlyPost, Upload-Post or OpenTweet.
-metadata: {"version":"0.5.0","platforms":"openclaw","compatibility":"Python 3.10+ with the standard library and local file access."}
+description: Use for a Postiz audit or a Bluesky retry decision. Check for Postiz duplicate posts before scheduling with postsListTool output. Verify scheduled posts against an approved calendar. Check Postiz links, UTM tags, accounts and times. Find missing links in X replies. Match Bluesky records by ID. Check X link credits on AdaptlyPost, Upload-Post or OpenTweet.
+metadata: {"version":"0.6.0","platforms":"openclaw","compatibility":"Python 3.10+ with the standard library and local file access."}
 ---
 
 # Check campaign links
@@ -13,7 +13,7 @@ If `scripts/campaign_cli.py` or `references/guide.md` is missing, stop. Say the 
 
 From this skill directory, pipe one JSON object into the appropriate command using Python 3.10+ and the [input guide](references/guide.md).
 
-- **[Duplicate scheduled posts](references/guide.md#duplicate-scheduled-posts)** · `python3 -I -B -S scripts/campaign_cli.py scan --strict`. Use a saved [Postiz agent result](references/guide.md#postiz-agent-result) with `output.posts`. No approval file needed. Compare only on the same integration and platform. Read the groups, exclusions and warnings. A repeated post can be intentional.
+- **[Duplicate scheduled posts](references/guide.md#duplicate-scheduled-posts)** · `python3 -I -B -S scripts/campaign_cli.py scan --strict`. Use a saved [Postiz agent result](references/guide.md#postiz-agent-result) with `output.posts`. No approval file needed. Compare only on the same integration and platform. Read the groups and exclusions. For one [proposed post](references/guide.md#before-queueing-a-post) add `candidate` beside `output`. Read `warnings`, `unresolved` and `limitations`. Repeats can be intentional.
 - **[Postiz audit](references/guide.md#postiz-audit)** · `python3 scripts/campaign_cli.py queue --strict`. [Verify scheduled posts](references/guide.md#verify-scheduled-posts) by ID. Check [Postiz links](references/guide.md#postiz-links) in the [saved Postiz queue](references/guide.md#saved-postiz-queue). Read `ids_by_decision` for distinct holds, reviews and matches. A hold is a recommendation only. Explain the relevant exceptions. Check unassigned rows separately.
 - **[Bluesky retry](references/guide.md#bluesky-retry) decision** · `python3 scripts/campaign_cli.py receipts --strict`. Use a supplied response and known AT URIs. Check [UTM tags](references/guide.md#utm-tags) in the actual destination. Read `ids_by_result`. Separate observed, different and unresolved jobs. An error can coexist with a published record.
 - **X link policy, draft URL or forecast** · `python3 scripts/check.py --compact`. Check the relevant [dated rule](references/rules.json) against current deployment evidence. A historical policy cannot establish account entitlements.
