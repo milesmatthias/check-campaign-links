@@ -172,6 +172,26 @@ def timeout_example(page):
     put_json(folder / "agent-input.json", args)
     put_json(folder / "agent-result.json", json.loads(agent.stdout))
 
+    # A reader with a single directory download should be able to reproduce both outcomes.
+    files = package.timeout_files()
+    program = folder / "check_timeout.py"
+    put_file(program, files[program.name])
+    tool = (json.dumps(args["output"], indent=2, ensure_ascii=False) + "\n").encode()
+    for raw, flags, expected in [(saved, [], full), (tool, ["--postiz-tool"], agent)]:
+        result = subprocess.run([sys.executable, "-IBS", str(program), "--attempt",
+                                 str(folder / "attempt.json"), "--strict", *flags],
+                                input=raw, capture_output=True, timeout=10)
+        if result.returncode != 1 or result.stderr or json.loads(result.stdout) != json.loads(expected.stdout):
+            raise ValueError("Check the offline timeout example against both full programs")
+    kit = folder / "postiz-timeout.zip"
+    files.update({name: (folder / name).read_bytes() for name in
+                  ("attempt.json", "list.json", "result.json", "agent-input.json", "agent-result.json")})
+    files["tool-list.json"] = tool
+    files["README.md"] = public_file("site/timeout-kit.md")
+    digest = package.archive(kit, files)
+    for file, checksum in [(kit, digest), (program, sha256(files[program.name]).hexdigest())]:
+        put_file(file.with_suffix(file.suffix + ".sha256"), f"{checksum}  {file.name}\n".encode("ascii"))
+
 
 def thread_example(page):
     folder = page / "bluesky-thread"

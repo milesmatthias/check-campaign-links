@@ -40,13 +40,13 @@ A green **Send test** can still accompany a Discord HTTP 400. Check the receiver
 
 ## Postiz timed out. Should I retry the batch?
 
-Hold the retry. If `posts:create` lost the response, compare the original scheduling request with a later list. Try five fictional channels from the checkout.
+Hold the retry. If `posts:create` lost the response, compare the original scheduling request with a later list. Try five fictional channels from the [offline example ZIP](https://softwarebymiles.com/check-campaign-links/postiz-timeout/postiz-timeout.zip) or run this in the repository.
 
 ```sh
-python3 -I -B -S skills/audit-postiz-queue/audit_calendar.py --scan --attempt examples/timeout-attempt.json --strict < examples/timeout-list.json
+python3 -I -B -S skills/reconcile-postiz-timeout/check_timeout.py --attempt examples/timeout-attempt.json --strict < examples/timeout-list.json
 ```
 
-One channel has an error **and** a publication reference. Another has two possible records. A third has no match. None of those results clears a retry. Exit 1 means review. See the [worked example](https://softwarebymiles.com/check-campaign-links/postiz-timeout/), [input guide](docs/postiz-timeout.md) or [instructions-only skill](skills/reconcile-postiz-timeout/SKILL.md).
+One channel has an error **and** a publication reference. Another has two possible records. A third has no match. None of those results clears a retry. Exit 1 means review. See the [worked example](https://softwarebymiles.com/check-campaign-links/postiz-timeout/), [input guide](docs/postiz-timeout.md) or [timeout skill](skills/reconcile-postiz-timeout/SKILL.md).
 
 ## Did my Bluesky thread stay connected?
 

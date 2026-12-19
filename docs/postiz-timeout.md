@@ -4,10 +4,10 @@ A dropped connection after `posts:create` can hide a successful write. Keep the 
 
 ## Run a fictional case
 
-From the repository root, with Python 3.10 or later, run
+The [offline ZIP](https://softwarebymiles.com/check-campaign-links/postiz-timeout/postiz-timeout.zip) includes the script, both inputs, an agent read and expected reports. Check its [SHA-256](https://softwarebymiles.com/check-campaign-links/postiz-timeout/postiz-timeout.zip.sha256) and review the code before running. Or run the same case from the repository root with Python 3.10 or later.
 
 ```sh
-python3 -I -B -S skills/audit-postiz-queue/audit_calendar.py --scan --attempt examples/timeout-attempt.json --strict < examples/timeout-list.json
+python3 -I -B -S skills/reconcile-postiz-timeout/check_timeout.py --attempt examples/timeout-attempt.json --strict < examples/timeout-list.json
 ```
 
 Expect exit 1 for review. The [five-channel example](https://softwarebymiles.com/check-campaign-links/postiz-timeout/) includes a queued record, a published state, an error with a release URL, two possible records on the same profile and one destination without a match. Exit 2 means invalid input. For a short list, an agent can follow the [manual checks](../skills/reconcile-postiz-timeout/SKILL.md).
@@ -24,4 +24,4 @@ Use the manual checks for instant sends, drafts, edits, repeated destinations or
 
 - `post_number` starts at 1 in the request. `possible` requires the same integration ID and either a matching time or a match on the opening text. `same_wording` can ignore spacing, case and standalone web links. Check the actual links separately.
 - Review `signals`, `limits`, `unresolved_rows` and each record's flags, even when no candidate matches. Conflicting IDs, recurring posts and incomplete text or time can change the interpretation. At most 250 records are shown across the report. Check `omitted_rows`. Use `--counts-only` to withhold record IDs.
-- If a provider error coexists with a release ID or URL, verify publication independently. A queued record says nothing about delivery. Check the original receipt and compare settings, media and replies separately. Never treat an empty list, a similar post or any result as permission to send.
+- `provider_error` means the saved error field has a value. The flag cannot identify the cause or confirm a provider rejection. If it coexists with a release ID or URL, verify publication independently. A queued record says nothing about delivery. Check the original receipt and compare settings, media and replies separately. Never treat an empty list, a similar post or any result as permission to send.

@@ -144,7 +144,9 @@ class StaticDiscovery(unittest.TestCase):
         self.assertEqual(entry["digest"], "sha256:" + digest)
         self.assertEqual(folder.name, package.TIMEOUT + "-" + digest + ".zip")
         with ZipFile(folder) as z:
-            self.assertCountEqual(z.namelist(), ["SKILL.md", "LICENSE.txt"])
+            self.assertCountEqual(z.namelist(), ["SKILL.md", "LICENSE.txt", "check_timeout.py"])
+            self.assertEqual(z.read("check_timeout.py"), (ROOT / "skills" / package.TIMEOUT / "check_timeout.py").read_bytes())
+            self.assertIn("With only these instructions", z.read("SKILL.md").decode())
             self.assertEqual(z.read("LICENSE.txt"), (ROOT / "LICENSE").read_bytes())
             self.assertEqual(z.read("SKILL.md"), (ROOT / "skills" / package.TIMEOUT / "SKILL.md").read_bytes())
             self.assertIn("description: " + entry["description"], z.read("SKILL.md").decode())
@@ -271,7 +273,7 @@ class StaticDiscovery(unittest.TestCase):
         full = duplicate / "audit_calendar.py"
         single = ROOT / "skills" / package.CALENDAR / "scan_queue.py"
         tasks = [
-            (full, "--scan --attempt attempt.json", timeout / "list.json", "postiz_attempt"),
+            (timeout / "check_timeout.py", "--attempt attempt.json", timeout / "list.json", "postiz_attempt"),
             (single, "", duplicate / "queue.json", "postiz_scan"),
             (full, "--scan --candidate draft.json", duplicate / "queue.json", "postiz_candidate"),
         ]
@@ -511,6 +513,33 @@ class StaticDiscovery(unittest.TestCase):
                                      for slug in ("", "postiz-duplicates/", "bluesky-retry/",
                                                   "postiz-empty-reply/", "postiz-timeout/", "bluesky-thread/", "postiz-alt-text/", "tiktok-post-id/", "postiz-bluesky-length/", "postiz-bluesky-length/check/", "postiz-webhook/", "postiz-connector/")])
         self.assertIn('href="sitemap.xml"',(self.product / "index.html").read_text())
+
+    def test_one_download_reproduces_both_timeout_examples(self):
+        folder = self.product / "postiz-timeout"
+        for key in ("postiz-timeout.zip", "check_timeout.py"):
+            data = (folder / key).read_bytes()
+            self.assertEqual((folder / (key + ".sha256")).read_text(),
+                             sha256(data).hexdigest() + "  " + key + "\n")
+            for page in ("index.html", "index.md"):
+                self.assertIn(key, (folder / page).read_text())
+        with ZipFile(folder / "postiz-timeout.zip") as z, TemporaryDirectory() as directory:
+            expected = ["SKILL.md", "LICENSE.txt", "README.md", "check_timeout.py", "attempt.json",
+                        "list.json", "result.json", "agent-input.json", "agent-result.json", "tool-list.json"]
+            self.assertCountEqual(z.namelist(), expected)
+            self.assertEqual(z.read("check_timeout.py"), (folder / "check_timeout.py").read_bytes())
+            self.assertEqual(json.loads(z.read("tool-list.json")), json.loads(z.read("agent-input.json"))["output"])
+            self.assertEqual(z.read("LICENSE.txt"), (ROOT / "LICENSE").read_bytes())
+            z.extractall(directory)
+            for inp, flags, report in [("list.json", [], "result.json"),
+                                       ("tool-list.json", ["--postiz-tool"], "agent-result.json")]:
+                cmd = ["check_timeout.py", "--attempt", "attempt.json", *flags, "--strict"]
+                self.assertIn(" ".join(cmd) + " < " + inp, z.read("README.md").decode())
+                reply = subprocess.run([sys.executable, "-IBS", *cmd], input=z.read(inp), cwd=directory,
+                                       capture_output=True, timeout=8)
+                self.assertEqual((reply.returncode, reply.stderr), (1, b""))
+                self.assertEqual(json.loads(reply.stdout), json.loads(z.read(report)))
+                self.assertEqual(z.read(report), (folder / report).read_bytes())
+            self.assertCountEqual([f.name for f in Path(directory).iterdir()], expected)
 
     def test_timeout_examples_explain_why_the_error_needs_a_provider_check(self):
         folder = self.product / "postiz-timeout"

@@ -48,17 +48,18 @@ def calendar_files():
 
 
 def guide_files(skill):
-    """Instructions-only skills also work in directories that omit companion files."""
+    """These skills also work in directories that omit companion files."""
     if skill not in (TIMEOUT, WEBHOOK):
-        raise ValueError("Expected a text-only skill")
+        raise ValueError("Expected a guide skill")
     folder = ROOT / "skills" / skill
     if folder.is_symlink() or not folder.resolve().is_relative_to(ROOT):
         raise ValueError("Unexpected skill path")
     files = {}
-    for name in ("SKILL.md", "LICENSE.txt"):
+    names = ("SKILL.md", "LICENSE.txt") + (("check_timeout.py",) if skill == TIMEOUT else ())
+    for name in names:
         file = folder / name
         if file.is_symlink() or not file.resolve().is_relative_to(folder.resolve()):
-            raise ValueError("Unexpected file in text-only skill")
+            raise ValueError("Unexpected file in guide skill")
         files[name] = file.read_bytes()
     if files["LICENSE.txt"] != (ROOT / "LICENSE").read_bytes():
         raise ValueError("Check the skill license")

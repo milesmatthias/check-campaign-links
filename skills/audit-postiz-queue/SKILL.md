@@ -2,7 +2,7 @@
 name: audit-postiz-queue
 description: Find Postiz scheduling conflicts and duplicate scheduled posts. Check a proposed post for repeat wording even when links change. Scan postsListTool, posts:list or List Posts JSON. Diagnose Postiz integrationList format errors and missing reconnectSuggested. Compare an approved CSV calendar with saved posts for missing links, UTM changes, wrong profiles and rescheduling.
 license: MIT
-metadata: {"version":"0.9.0","platforms":"openclaw","compatibility":"Python 3.10+ with the standard library and local file access."}
+metadata: {"version":"0.9.1","platforms":"openclaw","compatibility":"Python 3.10+ with the standard library and local file access."}
 ---
 
 # Audit a Postiz queue
@@ -15,9 +15,9 @@ Work offline in this directory with Python 3.10+. Use redacted local files the o
 python3 -I -B -S scan_queue.py --postiz-tool --strict < "$SAVED"
 ```
 
-Approvals, proposed posts, timeouts and rechecks require [audit_calendar.py](https://softwarebymiles.com/check-campaign-links/postiz-duplicates/index.md). If missing, report the skipped check. Never substitute a list scan.
+Approvals, proposed posts and rechecks require [audit_calendar.py](https://softwarebymiles.com/check-campaign-links/postiz-duplicates/index.md). For timeouts use that file or the separate `reconcile-postiz-timeout` skill. If missing, report the skipped check. Never substitute a list scan.
 
-**Postiz integrationList format error?** Stock 2.26.2 lacks `reconnectSuggested`. Keep the account state unknown. For a saved `postsListTool` scan only, verify the [producer version](https://softwarebymiles.com/check-campaign-links/postiz-connector/index.md). Add e.g. `--postiz-version 2.26.2` for that exact build. Report `unavailable_fields`. Never fill missing warnings or retry.
+**Postiz integrationList format error?** Stock 2.26.2 lacks `reconnectSuggested`. That can matter if the reader requires the field. Without the actual validation error, keep both the cause and reconnect status unknown. For a saved `postsListTool` scan only, verify the [producer version](https://softwarebymiles.com/check-campaign-links/postiz-connector/index.md). Add e.g. `--postiz-version 2.26.2` for that exact build. Report `unavailable_fields`. Never fill missing warnings or retry.
 
 ## After a Postiz timeout
 
