@@ -11,23 +11,34 @@ from audit_queue import instant, safe_text
 from check import array, exact, opaque, require
 
 
-def tool_posts(response):
+# Pinned postsListTool schemas and output mappers are listed in docs/postiz-versions.md.
+# Only the caller can identify the exporting server. Never infer it from missing fields.
+NO_ERROR_FIELD = ("2.24.0", "2.25.0")
+NO_NOTE_FIELD = NO_ERROR_FIELD + ("2.25.1", "2.25.2", "2.25.3", "2.26.0", "2.26.1", "2.26.2", "2.26.3", "2.26.4")
+POSTIZ_VERSIONS = NO_NOTE_FIELD + ("2.27.0", "2.28.0", "2.30.0")
+
+
+def tool_posts(response, postiz_version=None):
     """Accept the saved, structured output of Postiz postsListTool, never a transport transcript."""
     # This tool's source explicitly formats UTC to seconds and drops the suffix.
     # Applying this exception to a general List Posts export would guess its time zone.
+    require(postiz_version is None or postiz_version in POSTIZ_VERSIONS)
+    legacy = postiz_version in NO_NOTE_FIELD
+    notices = () if postiz_version in NO_ERROR_FIELD else ("error",) if legacy else ("error", "note")
+    required = "id integrationId platform publishDate state content " + " ".join(notices)
+    optional = "integrationName group settings" + ("" if legacy else " integrationPicture")
     if isinstance(response, dict) and "output" in response:
         exact(response, "output")
         response = response["output"]
     exact(response, "posts")
     rows = []
     for row in array(response["posts"], low=0, high=15000):
-        exact(row, "id integrationId platform publishDate state content error note",
-              "integrationName integrationPicture group settings")
+        exact(row, required, optional)
         stamp = row["publishDate"]
         require(type(stamp) is str and re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}", stamp))
         instant(stamp + "Z")
         require(type(row["content"]) is str and row["state"] in ("QUEUE", "DRAFT", "ERROR", "PUBLISHED"))
-        require(all(row[k] is None or type(row[k]) is str for k in ("error", "note")))
+        require(all(row[k] is None or type(row[k]) is str for k in notices))
         if "integrationName" in row:
             require(type(row["integrationName"]) is str)
         if "integrationPicture" in row:
@@ -36,15 +47,16 @@ def tool_posts(response):
             require(type(row["group"]) is str)
         rows.append({
             "id": opaque(row["id"]), "content": row["content"], "state": row["state"],
-            "publishDate": stamp + "Z", "error": row["error"], "note": row["note"],
+            "publishDate": stamp + "Z", **{k: row[k] for k in notices},
             "integration": {"id": opaque(row["integrationId"]), "providerIdentifier": opaque(row["platform"])},
         })
     return {"posts": rows}
 
 
-def normalize_list(response, *, postiz_list=False, postiz_tool=False, scan=False):
+def normalize_list(response, *, postiz_list=False, postiz_tool=False, scan=False, postiz_version=None):
+    require(postiz_version is None or (postiz_tool and scan))
     if postiz_tool:
-        response = tool_posts(response)
+        response = tool_posts(response, postiz_version)
         postiz_list = True
     exact(response, "posts")
     rows = []
@@ -87,15 +99,28 @@ def normalize_list(response, *, postiz_list=False, postiz_tool=False, scan=False
     return {"posts": rows}, flags, published
 
 
-def tool_scope(report):
+def tool_scope(report, postiz_version=None):
     report["source_format"] = "postsListTool"
     report["scope_note"] = ("Postiz returns UTC seconds without a suffix. Only the supplied window is visible. "
                             "Use finer timestamps for uncertain boundaries. The list can omit replies, recurrence and publication references. "
                             "Check independent evidence before changing a schedule.")
+    if postiz_version is not None:
+        require(postiz_version in POSTIZ_VERSIONS)
+        report["postiz_version"] = postiz_version
+        report["version_source"] = "caller_declared"
+    if postiz_version in NO_NOTE_FIELD:
+        absent = ["error"] if postiz_version in NO_ERROR_FIELD else []
+        absent.extend(["note", "integrationPicture"])
+        report["unavailable_fields"] = absent
+        report["scope_note"] += (" This release omits " + " and ".join((", ".join(absent[:-1]), absent[-1])) +
+                                 ". Provider warnings may be missing. Check the original delivery records.")
+        # The comparison is useful, but a missing warning must never become an all-clear.
+        if report["status"] == "checked":
+            report["status"] = "attention"
     return report
 
 
-def scan_tool(data, counts_only, fresh_within, now):
+def scan_tool(data, counts_only, fresh_within, now, postiz_version=None):
     """The MCP tool and the packaged CLI accept the same redacted agent result."""
     exact(data, "output", "as_of within_minutes candidate repeat_days attempt")
     if "attempt" in data:
@@ -114,8 +139,8 @@ def scan_tool(data, counts_only, fresh_within, now):
     opts = SimpleNamespace(as_of=data.get("as_of"), within_minutes=data.get("within_minutes"), postiz_tool=True,
                            counts_only=counts_only, fresh_within=fresh_within,
                            candidate=data.get("candidate"), repeat_days=data.get("repeat_days"), attempt=data.get("attempt"))
-    rows, flags, _ = normalize_list(data["output"], postiz_tool=True, scan=True)
-    return tool_scope(queue_scan(opts, rows, flags, now))
+    rows, flags, _ = normalize_list(data["output"], postiz_tool=True, scan=True, postiz_version=postiz_version)
+    return tool_scope(queue_scan(opts, rows, flags, now), postiz_version)
 
 
 def comparable_copy(text):

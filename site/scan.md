@@ -2,7 +2,7 @@
 
 Scan a saved list or check a draft offline with Python 3.10+ and its standard library. No account access, telemetry, edits or retries.
 
-With the operator's permission, save [audit_calendar.py](https://softwarebymiles.com/check-campaign-links/postiz-duplicates/audit_calendar.py). Verify the [checksum](https://softwarebymiles.com/check-campaign-links/postiz-duplicates/audit_calendar.py.sha256) and review the [source](https://github.com/milesmatthias/check-campaign-links/blob/v0.8.0/skills/audit-postiz-queue/audit_calendar.py).
+With the operator's permission, save [audit_calendar.py](https://softwarebymiles.com/check-campaign-links/postiz-duplicates/audit_calendar.py). Verify the [checksum](https://softwarebymiles.com/check-campaign-links/postiz-duplicates/audit_calendar.py.sha256) and review the [source](https://github.com/milesmatthias/check-campaign-links/blob/v0.9.0/skills/audit-postiz-queue/audit_calendar.py).
 
 ## Did I already schedule this?
 
@@ -28,12 +28,12 @@ Use List Posts JSON or `postiz posts:list` output. Keep `posts` with each `id`, 
 
 For a [saved agent result](https://softwarebymiles.com/check-campaign-links/postiz-duplicates/postiz-tool.json) add `--postiz-tool` to either command. Preserve UTC seconds without a suffix, `integrationId`, `platform`, `error` and `note`. Resolve uncertain boundaries with finer timestamps.
 
-Pass [these arguments](https://softwarebymiles.com/check-campaign-links/postiz-duplicates/preflight.json) to `scan_postiz_queue` over [local MCP](https://github.com/milesmatthias/check-campaign-links/blob/v0.8.0/docs/mcp.md#check-a-proposed-post). Add a `candidate` beside `output` to check one proposal. Read `warnings`, `unresolved` and `limitations` in the [expected result](https://softwarebymiles.com/check-campaign-links/postiz-duplicates/preflight-result.json).
+Pass [these arguments](https://softwarebymiles.com/check-campaign-links/postiz-duplicates/preflight.json) to `scan_postiz_queue` over [local MCP](https://github.com/milesmatthias/check-campaign-links/blob/v0.9.0/docs/mcp.md#check-a-proposed-post). Add a `candidate` beside `output` to check one proposal. Read `warnings`, `unresolved` and `limitations` in the [expected result](https://softwarebymiles.com/check-campaign-links/postiz-duplicates/preflight-result.json).
 
 Exit 1 asks for review. Exit 2 means invalid input. For a current check, add `--as-of` and `--fresh-within MINUTES` with the true observation time and operator's tolerance. Exit 0 cannot confirm approval, delivery or a complete date range. Never infer a failed send from a missing row.
 
 ## Missing note or repeated releaseURL?
 
-Some older agent results omit `note`. Use the full export without `--postiz-tool`. For recurring posts, `actualDate` is the original schedule. One link can appear on several dates. [Check the version and two Mondays example](https://github.com/milesmatthias/check-campaign-links/blob/main/docs/postiz-list.md).
+[Check which versions omit `note`](https://softwarebymiles.com/check-campaign-links/postiz-connector/index.md). Add `--postiz-version 2.26.2` to a saved tool scan only for a confirmed stock 2.26.2 export. For a full export omit both version and `--postiz-tool`. For recurring posts, `actualDate` is the original schedule. One link can appear on several dates. [Check the version and two Mondays example](https://github.com/milesmatthias/check-campaign-links/blob/main/docs/postiz-list.md).
 
-[Check approvals by stable ID](https://github.com/milesmatthias/check-campaign-links/blob/v0.8.0/docs/calendar.md) · [Missing replies](https://softwarebymiles.com/check-campaign-links/postiz-empty-reply/index.md) · [Uncertain sends](https://softwarebymiles.com/check-campaign-links/bluesky-retry/index.md)
+[Check approvals by stable ID](https://github.com/milesmatthias/check-campaign-links/blob/v0.9.0/docs/calendar.md) · [Missing replies](https://softwarebymiles.com/check-campaign-links/postiz-empty-reply/index.md) · [Uncertain sends](https://softwarebymiles.com/check-campaign-links/bluesky-retry/index.md)

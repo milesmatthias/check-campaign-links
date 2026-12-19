@@ -86,7 +86,7 @@ def thread_files():
 
 
 def length_files():
-    """Standalone skill in the web index and Git checkout. Keep release 0.8.0 reproducible."""
+    """Keep the standalone checker identical to the copy published on the website."""
     folder = ROOT / "skills" / LENGTH
     if folder.resolve() != folder or not folder.is_dir():
         raise ValueError("Unexpected length directory")
@@ -104,11 +104,13 @@ def length_files():
 
 
 def plugin(contents):
-    """Four skills in the 0.8.0 plugin ZIP. New standalone skills use the web index."""
+    """All six reviewed skills, with the same file inventory as the web index."""
     files = {"skills/" + NAME + "/" + key: data for key, data in contents.items()}
     files.update({"skills/" + CALENDAR + "/" + key: data for key, data in calendar_files().items()})
     files.update({"skills/" + TIMEOUT + "/" + key: data for key, data in timeout_files().items()})
     files.update({"skills/" + THREAD + "/" + key: data for key, data in thread_files().items()})
+    files.update({"skills/" + LENGTH + "/" + key: data for key, data in length_files().items()})
+    files.update({"skills/" + WEBHOOK + "/" + key: data for key, data in guide_files(WEBHOOK).items()})
     for name in ("plugin.json", "assets/icon.png", "LICENSE", "PRIVACY.md", "SUPPORT.md"):
         path = ROOT / name
         if path.is_symlink() or not path.resolve().is_relative_to(ROOT):

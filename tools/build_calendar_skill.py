@@ -94,7 +94,7 @@ if __name__ == "__main__":
                     "instant answer HARD safe_text compare_content inspect one_snapshot evaluate"),
         definitions(SCRIPTS / "campaign_cli.py", "Options"),
         queue_comparison(),
-        definitions(SCRIPTS / "queue_scan.py", "tool_posts normalize_list tool_scope comparable_copy plain_web_link repeat_text repeat_groups check_candidate request_targets limit_attempt_rows reconcile_attempt queue_scan"),
+        definitions(SCRIPTS / "queue_scan.py", "NO_ERROR_FIELD NO_NOTE_FIELD POSTIZ_VERSIONS tool_posts normalize_list tool_scope comparable_copy plain_web_link repeat_text repeat_groups check_candidate request_targets limit_attempt_rows reconcile_attempt queue_scan"),
         definitions(EXAMPLES / "audit_calendar.py",
                     "REQUIRED OPTIONAL approvals receipt_map read_bounded saved_rows "
                     "approval_flags arguments main emit_result"),
@@ -147,6 +147,7 @@ from urllib.parse import urlsplit'''
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument("--postiz-tool", action="store_true", help="Saved postsListTool output")
     modes.add_argument("--postiz-list", action="store_true", help="Saved List Posts or CLI output (default)")
+    parser.add_argument("--postiz-version", action="append", help="For --postiz-tool, exact stock release such as 2.26.2")
     parser.add_argument("--within-minutes", type=int, help="Flag smaller gaps, 1 to 1440 minutes")
     parser.add_argument("--repeat-days", type=int, help="Check similar wording within 1 to 90 days")
     parser.add_argument("--as-of", help="Observation time with offset")
@@ -155,13 +156,17 @@ from urllib.parse import urlsplit'''
     parser.add_argument("--strict", action="store_true", help="Exit 1 when attention is needed")
     try:
         args = parser.parse_args()
+        if args.postiz_version is not None:
+            require(len(args.postiz_version) == 1 and args.postiz_tool)
+            args.postiz_version = args.postiz_version[0]
         require(args.within_minutes is None or 1 <= args.within_minutes <= 1440)
         require(args.repeat_days is None or 1 <= args.repeat_days <= 90)
         require(args.as_of is None or bool(args.as_of))
         require(args.fresh_within is None or (args.as_of and 1 <= args.fresh_within <= 10080))
         raw = sys.stdin.buffer.read(LIMIT + 1)
         require(len(raw) <= LIMIT)
-        current, flags, _ = saved_rows(raw, scan=True, postiz_list=True, postiz_tool=args.postiz_tool)
+        current, flags, _ = saved_rows(raw, scan=True, postiz_list=True, postiz_tool=args.postiz_tool,
+                                       postiz_version=args.postiz_version)
         return emit_result(args, queue_scan(args, current, flags, datetime.now(timezone.utc)))
     except (OSError, ValueError, TypeError, OverflowError, RecursionError):
         print(json.dumps({"status": "invalid", "retry_authorized": False,
@@ -179,7 +184,7 @@ if __name__ == "__main__":
         definitions(SCRIPTS / "audit_queue.py", "instant safe_text"),
         definitions(SCRIPTS / "campaign_cli.py", "Options"),
         definitions(SCRIPTS / "queue_scan.py",
-                    "tool_posts normalize_list tool_scope comparable_copy plain_web_link repeat_text repeat_groups"),
+                    "NO_ERROR_FIELD NO_NOTE_FIELD POSTIZ_VERSIONS tool_posts normalize_list tool_scope comparable_copy plain_web_link repeat_text repeat_groups"),
         saved_list_scan(),
         definitions(EXAMPLES / "audit_calendar.py", "saved_rows emit_result"),
         run,

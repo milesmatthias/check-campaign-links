@@ -37,12 +37,16 @@ def options(argv):
     parser.add_argument("--draft", action="store_true",
                         help="With activity, print an optional public report link. Never opens it.")
     parser.add_argument("--counts-only", action="store_true", help="Omit job IDs from the report")
+    parser.add_argument("--postiz-version", action="append", help="For scan, exact stock postsListTool version, e.g. 2.26.2")
     parser.add_argument("--strict", action="store_true", help="Exit 1 when the report needs attention")
     parser.add_argument(
         "--fresh-within", type=int, metavar="MINUTES",
         help="Reject snapshots older than this many minutes relative to the current UTC clock",
     )
     args = parser.parse_args(argv)
+    if args.postiz_version is not None:
+        check.require(len(args.postiz_version) == 1 and args.mode == "scan")
+        args.postiz_version = args.postiz_version[0]
     if args.mode in ("demo", "mcp"):
         check.require(len(argv) == 1)
     if args.fresh_within is not None:
@@ -169,7 +173,7 @@ def main(argv=None):
             report = evaluate(payload, args.counts_only, args.fresh_within, now)
         elif args.mode == "scan":
             from queue_scan import scan_tool
-            report = scan_tool(payload, args.counts_only, args.fresh_within, now)
+            report = scan_tool(payload, args.counts_only, args.fresh_within, now, args.postiz_version)
         else:
             report = compare(args, payload, now)
         if args.history is not None:

@@ -92,7 +92,13 @@ python3 -I -B -S campaign.py scan --strict < skills/check-campaign-links/referen
 
 The [example](skills/check-campaign-links/references/postiz-tool.json) returns A1 and A2 for repeated copy and A2 and A3 for a shared time. Exit 1 means review them. Replace the example with a [redacted agent result](skills/check-campaign-links/references/guide.md#postiz-agent-result). Keep provider warnings. The checker needs no credentials or posting permissions.
 
-**Missing `note` in a saved `postsListTool` result?** Check [which fields your version returns](docs/postiz-list.md#why-is-note-missing-from-postslisttool). For a full List Posts export use the single-file command above without `--postiz-tool`.
+**“Postiz instance answered integrationList in a format this connection does not know”?** Stock 2.26.2 omits `reconnectSuggested`. Its separate `postsListTool` also omits `note` and `integrationPicture`. [Check your version and the missing fields](docs/postiz-versions.md). If you have the saved posts result, try the [2.26.2 example](examples/postiz-2-26-2.json).
+
+```sh
+python3 -I -B -S campaign.py scan --postiz-version 2.26.2 --strict < examples/postiz-2-26-2.json
+```
+
+Expect exit 1, repeated posts q1 and q2 and a provider error on e3. Never fill in a missing warning or infer a version from the response. A [full List Posts export](docs/postiz-list.md#why-is-note-missing-from-postslisttool) works with the single-file scan above without `--postiz-tool`.
 
 ## Why does Postiz show the same link on two dates?
 
@@ -126,7 +132,7 @@ Already have an approved CSV calendar and a Postiz export? The [Postiz queue ski
 python3 -I -B -S skills/audit-postiz-queue/audit_calendar.py --demo
 ```
 
-You can also download the [calendar skill ZIP](https://github.com/milesmatthias/check-campaign-links/releases/download/v0.8.0/audit-postiz-queue.zip). Verify it against the [release checksums](https://github.com/milesmatthias/check-campaign-links/releases/download/v0.8.0/SHA256SUMS), extract it and run `python3 -I -B -S audit_calendar.py --demo` inside the extracted folder. For your own CSV, use the [two-file instructions](docs/calendar.md).
+You can also download the [calendar skill ZIP](https://github.com/milesmatthias/check-campaign-links/releases/download/v0.9.0/audit-postiz-queue.zip). Verify it against the [release checksums](https://github.com/milesmatthias/check-campaign-links/releases/download/v0.9.0/SHA256SUMS), extract it and run `python3 -I -B -S audit_calendar.py --demo` inside the extracted folder. For your own CSV, use the [two-file instructions](docs/calendar.md).
 
 ## Run an actual check
 
@@ -165,7 +171,7 @@ For public questions such as “Why did my Postiz webhook receive an empty array
 
 ## Give it to a publishing agent
 
-[ChatGPT plugin ZIP](https://github.com/milesmatthias/check-campaign-links/releases/download/v0.8.0/check-campaign-links-plugin.zip) · [Release checksums](https://github.com/milesmatthias/check-campaign-links/releases/download/v0.8.0/SHA256SUMS) · [Import instructions](docs/agents.md#chatgpt-web-and-portable-plugins) · [Privacy](PRIVACY.md) · [Help](SUPPORT.md)
+[ChatGPT plugin ZIP](https://github.com/milesmatthias/check-campaign-links/releases/download/v0.9.0/check-campaign-links-plugin.zip) · [Release checksums](https://github.com/milesmatthias/check-campaign-links/releases/download/v0.9.0/SHA256SUMS) · [Import instructions](docs/agents.md#chatgpt-web-and-portable-plugins) · [Privacy](PRIVACY.md) · [Help](SUPPORT.md)
 
 Prefer the GitHub downloads for an unmodified copy. [See how to check a directory copy](docs/agents.md#if-you-found-this-in-a-directory).
 
@@ -178,8 +184,8 @@ Prefer the GitHub downloads for an unmodified copy. [See how to check a director
 The [skill](skills/check-campaign-links/SKILL.md) includes its own scripts, examples and dated rules. With a [GitHub CLI that supports skills](https://cli.github.com/manual/gh_skill_preview), preview the tagged source before using it. The second command installs it into the current Codex project.
 
 ```sh
-gh skill preview milesmatthias/check-campaign-links check-campaign-links@v0.8.0
-gh skill install milesmatthias/check-campaign-links check-campaign-links@v0.8.0 --agent codex --scope project
+gh skill preview milesmatthias/check-campaign-links check-campaign-links@v0.9.0
+gh skill install milesmatthias/check-campaign-links check-campaign-links@v0.9.0 --agent codex --scope project
 ```
 
 > Use $check-campaign-links on the approved calendar and saved queue. Which IDs lost a link, changed accounts or need review? Don't change or resend anything.

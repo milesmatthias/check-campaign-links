@@ -1,10 +1,12 @@
 # Install Check Campaign Links for a publishing agent
 
-For HTTP 400 `post is too long, please fix it` in Postiz, use [check-postiz-bluesky-length](../skills/check-postiz-bluesky-length/SKILL.md) with a saved Bluesky request. This standalone skill is available in the current repository and [web index](https://softwarebymiles.com/check-campaign-links/.well-known/agent-skills/index.json). The v0.8.0 release predates it.
+For HTTP 400 `post is too long, please fix it` in Postiz, use [check-postiz-bluesky-length](../skills/check-postiz-bluesky-length/SKILL.md) with a saved Bluesky request. This standalone skill is available in the current repository and [web index](https://softwarebymiles.com/check-campaign-links/.well-known/agent-skills/index.json).
 
 For incorrect Bluesky replies or an incomplete thread, use [verify-bluesky-thread](../skills/verify-bluesky-thread/SKILL.md). Supply an independent plan, ordered send receipts and a saved getPosts response. [Verify the fictional case](bluesky-thread.md) before loading your own files.
 
-For a Postiz webhook with an empty array, missing ID or Discord 400, use [diagnose-postiz-webhook](../skills/diagnose-postiz-webhook/SKILL.md). This standalone guide needs no Python or account access. Find it in the repository or web index. The v0.8.0 plugin ZIP predates it.
+For a Postiz webhook with an empty array, missing ID or Discord 400, use [diagnose-postiz-webhook](../skills/diagnose-postiz-webhook/SKILL.md). This standalone guide needs no Python or account access. It also ships with the plugin.
+
+For a Postiz `integrationList` format error or a `postsListTool` result missing `note`, [check the exporting version](postiz-versions.md). The [queue skill](../skills/audit-postiz-queue/SKILL.md) can inspect the original saved list without inventing missing fields.
 
 After a timeout or ECONNRESET, use [reconcile-postiz-timeout](../skills/reconcile-postiz-timeout/SKILL.md) to review a small batch from saved files. It needs only the instructions. The [command for larger lists](postiz-timeout.md) is part of `audit-postiz-queue`.
 
@@ -70,7 +72,7 @@ Expect `row02` for the missing URL, `row01` for the wrong account and `C01` for 
 
 ## ChatGPT web and portable plugins
 
-Download the [plugin ZIP](https://github.com/milesmatthias/check-campaign-links/releases/download/v0.8.0/check-campaign-links-plugin.zip) and [its release checksums](https://github.com/milesmatthias/check-campaign-links/releases/download/v0.8.0/SHA256SUMS). The [website copy](https://softwarebymiles.com/check-campaign-links/check-campaign-links-plugin.zip) also has a [matching checksum file](https://softwarebymiles.com/check-campaign-links/plugin-sha256.txt). This is a skills-only package with a root `plugin.json`, the four v0.8.0 skills, their Python files, examples and icon. The local [MCP server](mcp.md) is distributed separately.
+Download the [plugin ZIP](https://github.com/milesmatthias/check-campaign-links/releases/download/v0.9.0/check-campaign-links-plugin.zip) and [its release checksums](https://github.com/milesmatthias/check-campaign-links/releases/download/v0.9.0/SHA256SUMS). The [website copy](https://softwarebymiles.com/check-campaign-links/check-campaign-links-plugin.zip) also has a [matching checksum file](https://softwarebymiles.com/check-campaign-links/plugin-sha256.txt). This is a skills-only package with a root `plugin.json`, all six skills, their Python files, examples and icon. The local [MCP server](mcp.md) is distributed separately.
 
 In a supported ChatGPT web workspace, select **Plugins → Add ZIP file** and choose the plugin ZIP. Follow [OpenAI’s import guide](https://help.openai.com/en/articles/20001256-plugins-in-chatgpt) and your workspace policy. Availability depends on the account and its permissions. It is an imported copy. Updates require a new import. A capable host needs Python 3.10+ and access to the skill files. If it cannot run Python, use the [standalone CLI](../README.md#try-it-in-30-seconds). Never let an agent invent a successful check.
 
@@ -109,7 +111,7 @@ copilot plugin install milesmatthias/check-campaign-links
 
 ## Google Antigravity and project skills
 
-[Antigravity](https://antigravity.google/docs/skills/) can discover the skill in a local project. Download the [v0.8.0 skill ZIP](https://github.com/milesmatthias/check-campaign-links/releases/download/v0.8.0/check-campaign-links.zip), check its SHA-256 against [SHA256SUMS](https://github.com/milesmatthias/check-campaign-links/releases/download/v0.8.0/SHA256SUMS) and extract it into `.agents/skills/` in your project. Keep the enclosing folder. Skip this step if you already have the same skill there.
+[Antigravity](https://antigravity.google/docs/skills/) can discover the skill in a local project. Download the [v0.9.0 skill ZIP](https://github.com/milesmatthias/check-campaign-links/releases/download/v0.9.0/check-campaign-links.zip), check its SHA-256 against [SHA256SUMS](https://github.com/milesmatthias/check-campaign-links/releases/download/v0.9.0/SHA256SUMS) and extract it into `.agents/skills/` in your project. Keep the enclosing folder. Skip this step if you already have the same skill there.
 
 The resulting file should be `.agents/skills/check-campaign-links/SKILL.md`. Test the bundled Python from the project root before handing over any real files.
 
@@ -120,15 +122,15 @@ python3 -B .agents/skills/check-campaign-links/scripts/campaign_cli.py demo
 If you prefer the [GitHub CLI](https://cli.github.com/manual/gh_skill_install), review the files first. The second command writes the skill into the current project.
 
 ```sh
-gh skill preview milesmatthias/check-campaign-links check-campaign-links@v0.8.0
-gh skill install milesmatthias/check-campaign-links check-campaign-links@v0.8.0 --agent antigravity --scope project
+gh skill preview milesmatthias/check-campaign-links check-campaign-links@v0.9.0
+gh skill install milesmatthias/check-campaign-links check-campaign-links@v0.9.0 --agent antigravity --scope project
 ```
 
 [Several GitHub CLI targets](https://github.com/cli/cli/blob/v2.106.0/internal/skills/registry/registry.go) use the same project folder, including Codex, Copilot, Cline and OpenCode. Other agents working in the same project may see this copy. For a remote agent, provide access to the skill separately under your workspace policy.
 
 ## OpenClaw
 
-OpenClaw [reads skills from a workspace](https://docs.openclaw.ai/tools/skills). Use one copy in a project you control. Extract the verified [skill ZIP](https://github.com/milesmatthias/check-campaign-links/releases/download/v0.8.0/check-campaign-links.zip) under `skills/` in the active workspace. If you already put it in `.agents/skills/` above, keep that copy instead. The workspace's `skills/` takes precedence when both exist.
+OpenClaw [reads skills from a workspace](https://docs.openclaw.ai/tools/skills). Use one copy in a project you control. Extract the verified [skill ZIP](https://github.com/milesmatthias/check-campaign-links/releases/download/v0.9.0/check-campaign-links.zip) under `skills/` in the active workspace. If you already put it in `.agents/skills/` above, keep that copy instead. The workspace's `skills/` takes precedence when both exist.
 
 From that workspace, check that `check-campaign-links` is eligible in the list. Run the offline demo separately to check Python and the bundled files.
 

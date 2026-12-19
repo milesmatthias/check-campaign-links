@@ -38,11 +38,14 @@ class PortableZip(unittest.TestCase):
                 calendar = {"skills/" + package.CALENDAR + "/" + k: v for k, v in package.calendar_files().items()}
                 timeout = {"skills/" + package.TIMEOUT + "/" + k: v for k, v in package.timeout_files().items()}
                 threads = {"skills/" + package.THREAD + "/" + k: v for k, v in package.thread_files().items()}
-                self.assertCountEqual(archive.namelist(), [prefix + k for k in content] + list(calendar) + list(timeout) + list(threads) + [
+                length = {"skills/" + package.LENGTH + "/" + k: v for k, v in package.length_files().items()}
+                webhook = {"skills/" + package.WEBHOOK + "/" + k: v for k, v in package.guide_files(package.WEBHOOK).items()}
+                other = {**calendar, **timeout, **threads, **length, **webhook}
+                self.assertCountEqual(archive.namelist(), [prefix + k for k in content] + list(other) + [
                     "plugin.json", "LICENSE", "SUPPORT.md", "PRIVACY.md", "assets/icon.png"])
                 for name, body in content.items():
                     self.assertEqual(archive.read(prefix + name), body)
-                for name, body in {**calendar, **timeout, **threads}.items():
+                for name, body in other.items():
                     self.assertEqual(archive.read(name), body)
                 manifest = json.loads(archive.read("plugin.json"))
                 self.assertFalse(set(manifest) & {"mcpServers", "hooks", "agents", "commands"})

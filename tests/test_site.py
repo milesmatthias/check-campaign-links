@@ -17,6 +17,8 @@ sys.path.insert(0, str(ROOT / "tools"))
 import build_site
 import package
 
+sys.path.insert(0, str(package.SKILL / "scripts"))
+
 
 class Page(HTMLParser):
     def __init__(self):
@@ -299,7 +301,7 @@ class StaticDiscovery(unittest.TestCase):
         self.assertIn(f"({origin}/.well-known/agent-skills/index.json)", root)
         headers = (self.path / "_headers").read_text()
         sources = [root, guide]
-        for part in ("", "postiz-empty-reply/", "bluesky-retry/", "postiz-duplicates/", "postiz-timeout/", "bluesky-thread/", "postiz-alt-text/", "tiktok-post-id/", "postiz-bluesky-length/", "postiz-bluesky-length/check/", "postiz-webhook/"):
+        for part in ("", "postiz-empty-reply/", "bluesky-retry/", "postiz-duplicates/", "postiz-timeout/", "bluesky-thread/", "postiz-alt-text/", "tiktok-post-id/", "postiz-bluesky-length/", "postiz-bluesky-length/check/", "postiz-webhook/", "postiz-connector/"):
             folder = self.product / part
             page = Page()
             page.feed((folder / "index.html").read_text())
@@ -507,7 +509,7 @@ class StaticDiscovery(unittest.TestCase):
         links = [entry.text for entry in ET.parse(self.product / "sitemap.xml").iterfind(".//{*}loc")]
         self.assertCountEqual(links, [f"{build_site.ORIGIN}/{package.NAME}/{slug}"
                                      for slug in ("", "postiz-duplicates/", "bluesky-retry/",
-                                                  "postiz-empty-reply/", "postiz-timeout/", "bluesky-thread/", "postiz-alt-text/", "tiktok-post-id/", "postiz-bluesky-length/", "postiz-bluesky-length/check/", "postiz-webhook/")])
+                                                  "postiz-empty-reply/", "postiz-timeout/", "bluesky-thread/", "postiz-alt-text/", "tiktok-post-id/", "postiz-bluesky-length/", "postiz-bluesky-length/check/", "postiz-webhook/", "postiz-connector/")])
         self.assertIn('href="sitemap.xml"',(self.product / "index.html").read_text())
 
     def test_timeout_examples_explain_why_the_error_needs_a_provider_check(self):
@@ -525,10 +527,52 @@ class StaticDiscovery(unittest.TestCase):
             self.assertEqual("publication_reference" in flags, reference)
             self.assertNotIn("example.org", json.dumps(r))
 
+    def test_connector_version_sources_and_saved_result(self):
+        folder = self.product / "postiz-connector"
+        table = json.loads((folder / "versions.json").read_bytes())
+        docs = (ROOT / "docs/postiz-versions.md").read_text()
+        self.assertIn(table["relay"], docs)
+        self.assertEqual(len(table["versions"]), 18)
+        active = []
+        from queue_scan import POSTIZ_VERSIONS, NO_ERROR_FIELD, NO_NOTE_FIELD
+        for tag, item in table["versions"].items():
+            for link in (item["registration"], item["integrationList"]["source"]):
+                self.assertIn(link, docs)
+            posts = item["postsListTool"]
+            if not posts["registered"]:
+                self.assertNotIn(tag, POSTIZ_VERSIONS)
+                continue
+            active.append(tag)
+            self.assertIn(posts["source"], docs)
+            absent = {"error"} if tag in NO_ERROR_FIELD else set()
+            if tag in NO_NOTE_FIELD:
+                absent.update(("note", "integrationPicture"))
+            self.assertEqual(set(posts["missing"]), absent)
+            self.assertEqual(item["integrationList"]["missing"], ["reconnectSuggested"] if absent else [])
+        self.assertEqual(tuple(active), POSTIZ_VERSIONS)
+        data = (folder / "postiz-2-26-2.json").read_bytes()
+        args = json.loads((folder / "arguments.json").read_bytes())
+        self.assertEqual(args, {**json.loads(data), "postiz_version": "2.26.2"})
+        result = json.loads((folder / "result.json").read_bytes())
+        from offline_mcp import execute
+        self.assertEqual(execute("scan_postiz_queue", args, None)["structuredContent"], result)
+        self.assertEqual(result["state_counts"]["PUBLISHED"], 1)
+        self.assertEqual(result["version_source"], "caller_declared")
+        self.assertFalse(result["retry_authorized"] or result["delivery_verified"])
+        self.assertNotIn("Winter route", json.dumps(result))
+        script = self.product / "postiz-duplicates" / "audit_calendar.py"
+        invocation = "audit_calendar.py --scan --postiz-tool --postiz-version 2.26.2 --strict"
+        for name in ("index.md", "index.html"):
+            self.assertIn(invocation, (folder / name).read_text())
+        run = subprocess.run([sys.executable, "-I", "-B", "-S", script, *invocation.split()[1:]],
+                             input=data, capture_output=True, timeout=10)
+        self.assertEqual(run.returncode, 1)
+        self.assertEqual(json.loads(run.stdout), result)
+
     def test_answer_pages_and_replays(self):
         base = self.product / "postiz-empty-reply"
         for folder in (base, self.product / "bluesky-retry", self.product / "postiz-duplicates",
-                       self.product / "postiz-timeout", self.product / "bluesky-thread"):
+                       self.product / "postiz-timeout", self.product / "postiz-connector", self.product / "bluesky-thread"):
             page = Page()
             page.feed((folder / "index.html").read_text())
             for tag, attrs in page.tags:

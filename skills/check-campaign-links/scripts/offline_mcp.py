@@ -6,9 +6,10 @@ import sys
 from types import SimpleNamespace
 
 import check
+from queue_scan import NO_ERROR_FIELD, NO_NOTE_FIELD, POSTIZ_VERSIONS
 
 
-INFO = {"name": "check-campaign-links", "version": "0.8.0"}
+INFO = {"name": "check-campaign-links", "version": "0.9.0"}
 MODERN = "2026-07-28"
 LEGACY = ("2025-11-25", "2025-06-18")
 PREFIX = "io.modelcontextprotocol/"
@@ -65,7 +66,18 @@ AGENT_POST = obj({
     "state": {"type": "string", "enum": ["QUEUE", "DRAFT", "ERROR", "PUBLISHED"]},
     "content": TEXT, "error": NOTICE, "note": NOTICE,
     "integrationName": TEXT, "integrationPicture": NOTICE, "group": TEXT, "settings": {},
-}, ("integrationName", "integrationPicture", "group", "settings"))
+}, ("error", "note", "integrationName", "integrationPicture", "group", "settings"))
+
+
+def notice_contract(versions, fields):
+    """The default still requires notices. Exact older versions omit specific keys."""
+    def on_rows(rule):
+        return {"properties": {"output": {"properties": {"posts": {"items": rule}}}}}
+    return {
+        "if": {"required": ["postiz_version"], "properties": {"postiz_version": {"enum": list(versions)}}},
+        "then": on_rows({"properties": {k: False for k in fields}}),
+        "else": on_rows({"required": [k for k in fields if k != "integrationPicture"]}),
+    }
 
 
 CREATE_PART = obj({"content": TEXT, "image": {"type": "array", "items": {}},
@@ -104,6 +116,9 @@ TOOLS = [
          "repeat_days checks wording ignoring case, spacing and stand-alone web links. Keep error and note signals. "
          "After a Postiz timeout, supply attempt for each channel's possible records. Hold all retries.",
          {"output": obj({"posts": rows(AGENT_POST, 15000, 0)}), "as_of": STAMP,
+          "postiz_version": {"type": "string", "enum": list(POSTIZ_VERSIONS),
+                             "description": "Exact stock export version. Omit if unknown. 2.24.0 and 2.25.0 omit error. "
+                                            "Releases listed before 2.27.0 omit note and integrationPicture. Never fill in missing fields."},
           "within_minutes": {"type": "integer", "minimum": 1, "maximum": 1440},
           "attempt": {**SCHEDULE, "description": "Redacted schedule request. Keep distinct integration IDs and "
                       "first post content. Omit candidate, within_minutes and repeat_days. No secrets or private media."},
@@ -111,13 +126,23 @@ TOOLS = [
                         "description": "One proposed post with an explicit UTC offset. Compare only that post."},
           "repeat_days": {"type": "integer", "minimum": 1, "maximum": 90,
                           "description": "Days before and after, inclusive. Defaults to 7 with candidate. Otherwise opt in."}},
-         ("as_of", "within_minutes", "candidate", "repeat_days", "attempt")),
+         ("as_of", "within_minutes", "candidate", "repeat_days", "attempt", "postiz_version")),
     tool("verify_bluesky_thread",
          "Verify one Bluesky thread from 2–25 approved parts, ordered send receipts and saved getPosts output. "
          "Check links, reply order and root and parent versions. Never send or retry.",
          {"plan": THREAD_PLAN, "receipts": rows(THREAD_RECEIPT, 25, 0),
           "response": obj({"posts": rows(POST, 25, 0)}), "observed_at": STAMP}),
 ]
+SCAN_SCHEMA = next(t["inputSchema"] for t in TOOLS if t["name"] == "scan_postiz_queue")
+SCAN_SCHEMA["allOf"] = [
+    notice_contract(NO_ERROR_FIELD, ("error",)),
+    notice_contract(NO_NOTE_FIELD, ("note", "integrationPicture")),
+    {"if": {"required": ["fresh_within_minutes"]}, "then": {"required": ["as_of"]}},
+    {"if": {"required": ["attempt"]},
+     "then": {"properties": {"candidate": False, "within_minutes": False, "repeat_days": False}}},
+]
+
+
 MODES = {"audit_postiz_queue": "queue", "check_bluesky_records": "receipts",
          "scan_postiz_queue": "scan", "verify_bluesky_thread": "thread"}
 
@@ -139,7 +164,10 @@ def execute(name, arguments, compare):
             report = evaluate(data, counts, age, datetime.now(timezone.utc))
         elif MODES[name] == "scan":
             from queue_scan import scan_tool
-            report = scan_tool(data, counts, age, datetime.now(timezone.utc))
+            if "postiz_version" in data:
+                check.require(type(data["postiz_version"]) is str)
+            version = data.pop("postiz_version", None)
+            report = scan_tool(data, counts, age, datetime.now(timezone.utc), version)
         else:
             options = SimpleNamespace(mode=MODES[name], counts_only=counts, fresh_within=age)
             report = compare(options, data, datetime.now(timezone.utc))

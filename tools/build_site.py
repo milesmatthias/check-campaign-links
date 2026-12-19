@@ -72,6 +72,8 @@ def guides(page):
          "Check Bluesky reply order, missing posts and changed links with a saved getPosts response and ordered receipts. Works offline."),
         ("timeout", "postiz-timeout", "Postiz timed out. Should I retry the batch?",
          "Compare a saved Postiz scheduling request with posts:list after ECONNRESET. Check each channel for a possible write before retrying."),
+        ("connector", "postiz-connector", "Why does Postiz reject the integrationList format?",
+         "Check missing reconnectSuggested, note and integrationPicture fields across 18 Postiz releases. Scan a saved postsListTool result offline."),
         ("scan", "postiz-duplicates", "How do I find duplicate scheduled posts in Postiz?",
          "Check a proposed post against a saved Postiz list before scheduling. Find repeat copy and time conflicts locally. No account access or upload."),
         ("postiz", "postiz-empty-reply", "Why did Postiz lose the link in my X reply?",
@@ -192,6 +194,29 @@ def thread_example(page):
     put_json(folder / "thread-result.json", result)
 
 
+def connector_example(page):
+    folder = page / "postiz-connector"
+    data = public_file("examples/postiz-2-26-2.json")
+    flags = ["--postiz-version", "2.26.2", "--strict"]
+    command = [sys.executable, "-I", "-B", "-S"]
+    full = subprocess.run([*command, str(page / "postiz-duplicates" / "audit_calendar.py"),
+                           "--scan", "--postiz-tool", *flags], input=data, capture_output=True, timeout=10)
+    direct = subprocess.run([*command, str(package.ROOT / "campaign.py"), "scan", *flags],
+                            input=data, capture_output=True, timeout=10)
+    if any(p.returncode != 1 or p.stderr for p in (full, direct)):
+        raise ValueError("Review the 2.26.2 example")
+    result = json.loads(full.stdout)
+    if (result != json.loads(direct.stdout) or result["status"] != "attention"
+            or result["unavailable_fields"] != ["note", "integrationPicture"]
+            or result["groups"]["repeated_queued_text"] != [["q1", "q2"]]
+            or result["exceptions"]["provider_error"] != ["e3"] or result["retry_authorized"]):
+        raise ValueError("Review the evidence and retry decision")
+    put_file(folder / "versions.json", public_file("site/postiz-versions.json"))
+    put_file(folder / "postiz-2-26-2.json", data)
+    put_json(folder / "arguments.json", {**json.loads(data), "postiz_version": "2.26.2"})
+    put_json(folder / "result.json", result)
+
+
 def build(output):
     # Never mix local artifacts, credentials or stale archives into a publishable tree.
     output.mkdir(parents=True, exist_ok=False)
@@ -236,10 +261,12 @@ def build(output):
     ]
     put_file(receipts / "sha256.txt", ("\n".join(hashes) + "\n").encode("ascii"))
     queue_example(page)
+    connector_example(page)
     timeout_example(page)
     thread_example(page)
     put_file(output / "llms.txt", public_file("site/domain-llms.txt"))
     for document, directory in (("overview", page), ("scan", page / "postiz-duplicates"),
+                                ("connector", page / "postiz-connector"),
                                 ("timeout", page / "postiz-timeout"),
                                 ("thread", page / "bluesky-thread"),
                                 ("postiz", page / "postiz-empty-reply"),

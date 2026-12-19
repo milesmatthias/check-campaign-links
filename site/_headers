@@ -57,6 +57,13 @@
   Content-Type: text/markdown; charset=utf-8
   Link: </check-campaign-links/llms.txt>; rel="describedby", </check-campaign-links/bluesky-retry/>; rel="canonical"
 
+/check-campaign-links/postiz-connector/
+  Link: </check-campaign-links/postiz-connector/index.md>; rel="alternate"; type="text/markdown", </check-campaign-links/llms.txt>; rel="describedby"
+
+/check-campaign-links/postiz-connector/index.md
+  Content-Type: text/markdown; charset=utf-8
+  Link: </check-campaign-links/llms.txt>; rel="describedby", </check-campaign-links/postiz-connector/>; rel="canonical"
+
 /check-campaign-links/postiz-duplicates/
   Link: </check-campaign-links/postiz-duplicates/index.md>; rel="alternate"; type="text/markdown", </check-campaign-links/llms.txt>; rel="describedby"
 

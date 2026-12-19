@@ -28,9 +28,9 @@
     "description": "Compare a saved Postiz queue with approved posts and check Bluesky records before retrying.",
     "operatingSystem": "Cross-platform",
     "softwareRequirements": "Python 3.10 or later",
-    "softwareVersion": "0.8.0",
+    "softwareVersion": "0.9.0",
     "license": "https://github.com/milesmatthias/check-campaign-links/blob/main/LICENSE",
-    "downloadUrl": "https://github.com/milesmatthias/check-campaign-links/releases/download/v0.8.0/check-campaign-links.pyz",
+    "downloadUrl": "https://github.com/milesmatthias/check-campaign-links/releases/download/v0.9.0/check-campaign-links.pyz",
     "offers": {"@type":"Offer","price":"0","priceCurrency":"USD"}
   }
   </script>
@@ -47,7 +47,7 @@
     <p class="lead">Spot duplicate posts in a saved Postiz queue. Compare links and accounts with your approvals, or check a Bluesky record before a retry.</p>
     <div class="actions">
       <a class="primary" href="postiz-duplicates/">Check for duplicate posts</a>
-      <a href="https://github.com/milesmatthias/check-campaign-links/releases/download/v0.8.0/check-campaign-links.zip">Get the link skill</a>
+      <a href="https://github.com/milesmatthias/check-campaign-links/releases/download/v0.9.0/check-campaign-links.zip">Get the link skill</a>
       <a href="#run">Run it locally</a>
     </div>
     <p class="note">Free · MIT license · Python 3.10+ · Offline</p>
@@ -92,6 +92,7 @@
       <h2>Check a specific publishing problem</h2>
       <a href="postiz-webhook/">Why did my Postiz webhook send an empty array?</a>
       <a href="postiz-timeout/">Postiz timed out. Should I retry the batch?</a>
+      <a href="postiz-connector/">Why does Postiz reject the integrationList format?</a>
       <a href="postiz-duplicates/">How do I find duplicate scheduled posts in Postiz?</a>
       <a href="postiz-empty-reply/">Did Postiz save every reply and link I approved?</a>
       <a href="tiktok-post-id/">Why did my TikTok post ID change?</a>
@@ -104,14 +105,14 @@
 
     <section id="run">
       <h2>Try it on your machine</h2>
-      <p>Download the <a href="https://github.com/milesmatthias/check-campaign-links/releases/download/v0.8.0/check-campaign-links.pyz">Python command</a>, verify the <a href="https://github.com/milesmatthias/check-campaign-links/releases/download/v0.8.0/SHA256SUMS">checksum</a> and run the built-in demo from the download folder. It includes Bluesky case C01 and a different Postiz queue with five posts.</p>
+      <p>Download the <a href="https://github.com/milesmatthias/check-campaign-links/releases/download/v0.9.0/check-campaign-links.pyz">Python command</a>, verify the <a href="https://github.com/milesmatthias/check-campaign-links/releases/download/v0.9.0/SHA256SUMS">checksum</a> and run the built-in demo from the download folder. It includes Bluesky case C01 and a different Postiz queue with five posts.</p>
       <div class="command"><code id="demo">python3 check-campaign-links.pyz demo</code><button type="button" id="copy" hidden>Copy</button></div>
       <span id="result" class="sr-only" role="status"></span>
       <p><a href="postiz-duplicates/">Check for repeats before scheduling</a> or scan a saved Postiz queue with one Python file. For a comparison, supply the original approval and a redacted snapshot with stable IDs. Neither check visits links, edits posts or retries a send.</p>
       <h3>Checking a Postiz release?</h3>
       <p>Browser agents can look up an image description limit or explain an empty webhook using public version data. No post text or account access needed. <a href="https://github.com/milesmatthias/check-campaign-links/blob/main/docs/agents.md#look-up-a-postiz-release">See example calls</a>.</p>
       <h3>Using ChatGPT?</h3>
-      <p>Have an approved CSV calendar? Get the <a href="https://github.com/milesmatthias/check-campaign-links/releases/download/v0.8.0/audit-postiz-queue.zip">Postiz queue skill</a> and <a href="https://github.com/milesmatthias/check-campaign-links/blob/main/docs/calendar.md">compare it with a saved export</a>. Check again after a fix to see what changed.</p>
+      <p>Have an approved CSV calendar? Get the <a href="https://github.com/milesmatthias/check-campaign-links/releases/download/v0.9.0/audit-postiz-queue.zip">Postiz queue skill</a> and <a href="https://github.com/milesmatthias/check-campaign-links/blob/main/docs/calendar.md">compare it with a saved export</a>. Check again after a fix to see what changed.</p>
       <p>Where your workspace allows <a href="https://help.openai.com/en/articles/20001256-plugins-in-chatgpt">plugin imports</a>, get the <a href="check-campaign-links-plugin.zip" download>plugin ZIP</a>, verify its <a href="plugin-sha256.txt">checksum</a> and select <strong>Plugins → Add ZIP file</strong> on the web. Try the fictional examples first. Files you share in a chat go to that host.</p>
       <nav aria-label="Installation and usage">
         <a href="https://github.com/milesmatthias/check-campaign-links/blob/main/skills/check-campaign-links/references/guide.md">Prepare your inputs</a>
@@ -130,7 +131,7 @@
     <a href="llms.txt">Guide for agents</a>
     <a href=".well-known/agent-skills/index.json">Skill index</a>
     <a href="server.json">MCP manifest</a>
-    <a href="https://github.com/milesmatthias/check-campaign-links/releases/tag/v0.8.0">Release 0.8.0</a>
+    <a href="https://github.com/milesmatthias/check-campaign-links/releases/tag/v0.9.0">Release 0.9.0</a>
     <a href="https://github.com/milesmatthias/check-campaign-links/blob/main/PRIVACY.md">Privacy</a>
     <a href="https://github.com/milesmatthias/check-campaign-links/blob/main/SUPPORT.md">Help</a>
     <a href="sitemap.xml" type="application/xml">Sitemap</a>

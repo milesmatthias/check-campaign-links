@@ -11,7 +11,7 @@ Use a saved, redacted Postiz agent result to screen a queue. Add independent app
 
 ## Connect a local client
 
-Download the [Python command](https://github.com/milesmatthias/check-campaign-links/releases/download/v0.8.0/check-campaign-links.pyz). Review the [source](../skills/check-campaign-links/scripts/offline_mcp.py) and verify the [checksums](https://github.com/milesmatthias/check-campaign-links/releases/download/v0.8.0/SHA256SUMS). The command needs Python 3.10+ and no third-party dependencies. Use an absolute path in your client's local stdio configuration. Replace `python3` with your Python executable if necessary.
+Download the [Python command](https://github.com/milesmatthias/check-campaign-links/releases/download/v0.9.0/check-campaign-links.pyz). Review the [source](../skills/check-campaign-links/scripts/offline_mcp.py) and verify the [checksums](https://github.com/milesmatthias/check-campaign-links/releases/download/v0.9.0/SHA256SUMS). The command needs Python 3.10+ and no third-party dependencies. Use an absolute path in your client's local stdio configuration. Replace `python3` with your Python executable if necessary.
 
 ```json
 {
@@ -24,7 +24,7 @@ Download the [Python command](https://github.com/milesmatthias/check-campaign-li
 }
 ```
 
-From a checkout the equivalent command is `python3 -I -B -S campaign.py mcp`. Start it from your client. It waits for protocol messages and exits when the input stream closes. Clients that accept Python MCP bundles can instead open the [MCPB download](https://github.com/milesmatthias/check-campaign-links/releases/download/v0.8.0/check-campaign-links.mcpb). A client may restrict unsigned bundles. Keep your client's trust policy intact.
+From a checkout the equivalent command is `python3 -I -B -S campaign.py mcp`. Start it from your client. It waits for protocol messages and exits when the input stream closes. Clients that accept Python MCP bundles can instead open the [MCPB download](https://github.com/milesmatthias/check-campaign-links/releases/download/v0.9.0/check-campaign-links.mcpb). A client may restrict unsigned bundles. Keep your client's trust policy intact.
 
 ## Scan a saved Postiz tool result
 
@@ -32,7 +32,7 @@ Use `scan_postiz_queue` when the operator already has a redacted [postsListTool 
 
 Try these [fictional tool arguments](../skills/check-campaign-links/references/postiz-tool.json). Expect `repeated_queued_text` for A1 and A2, and `same_time` for A2 and A3. A4 uses another account. For a minimum gap add `within_minutes` beside `output`. For example, 60 flags adjacent posts less than an hour apart within a profile. The agent tool drops fractions of a second, so a gap displayed as exactly 60 minutes needs a more precise timestamp. This scan can miss replies, recurring jobs and publication references. An empty list never establishes that a retry is safe.
 
-If the agent tool omitted `note`, see the [server version table and offline fallback](postiz-list.md#why-is-note-missing-from-postslisttool). A saved List Posts API response has a different shape. Use the standalone scan for that file.
+If the agent tool omitted `note`, [verify the exporting version](postiz-versions.md). For a confirmed stock 2.26.2 file, add `"postiz_version":"2.26.2"` beside `output` in the tool arguments. Try the [four-row example](../examples/postiz-2-26-2.json) with that argument. Expect `q1` and `q2` to repeat, a warning for `e3`, and `unavailable_fields` containing `note` and `integrationPicture`. Keep omitted fields absent. The checker reports the caller's version and cannot infer it. Use a standalone scan for a saved List Posts API response.
 
 ## Verify a Bluesky thread
 

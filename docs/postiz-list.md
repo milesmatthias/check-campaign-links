@@ -24,11 +24,11 @@ For each occurrence, check an independently saved platform ID, account, content 
 
 ## Why is note missing from postsListTool?
 
-Check the server that produced the file. The [List Posts API](https://docs.postiz.com/public-api/posts/list) and the agent tool return different shapes. In the ten tagged versions below, the tool leaves out `intervalInDays`, `actualDate`, `releaseId` and `releaseURL`. [The API](https://github.com/gitroomhq/postiz-app/blob/9b382b32ca609d46f46e326489ec336c73aec74f/apps/backend/src/public-api/routes/v1/public.integrations.controller.ts#L135-L146) goes through the [posts service](https://github.com/gitroomhq/postiz-app/blob/9b382b32ca609d46f46e326489ec336c73aec74f/libraries/nestjs-libraries/src/database/prisma/posts/posts.service.ts#L592-L594) to the fuller list. These tags describe saved files. Check the source for other or customized builds.
+Check the server that produced the file. The [List Posts API](https://docs.postiz.com/public-api/posts/list) and the agent tool return different shapes. In the thirteen [tagged posts tools](postiz-versions.md#source-by-exporting-release), the tool leaves out `intervalInDays`, `actualDate`, `releaseId` and `releaseURL`. [The API](https://github.com/gitroomhq/postiz-app/blob/9b382b32ca609d46f46e326489ec336c73aec74f/apps/backend/src/public-api/routes/v1/public.integrations.controller.ts#L135-L146) goes through the [posts service](https://github.com/gitroomhq/postiz-app/blob/9b382b32ca609d46f46e326489ec336c73aec74f/libraries/nestjs-libraries/src/database/prisma/posts/posts.service.ts#L592-L594) to the fuller list. These tags describe saved files. Check the source for other or customized builds.
 
-| Server versions checked | Agent tool | For Check Campaign Links 0.8.0 |
+| Server versions checked | Agent tool | For Check Campaign Links 0.9.0 |
 |---|---|---|
-| 2.25.2, 2.25.3, 2.26.0 through 2.26.4 | [No note field](https://github.com/gitroomhq/postiz-app/blob/2174aebd2a17663f7617c6e84d481e81a67130d0/libraries/nestjs-libraries/src/chat/tools/posts.list.tool.ts#L94-L112) | Prefer the original List Posts export. An unmodified nonempty tool response fails validation. |
+| 2.24.0, 2.25.0 through 2.25.3, 2.26.0 through 2.26.4 | [No note field](https://github.com/gitroomhq/postiz-app/blob/2174aebd2a17663f7617c6e84d481e81a67130d0/libraries/nestjs-libraries/src/chat/tools/posts.list.tool.ts#L94-L112) | Scan with the [verified version](postiz-versions.md). 2.24.0 and 2.25.0 also omit `error`. |
 | 2.27.0, 2.28.0, 2.30.0 | [Includes note](https://github.com/gitroomhq/postiz-app/blob/9b382b32ca609d46f46e326489ec336c73aec74f/libraries/nestjs-libraries/src/chat/tools/posts.list.tool.ts#L111-L129) | Use `--postiz-tool` with the [saved tool result](calendar.md#use-a-saved-postslisttool-result). Keep `note` and `error`, even when null. |
 
 **For a saved API response or `postiz posts:list` export**, keep the original offsets and integration fields. Use the [standalone file](../skills/audit-postiz-queue/audit_calendar.py) beside a redacted copy. Leave off `--postiz-tool`.
@@ -37,7 +37,7 @@ Check the server that produced the file. The [List Posts API](https://docs.posti
 python3 -I -B -S audit_calendar.py --scan --strict < list.json
 ```
 
-**If all you have is an older tool result**, first confirm its version and preserve the original. For a duplicate scan only, in a separate redacted copy mark each absent `note` as `"unavailable in source"`. Leave present values and errors intact. Use `--scan --postiz-tool --strict` on the copy. Each marked ID must appear under `exceptions.provider_note` for review. That marker records missing evidence. Never invent a null, remove an existing warning, or use this copy to clear a send. When the source is unknown, obtain the original export.
+**If all you have is an older tool result**, confirm the exact exporting version. Keep omitted fields absent. On stock 2.26.2, use `audit_calendar.py --scan --postiz-tool --postiz-version 2.26.2 --strict` with the redacted file on standard input. Read `unavailable_fields` and hold retries. For an unknown or customized build, obtain the original export. [Why the connector can reject a successful read](postiz-versions.md).
 
 ## Can I put a PUBLISHED link in a client report?
 

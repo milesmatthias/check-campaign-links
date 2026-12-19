@@ -6,7 +6,7 @@ If `posts:create` timed out, keep the [original scheduling request and the saved
 
 ## Use the calendar skill
 
-Download the [calendar skill ZIP](https://github.com/milesmatthias/check-campaign-links/releases/download/v0.8.0/audit-postiz-queue.zip), verify its SHA-256 against the [release checksums](https://github.com/milesmatthias/check-campaign-links/releases/download/v0.8.0/SHA256SUMS) and extract it into a new directory. Review the [instructions](../skills/audit-postiz-queue/SKILL.md) and [one Python file](../skills/audit-postiz-queue/audit_calendar.py). Both live at the top of the skill directory. Even if you have only the Python file, `python3 -I -B -S audit_calendar.py --demo` runs the same four fictional rows locally. If you have only the instructions, the check cannot run.
+Download the [calendar skill ZIP](https://github.com/milesmatthias/check-campaign-links/releases/download/v0.9.0/audit-postiz-queue.zip), verify its SHA-256 against the [release checksums](https://github.com/milesmatthias/check-campaign-links/releases/download/v0.9.0/SHA256SUMS) and extract it into a new directory. Review the [instructions](../skills/audit-postiz-queue/SKILL.md) and [one Python file](../skills/audit-postiz-queue/audit_calendar.py). Both live at the top of the skill directory. Even if you have only the Python file, `python3 -I -B -S audit_calendar.py --demo` runs the same four fictional rows locally. If you have only the instructions, the check cannot run.
 
 With a recent [GitHub CLI](https://cli.github.com/manual/gh_skill_preview), preview the skill first. The second command installs it for the current Codex project.
 
@@ -19,7 +19,7 @@ For a fixed version, append `@COMMIT_SHA` to the skill name in both commands, us
 
 ## What if the skill is missing audit_calendar.py?
 
-For one saved list, the [current skill instructions](../skills/audit-postiz-queue/SKILL.md) also includes [scan_queue.py](../skills/audit-postiz-queue/scan_queue.py). It needs only Python 3.10+ and standard input. The full script and the v0.8.0 ZIP keep working as before. The smaller program accepts the same list options, including time gaps and repeat wording. For a plain list omit `--postiz-tool`. For a saved postsListTool result, try
+For one saved list, the [queue skill](../skills/audit-postiz-queue/SKILL.md) includes [scan_queue.py](../skills/audit-postiz-queue/scan_queue.py). It needs only Python 3.10+ and standard input. The smaller program accepts the same list options, including time gaps and repeat wording. For a plain list omit `--postiz-tool`. For a saved postsListTool result, try
 
 ```sh
 python3 -I -B -S scan_queue.py --postiz-tool --within-minutes 10 --strict < saved.json
@@ -109,7 +109,7 @@ Read `ids_by_decision` before inspecting the overlapping reasons. `--counts-only
 
 ## Use a saved postsListTool result
 
-If a nonempty result lacks `note`, [check the producer version and the full export](postiz-list.md#why-is-note-missing-from-postslisttool). Keep original warnings. For a recurring ID, [compare the occurrence and original schedule](postiz-list.md#which-date-owns-the-link) before interpreting the row count.
+If a saved agent result lacks `note`, [verify the exact stock version](postiz-versions.md). For example, add `--postiz-version 2.26.2` to the scan below only for 2.26.2. Report `unavailable_fields`. Never fill in absent fields. Use the original List Posts export for an approval comparison with missing warnings. For a recurring ID, [compare the occurrence and original schedule](postiz-list.md#which-date-owns-the-link) before interpreting the row count.
 
 When a publishing agent has already saved [this form of Postiz output](../skills/check-campaign-links/references/postiz-tool.json), use `--postiz-tool`. Keep the `output` wrapper or just the inner object with `posts`. This is the only input mode that treats the tool’s exact suffix-free timestamps as UTC. [How to redact the tool result](../skills/check-campaign-links/references/guide.md#postiz-agent-result).
 

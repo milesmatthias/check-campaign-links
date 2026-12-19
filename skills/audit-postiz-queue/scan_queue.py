@@ -89,23 +89,36 @@ class Options(argparse.ArgumentParser):
         raise ValueError("Invalid arguments")
 
 
-def tool_posts(response):
+NO_ERROR_FIELD = ("2.24.0", "2.25.0")
+
+
+NO_NOTE_FIELD = NO_ERROR_FIELD + ("2.25.1", "2.25.2", "2.25.3", "2.26.0", "2.26.1", "2.26.2", "2.26.3", "2.26.4")
+
+
+POSTIZ_VERSIONS = NO_NOTE_FIELD + ("2.27.0", "2.28.0", "2.30.0")
+
+
+def tool_posts(response, postiz_version=None):
     """Accept the saved, structured output of Postiz postsListTool, never a transport transcript."""
     # This tool's source explicitly formats UTC to seconds and drops the suffix.
     # Applying this exception to a general List Posts export would guess its time zone.
+    require(postiz_version is None or postiz_version in POSTIZ_VERSIONS)
+    legacy = postiz_version in NO_NOTE_FIELD
+    notices = () if postiz_version in NO_ERROR_FIELD else ("error",) if legacy else ("error", "note")
+    required = "id integrationId platform publishDate state content " + " ".join(notices)
+    optional = "integrationName group settings" + ("" if legacy else " integrationPicture")
     if isinstance(response, dict) and "output" in response:
         exact(response, "output")
         response = response["output"]
     exact(response, "posts")
     rows = []
     for row in array(response["posts"], low=0, high=15000):
-        exact(row, "id integrationId platform publishDate state content error note",
-              "integrationName integrationPicture group settings")
+        exact(row, required, optional)
         stamp = row["publishDate"]
         require(type(stamp) is str and re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}", stamp))
         instant(stamp + "Z")
         require(type(row["content"]) is str and row["state"] in ("QUEUE", "DRAFT", "ERROR", "PUBLISHED"))
-        require(all(row[k] is None or type(row[k]) is str for k in ("error", "note")))
+        require(all(row[k] is None or type(row[k]) is str for k in notices))
         if "integrationName" in row:
             require(type(row["integrationName"]) is str)
         if "integrationPicture" in row:
@@ -114,15 +127,16 @@ def tool_posts(response):
             require(type(row["group"]) is str)
         rows.append({
             "id": opaque(row["id"]), "content": row["content"], "state": row["state"],
-            "publishDate": stamp + "Z", "error": row["error"], "note": row["note"],
+            "publishDate": stamp + "Z", **{k: row[k] for k in notices},
             "integration": {"id": opaque(row["integrationId"]), "providerIdentifier": opaque(row["platform"])},
         })
     return {"posts": rows}
 
 
-def normalize_list(response, *, postiz_list=False, postiz_tool=False, scan=False):
+def normalize_list(response, *, postiz_list=False, postiz_tool=False, scan=False, postiz_version=None):
+    require(postiz_version is None or (postiz_tool and scan))
     if postiz_tool:
-        response = tool_posts(response)
+        response = tool_posts(response, postiz_version)
         postiz_list = True
     exact(response, "posts")
     rows = []
@@ -165,11 +179,24 @@ def normalize_list(response, *, postiz_list=False, postiz_tool=False, scan=False
     return {"posts": rows}, flags, published
 
 
-def tool_scope(report):
+def tool_scope(report, postiz_version=None):
     report["source_format"] = "postsListTool"
     report["scope_note"] = ("Postiz returns UTC seconds without a suffix. Only the supplied window is visible. "
                             "Use finer timestamps for uncertain boundaries. The list can omit replies, recurrence and publication references. "
                             "Check independent evidence before changing a schedule.")
+    if postiz_version is not None:
+        require(postiz_version in POSTIZ_VERSIONS)
+        report["postiz_version"] = postiz_version
+        report["version_source"] = "caller_declared"
+    if postiz_version in NO_NOTE_FIELD:
+        absent = ["error"] if postiz_version in NO_ERROR_FIELD else []
+        absent.extend(["note", "integrationPicture"])
+        report["unavailable_fields"] = absent
+        report["scope_note"] += (" This release omits " + " and ".join((", ".join(absent[:-1]), absent[-1])) +
+                                 ". Provider warnings may be missing. Check the original delivery records.")
+        # The comparison is useful, but a missing warning must never become an all-clear.
+        if report["status"] == "checked":
+            report["status"] = "attention"
     return report
 
 
@@ -404,7 +431,7 @@ def queue_scan(args, response, flags, now):
     }
 
 
-def saved_rows(raw, *, postiz_list=False, postiz_tool=False, scan=False):
+def saved_rows(raw, *, postiz_list=False, postiz_tool=False, scan=False, postiz_version=None):
     # Postiz CLI prints a label to stdout before the JSON. Accept only that exact line.
     if postiz_list and not postiz_tool:
         text = raw.decode("utf-8-sig")
@@ -412,12 +439,13 @@ def saved_rows(raw, *, postiz_list=False, postiz_tool=False, scan=False):
             text = text.split("\n", 1)[1]
         raw = text
     response = json.loads(raw, object_pairs_hook=unique, parse_constant=invalid)
-    return normalize_list(response, postiz_list=postiz_list, postiz_tool=postiz_tool, scan=scan)
+    return normalize_list(response, postiz_list=postiz_list, postiz_tool=postiz_tool,
+                          scan=scan, postiz_version=postiz_version)
 
 
 def emit_result(args, result):
     if args.postiz_tool:
-        tool_scope(result)
+        tool_scope(result, args.postiz_version)
     print(json.dumps(result, separators=(",", ":")))
     if result["status"] in ("unusable_time", "time_passed"):
         return 1
@@ -431,6 +459,7 @@ def main():
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument("--postiz-tool", action="store_true", help="Saved postsListTool output")
     modes.add_argument("--postiz-list", action="store_true", help="Saved List Posts or CLI output (default)")
+    parser.add_argument("--postiz-version", action="append", help="For --postiz-tool, exact stock release such as 2.26.2")
     parser.add_argument("--within-minutes", type=int, help="Flag smaller gaps, 1 to 1440 minutes")
     parser.add_argument("--repeat-days", type=int, help="Check similar wording within 1 to 90 days")
     parser.add_argument("--as-of", help="Observation time with offset")
@@ -439,13 +468,17 @@ def main():
     parser.add_argument("--strict", action="store_true", help="Exit 1 when attention is needed")
     try:
         args = parser.parse_args()
+        if args.postiz_version is not None:
+            require(len(args.postiz_version) == 1 and args.postiz_tool)
+            args.postiz_version = args.postiz_version[0]
         require(args.within_minutes is None or 1 <= args.within_minutes <= 1440)
         require(args.repeat_days is None or 1 <= args.repeat_days <= 90)
         require(args.as_of is None or bool(args.as_of))
         require(args.fresh_within is None or (args.as_of and 1 <= args.fresh_within <= 10080))
         raw = sys.stdin.buffer.read(LIMIT + 1)
         require(len(raw) <= LIMIT)
-        current, flags, _ = saved_rows(raw, scan=True, postiz_list=True, postiz_tool=args.postiz_tool)
+        current, flags, _ = saved_rows(raw, scan=True, postiz_list=True, postiz_tool=args.postiz_tool,
+                                       postiz_version=args.postiz_version)
         return emit_result(args, queue_scan(args, current, flags, datetime.now(timezone.utc)))
     except (OSError, ValueError, TypeError, OverflowError, RecursionError):
         print(json.dumps({"status": "invalid", "retry_authorized": False,

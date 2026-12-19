@@ -1,7 +1,7 @@
 <p class="lead">Getting four post IDs back doesn’t mean readers can follow a four-part thread. Check what each reply points to and where each link goes before you consider a retry.</p>
     <div class="actions">
       <a class="primary" href="verify_thread.py" download>Get verify_thread.py</a>
-      <a href="https://github.com/milesmatthias/check-campaign-links/blob/v0.8.0/skills/verify-bluesky-thread/SKILL.md">Check by hand</a>
+      <a href="https://github.com/milesmatthias/check-campaign-links/blob/v0.9.0/skills/verify-bluesky-thread/SKILL.md">Check by hand</a>
     </div>
     <p class="note">Python 3.10+ · Works offline on three saved files. No account access.</p>
 
@@ -34,10 +34,10 @@
 
     <section>
       <h2>Try the check</h2>
-      <p>Review the <a href="https://github.com/milesmatthias/check-campaign-links/blob/v0.8.0/skills/verify-bluesky-thread/verify_thread.py">source</a> and <a href="verify_thread.py.sha256">checksum</a>. Save <a href="thread.json" download>thread.json</a> beside the script.</p>
+      <p>Review the <a href="https://github.com/milesmatthias/check-campaign-links/blob/v0.9.0/skills/verify-bluesky-thread/verify_thread.py">source</a> and <a href="verify_thread.py.sha256">checksum</a>. Save <a href="thread.json" download>thread.json</a> beside the script.</p>
       <pre><code>python3 -I -B -S verify_thread.py <span class="flag">--strict</span> &lt; thread.json</code></pre>
       <p>The <a href="thread-result.json">report</a> flags positions 3 and 4. Exit 1 asks for review. A missing record leaves the outcome uncertain. Never resend on that basis.</p>
-      <p>Using local MCP? Pass the same JSON to <code>verify_bluesky_thread</code>. For separate files, keep the <a href="plan.json">approval</a>, <a href="receipts.json">ordered receipts</a> and <a href="readback.json">saved getPosts response</a> distinct. See the <a href="https://github.com/milesmatthias/check-campaign-links/blob/v0.8.0/docs/bluesky-thread.md">input guide</a>.</p>
+      <p>Using local MCP? Pass the same JSON to <code>verify_bluesky_thread</code>. For separate files, keep the <a href="plan.json">approval</a>, <a href="receipts.json">ordered receipts</a> and <a href="readback.json">saved getPosts response</a> distinct. See the <a href="https://github.com/milesmatthias/check-campaign-links/blob/v0.9.0/docs/bluesky-thread.md">input guide</a>.</p>
     </section>
 
     <section>

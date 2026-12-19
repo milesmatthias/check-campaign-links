@@ -1,0 +1,295 @@
+{
+  "source": "gitroomhq/postiz-app",
+  "reviewed": "2026-12-19",
+  "comparison": "2.30.0",
+  "relay": "https://github.com/gitroomhq/postiz-app/blob/9b382b32ca609d46f46e326489ec336c73aec74f/libraries/nestjs-libraries/src/chat/mcp.relay.service.ts#L233-L257",
+  "scope": "Stock releases only. Select the confirmed exporting build. Missing keys differ from present nulls. Empty arrays give no row evidence. Unlisted or customized builds are unknown. A matching key set cannot verify the connection or delivery.",
+  "versions": {
+    "2.21.8": {
+      "registration": "https://github.com/gitroomhq/postiz-app/blob/9a7d9deafcf373c759e2ec7955206a2a31b003f3/libraries/nestjs-libraries/src/chat/tools/tool.list.ts#L8-L11",
+      "integrationList": {
+        "registered": true,
+        "missing": [
+          "reconnectSuggested"
+        ],
+        "source": "https://github.com/gitroomhq/postiz-app/blob/9a7d9deafcf373c759e2ec7955206a2a31b003f3/libraries/nestjs-libraries/src/chat/tools/integration.list.tool.ts#L29-L59"
+      },
+      "postsListTool": {
+        "registered": false
+      }
+    },
+    "2.21.9": {
+      "registration": "https://github.com/gitroomhq/postiz-app/blob/5e8a570fa6a013d5e8d6a9b7e058141764b7f161/libraries/nestjs-libraries/src/chat/tools/tool.list.ts#L8-L13",
+      "integrationList": {
+        "registered": true,
+        "missing": [
+          "reconnectSuggested"
+        ],
+        "source": "https://github.com/gitroomhq/postiz-app/blob/5e8a570fa6a013d5e8d6a9b7e058141764b7f161/libraries/nestjs-libraries/src/chat/tools/integration.list.tool.ts#L36-L74"
+      },
+      "postsListTool": {
+        "registered": false
+      }
+    },
+    "2.21.10": {
+      "registration": "https://github.com/gitroomhq/postiz-app/blob/4cfe33d100db79d06702d859c2dd5ca0e03b721e/libraries/nestjs-libraries/src/chat/tools/tool.list.ts#L8-L13",
+      "integrationList": {
+        "registered": true,
+        "missing": [
+          "reconnectSuggested"
+        ],
+        "source": "https://github.com/gitroomhq/postiz-app/blob/4cfe33d100db79d06702d859c2dd5ca0e03b721e/libraries/nestjs-libraries/src/chat/tools/integration.list.tool.ts#L36-L74"
+      },
+      "postsListTool": {
+        "registered": false
+      }
+    },
+    "2.22.1": {
+      "registration": "https://github.com/gitroomhq/postiz-app/blob/c90b6c625bc0ec470d6dcdb57c63608aaa9b7b74/libraries/nestjs-libraries/src/chat/tools/tool.list.ts#L8-L13",
+      "integrationList": {
+        "registered": true,
+        "missing": [
+          "reconnectSuggested"
+        ],
+        "source": "https://github.com/gitroomhq/postiz-app/blob/c90b6c625bc0ec470d6dcdb57c63608aaa9b7b74/libraries/nestjs-libraries/src/chat/tools/integration.list.tool.ts#L36-L74"
+      },
+      "postsListTool": {
+        "registered": false
+      }
+    },
+    "2.23.0": {
+      "registration": "https://github.com/gitroomhq/postiz-app/blob/1e4c8dd5c4f70c4d0abd01e23cc42d5b533d1ab9/libraries/nestjs-libraries/src/chat/tools/tool.list.ts#L8-L13",
+      "integrationList": {
+        "registered": true,
+        "missing": [
+          "reconnectSuggested"
+        ],
+        "source": "https://github.com/gitroomhq/postiz-app/blob/1e4c8dd5c4f70c4d0abd01e23cc42d5b533d1ab9/libraries/nestjs-libraries/src/chat/tools/integration.list.tool.ts#L36-L74"
+      },
+      "postsListTool": {
+        "registered": false
+      }
+    },
+    "2.24.0": {
+      "registration": "https://github.com/gitroomhq/postiz-app/blob/8b84b0dc2767b757c2355158573635600ae027c7/libraries/nestjs-libraries/src/chat/tools/tool.list.ts#L12-L22",
+      "integrationList": {
+        "registered": true,
+        "missing": [
+          "reconnectSuggested"
+        ],
+        "source": "https://github.com/gitroomhq/postiz-app/blob/8b84b0dc2767b757c2355158573635600ae027c7/libraries/nestjs-libraries/src/chat/tools/integration.list.tool.ts#L36-L74"
+      },
+      "postsListTool": {
+        "registered": true,
+        "missing": [
+          "error",
+          "integrationPicture",
+          "note"
+        ],
+        "source": "https://github.com/gitroomhq/postiz-app/blob/8b84b0dc2767b757c2355158573635600ae027c7/libraries/nestjs-libraries/src/chat/tools/posts.list.tool.ts#L56-L107"
+      }
+    },
+    "2.25.0": {
+      "registration": "https://github.com/gitroomhq/postiz-app/blob/8e42f09cb45c3b6be16656c2d23a372d5eb21053/libraries/nestjs-libraries/src/chat/tools/tool.list.ts#L12-L22",
+      "integrationList": {
+        "registered": true,
+        "missing": [
+          "reconnectSuggested"
+        ],
+        "source": "https://github.com/gitroomhq/postiz-app/blob/8e42f09cb45c3b6be16656c2d23a372d5eb21053/libraries/nestjs-libraries/src/chat/tools/integration.list.tool.ts#L36-L74"
+      },
+      "postsListTool": {
+        "registered": true,
+        "missing": [
+          "error",
+          "integrationPicture",
+          "note"
+        ],
+        "source": "https://github.com/gitroomhq/postiz-app/blob/8e42f09cb45c3b6be16656c2d23a372d5eb21053/libraries/nestjs-libraries/src/chat/tools/posts.list.tool.ts#L56-L107"
+      }
+    },
+    "2.25.1": {
+      "registration": "https://github.com/gitroomhq/postiz-app/blob/91c91f633a0175fb3914dba64c932928c514b72a/libraries/nestjs-libraries/src/chat/tools/tool.list.ts#L12-L23",
+      "integrationList": {
+        "registered": true,
+        "missing": [
+          "reconnectSuggested"
+        ],
+        "source": "https://github.com/gitroomhq/postiz-app/blob/91c91f633a0175fb3914dba64c932928c514b72a/libraries/nestjs-libraries/src/chat/tools/integration.list.tool.ts#L36-L74"
+      },
+      "postsListTool": {
+        "registered": true,
+        "missing": [
+          "integrationPicture",
+          "note"
+        ],
+        "source": "https://github.com/gitroomhq/postiz-app/blob/91c91f633a0175fb3914dba64c932928c514b72a/libraries/nestjs-libraries/src/chat/tools/posts.list.tool.ts#L56-L114"
+      }
+    },
+    "2.25.2": {
+      "registration": "https://github.com/gitroomhq/postiz-app/blob/9383f5be4d310c346e33a3748a9a7ded64c96fed/libraries/nestjs-libraries/src/chat/tools/tool.list.ts#L12-L25",
+      "integrationList": {
+        "registered": true,
+        "missing": [
+          "reconnectSuggested"
+        ],
+        "source": "https://github.com/gitroomhq/postiz-app/blob/9383f5be4d310c346e33a3748a9a7ded64c96fed/libraries/nestjs-libraries/src/chat/tools/integration.list.tool.ts#L36-L74"
+      },
+      "postsListTool": {
+        "registered": true,
+        "missing": [
+          "integrationPicture",
+          "note"
+        ],
+        "source": "https://github.com/gitroomhq/postiz-app/blob/9383f5be4d310c346e33a3748a9a7ded64c96fed/libraries/nestjs-libraries/src/chat/tools/posts.list.tool.ts#L55-L113"
+      }
+    },
+    "2.25.3": {
+      "registration": "https://github.com/gitroomhq/postiz-app/blob/a5affe62c74e39c1e7ac960d50d8418b807d532c/libraries/nestjs-libraries/src/chat/tools/tool.list.ts#L12-L25",
+      "integrationList": {
+        "registered": true,
+        "missing": [
+          "reconnectSuggested"
+        ],
+        "source": "https://github.com/gitroomhq/postiz-app/blob/a5affe62c74e39c1e7ac960d50d8418b807d532c/libraries/nestjs-libraries/src/chat/tools/integration.list.tool.ts#L36-L74"
+      },
+      "postsListTool": {
+        "registered": true,
+        "missing": [
+          "integrationPicture",
+          "note"
+        ],
+        "source": "https://github.com/gitroomhq/postiz-app/blob/a5affe62c74e39c1e7ac960d50d8418b807d532c/libraries/nestjs-libraries/src/chat/tools/posts.list.tool.ts#L55-L113"
+      }
+    },
+    "2.26.0": {
+      "registration": "https://github.com/gitroomhq/postiz-app/blob/132859f32d854830ce44b509da87409c3ec10a77/libraries/nestjs-libraries/src/chat/tools/tool.list.ts#L12-L26",
+      "integrationList": {
+        "registered": true,
+        "missing": [
+          "reconnectSuggested"
+        ],
+        "source": "https://github.com/gitroomhq/postiz-app/blob/132859f32d854830ce44b509da87409c3ec10a77/libraries/nestjs-libraries/src/chat/tools/integration.list.tool.ts#L36-L74"
+      },
+      "postsListTool": {
+        "registered": true,
+        "missing": [
+          "integrationPicture",
+          "note"
+        ],
+        "source": "https://github.com/gitroomhq/postiz-app/blob/132859f32d854830ce44b509da87409c3ec10a77/libraries/nestjs-libraries/src/chat/tools/posts.list.tool.ts#L55-L113"
+      }
+    },
+    "2.26.1": {
+      "registration": "https://github.com/gitroomhq/postiz-app/blob/12e34e52bc0dde0bbdcc0f352c06ed6bee49f137/libraries/nestjs-libraries/src/chat/tools/tool.list.ts#L12-L29",
+      "integrationList": {
+        "registered": true,
+        "missing": [
+          "reconnectSuggested"
+        ],
+        "source": "https://github.com/gitroomhq/postiz-app/blob/12e34e52bc0dde0bbdcc0f352c06ed6bee49f137/libraries/nestjs-libraries/src/chat/tools/integration.list.tool.ts#L36-L74"
+      },
+      "postsListTool": {
+        "registered": true,
+        "missing": [
+          "integrationPicture",
+          "note"
+        ],
+        "source": "https://github.com/gitroomhq/postiz-app/blob/12e34e52bc0dde0bbdcc0f352c06ed6bee49f137/libraries/nestjs-libraries/src/chat/tools/posts.list.tool.ts#L55-L113"
+      }
+    },
+    "2.26.2": {
+      "registration": "https://github.com/gitroomhq/postiz-app/blob/4a398a461488914be4322df19af1d489c8c40d9f/libraries/nestjs-libraries/src/chat/tools/tool.list.ts#L12-L29",
+      "integrationList": {
+        "registered": true,
+        "missing": [
+          "reconnectSuggested"
+        ],
+        "source": "https://github.com/gitroomhq/postiz-app/blob/4a398a461488914be4322df19af1d489c8c40d9f/libraries/nestjs-libraries/src/chat/tools/integration.list.tool.ts#L36-L74"
+      },
+      "postsListTool": {
+        "registered": true,
+        "missing": [
+          "integrationPicture",
+          "note"
+        ],
+        "source": "https://github.com/gitroomhq/postiz-app/blob/4a398a461488914be4322df19af1d489c8c40d9f/libraries/nestjs-libraries/src/chat/tools/posts.list.tool.ts#L55-L113"
+      }
+    },
+    "2.26.3": {
+      "registration": "https://github.com/gitroomhq/postiz-app/blob/1a439bd27ade076914ca946944323e0f612c3ae8/libraries/nestjs-libraries/src/chat/tools/tool.list.ts#L12-L29",
+      "integrationList": {
+        "registered": true,
+        "missing": [
+          "reconnectSuggested"
+        ],
+        "source": "https://github.com/gitroomhq/postiz-app/blob/1a439bd27ade076914ca946944323e0f612c3ae8/libraries/nestjs-libraries/src/chat/tools/integration.list.tool.ts#L36-L74"
+      },
+      "postsListTool": {
+        "registered": true,
+        "missing": [
+          "integrationPicture",
+          "note"
+        ],
+        "source": "https://github.com/gitroomhq/postiz-app/blob/1a439bd27ade076914ca946944323e0f612c3ae8/libraries/nestjs-libraries/src/chat/tools/posts.list.tool.ts#L55-L113"
+      }
+    },
+    "2.26.4": {
+      "registration": "https://github.com/gitroomhq/postiz-app/blob/2174aebd2a17663f7617c6e84d481e81a67130d0/libraries/nestjs-libraries/src/chat/tools/tool.list.ts#L12-L29",
+      "integrationList": {
+        "registered": true,
+        "missing": [
+          "reconnectSuggested"
+        ],
+        "source": "https://github.com/gitroomhq/postiz-app/blob/2174aebd2a17663f7617c6e84d481e81a67130d0/libraries/nestjs-libraries/src/chat/tools/integration.list.tool.ts#L36-L74"
+      },
+      "postsListTool": {
+        "registered": true,
+        "missing": [
+          "integrationPicture",
+          "note"
+        ],
+        "source": "https://github.com/gitroomhq/postiz-app/blob/2174aebd2a17663f7617c6e84d481e81a67130d0/libraries/nestjs-libraries/src/chat/tools/posts.list.tool.ts#L55-L113"
+      }
+    },
+    "2.27.0": {
+      "registration": "https://github.com/gitroomhq/postiz-app/blob/b512aa97dd6e8d2e1782e75b4952f4f9b775e83f/libraries/nestjs-libraries/src/chat/tools/tool.list.ts#L12-L29",
+      "integrationList": {
+        "registered": true,
+        "missing": [],
+        "source": "https://github.com/gitroomhq/postiz-app/blob/b512aa97dd6e8d2e1782e75b4952f4f9b775e83f/libraries/nestjs-libraries/src/chat/tools/integration.list.tool.ts#L36-L80"
+      },
+      "postsListTool": {
+        "registered": true,
+        "missing": [],
+        "source": "https://github.com/gitroomhq/postiz-app/blob/b512aa97dd6e8d2e1782e75b4952f4f9b775e83f/libraries/nestjs-libraries/src/chat/tools/posts.list.tool.ts#L62-L132"
+      }
+    },
+    "2.28.0": {
+      "registration": "https://github.com/gitroomhq/postiz-app/blob/f9b99986555914b71627af7c08bfdbc64f3b5d18/libraries/nestjs-libraries/src/chat/tools/tool.list.ts#L12-L29",
+      "integrationList": {
+        "registered": true,
+        "missing": [],
+        "source": "https://github.com/gitroomhq/postiz-app/blob/f9b99986555914b71627af7c08bfdbc64f3b5d18/libraries/nestjs-libraries/src/chat/tools/integration.list.tool.ts#L36-L80"
+      },
+      "postsListTool": {
+        "registered": true,
+        "missing": [],
+        "source": "https://github.com/gitroomhq/postiz-app/blob/f9b99986555914b71627af7c08bfdbc64f3b5d18/libraries/nestjs-libraries/src/chat/tools/posts.list.tool.ts#L62-L132"
+      }
+    },
+    "2.30.0": {
+      "registration": "https://github.com/gitroomhq/postiz-app/blob/9b382b32ca609d46f46e326489ec336c73aec74f/libraries/nestjs-libraries/src/chat/tools/tool.list.ts#L12-L29",
+      "integrationList": {
+        "registered": true,
+        "missing": [],
+        "source": "https://github.com/gitroomhq/postiz-app/blob/9b382b32ca609d46f46e326489ec336c73aec74f/libraries/nestjs-libraries/src/chat/tools/integration.list.tool.ts#L36-L80"
+      },
+      "postsListTool": {
+        "registered": true,
+        "missing": [],
+        "source": "https://github.com/gitroomhq/postiz-app/blob/9b382b32ca609d46f46e326489ec336c73aec74f/libraries/nestjs-libraries/src/chat/tools/posts.list.tool.ts#L62-L132"
+      }
+    }
+  }
+}

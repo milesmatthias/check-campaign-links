@@ -1,7 +1,7 @@
 <p class="lead">Hold the retry. If <code>posts:create</code> timed out or returned ECONNRESET, Postiz may have saved some or all of the batch. Check each channel first.</p>
     <div class="actions">
       <a class="primary" href="../postiz-duplicates/audit_calendar.py" download>Get audit_calendar.py</a>
-      <a href="https://github.com/milesmatthias/check-campaign-links/blob/v0.8.0/skills/reconcile-postiz-timeout/SKILL.md">Check by hand</a>
+      <a href="https://github.com/milesmatthias/check-campaign-links/blob/v0.9.0/skills/reconcile-postiz-timeout/SKILL.md">Check by hand</a>
     </div>
     <p class="note">Runs offline with Python 3.10+. No API key, account access or upload.</p>
 
@@ -23,10 +23,10 @@
 
     <section>
       <h2>Try the two saved files</h2>
-      <p>Save the fictional <a href="attempt.json" download>request</a> and <a href="list.json" download>list</a> beside the script. Review the <a href="https://github.com/milesmatthias/check-campaign-links/blob/v0.8.0/skills/audit-postiz-queue/audit_calendar.py">source</a> and <a href="../postiz-duplicates/audit_calendar.py.sha256">checksum</a>.</p>
+      <p>Save the fictional <a href="attempt.json" download>request</a> and <a href="list.json" download>list</a> beside the script. Review the <a href="https://github.com/milesmatthias/check-campaign-links/blob/v0.9.0/skills/audit-postiz-queue/audit_calendar.py">source</a> and <a href="../postiz-duplicates/audit_calendar.py.sha256">checksum</a>.</p>
       <pre><code>python3 -I -B -S audit_calendar.py <span class="flag">--scan</span> <span class="flag">--attempt attempt.json</span> <span class="flag">--strict</span> &lt; list.json</code></pre>
       <p>Compare your output with the <a href="result.json">expected report</a>. Exit 1 means review. Exit 2 means invalid input. Each number follows the original request order.</p>
-      <p>For a real case, use the original timed schedule and a later redacted <code>posts:list</code> result. Check the workspace, integrations, filters and date range. Read the <a href="https://github.com/milesmatthias/check-campaign-links/blob/v0.8.0/docs/postiz-timeout.md">input limits</a> before interpreting a match.</p>
+      <p>For a real case, use the original timed schedule and a later redacted <code>posts:list</code> result. Check the workspace, integrations, filters and date range. Read the <a href="https://github.com/milesmatthias/check-campaign-links/blob/v0.9.0/docs/postiz-timeout.md">input limits</a> before interpreting a match.</p>
     </section>
 
     <section>

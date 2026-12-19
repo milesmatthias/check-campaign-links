@@ -1,0 +1,42 @@
+{
+  "output": {
+    "posts": [
+      {
+        "id": "q1",
+        "integrationId": "demo-profile",
+        "platform": "bluesky",
+        "publishDate": "2026-12-20T14:00:00",
+        "state": "QUEUE",
+        "content": "Winter route map",
+        "error": null
+      },
+      {
+        "id": "q2",
+        "integrationId": "demo-profile",
+        "platform": "bluesky",
+        "publishDate": "2026-12-20T15:00:00",
+        "state": "QUEUE",
+        "content": "Winter route map",
+        "error": null
+      },
+      {
+        "id": "e3",
+        "integrationId": "demo-profile",
+        "platform": "bluesky",
+        "publishDate": "2026-12-20T13:00:00",
+        "state": "ERROR",
+        "content": "December detours",
+        "error": "Provider warning retained"
+      },
+      {
+        "id": "p4",
+        "integrationId": "demo-profile",
+        "platform": "bluesky",
+        "publishDate": "2026-12-20T12:30:00",
+        "state": "PUBLISHED",
+        "content": "Opening hours",
+        "error": null
+      }
+    ]
+  }
+}

@@ -1,0 +1,40 @@
+<p class="lead">A Postiz read can succeed while the connection rejects the result. Check which fields your server returned before reconnecting an account or retrying a post.</p>
+
+    <article>
+      <h2>What the message means</h2>
+      <p>“Your Postiz instance answered integrationList in a format this connection does not know” can mean the two sides expect different fields.</p>
+      <p><strong>On stock 2.26.2</strong>, each channel lacks <code>reconnectSuggested</code>. A newer reader can require that key. The saved result leaves reconnect status unknown. Adding <code>false</code> would give the agent an answer it never received.</p>
+      <p>The same build leaves <code>note</code> and <code>integrationPicture</code> out of <code>postsListTool</code>. A newer reader can require both keys even when it accepts null values.</p>
+    </article>
+
+    <section>
+      <h2>Check the exporting version</h2>
+      <p>Use the stock server release that produced the file. An empty list cannot tell you which fields a row would contain.</p>
+      <ul>
+        <li><strong>2.24.0 and 2.25.0</strong> also omit <code>error</code> on posts.</li>
+        <li><strong>2.25.1–2.25.3 and 2.26.0–2.26.4</strong> include <code>error</code> but omit the other two post fields.</li>
+        <li><strong>2.27.0, 2.28.0 and 2.30.0</strong> include all three post fields and the reconnect indicator on channels.</li>
+      </ul>
+      <p><a href="https://github.com/milesmatthias/check-campaign-links/blob/v0.9.0/docs/postiz-versions.md#source-by-exporting-release">See the source for 18 releases</a> or <a href="versions.json">read the table as JSON</a>. For a custom build, check its own definitions.</p>
+    </section>
+
+    <section id="saved-result">
+      <h2>Can I still check the queue?</h2>
+      <p>Yes, if you have the saved <code>postsListTool</code> result. A connection error or a list of channels alone cannot tell you what was scheduled.</p>
+      <div class="actions">
+        <a class="primary" href="postiz-2-26-2.json" download>Get the sample list</a>
+        <a href="../postiz-duplicates/audit_calendar.py" download>Get audit_calendar.py</a>
+      </div>
+      <p>Review the <a href="https://github.com/milesmatthias/check-campaign-links/blob/v0.9.0/skills/audit-postiz-queue/audit_calendar.py">source</a> and <a href="../postiz-duplicates/audit_calendar.py.sha256">checksum</a>. Save both files together and run this example with Python 3.10 or later.</p>
+      <pre><code>python3 -I -B -S audit_calendar.py --scan --postiz-tool --postiz-version 2.26.2 --strict &lt; postiz-2-26-2.json</code></pre>
+      <article>
+        <h3>Four posts on one profile</h3>
+        <dl>
+          <dt>q1 and q2</dt><dd><mark>Winter route map</mark> appears twice.</dd>
+          <dt>e3</dt><dd>Check the provider error.</dd>
+          <dt>p4</dt><dd>Postiz recorded PUBLISHED. Verify delivery separately.</dd>
+        </dl>
+        <p>Exit 1 means review. See the <a href="result.json">full result</a> or use the <a href="arguments.json">local MCP example</a> with <code>scan_postiz_queue</code>.</p>
+      </article>
+      <p>Keep missing fields absent. Report <code>unavailable_fields</code> even if there are no repeats. If you cannot confirm the release and warnings are missing, use a <a href="../postiz-duplicates/">full List Posts export</a>. <a href="../postiz-timeout/">Hold retries</a> until you can verify delivery.</p>
+    </section>

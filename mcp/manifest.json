@@ -2,7 +2,7 @@
   "manifest_version": "0.3",
   "name": "check-campaign-links",
   "display_name": "Check Campaign Links",
-  "version": "0.8.0",
+  "version": "0.9.0",
   "description": "Find Postiz duplicates, check approvals and verify Bluesky records. Local read-only Python tools.",
   "author": {
     "name": "Miles Matthias"

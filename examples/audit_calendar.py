@@ -59,7 +59,7 @@ def read_bounded(path, remaining):
     return data
 
 
-def saved_rows(raw, *, postiz_list=False, postiz_tool=False, scan=False):
+def saved_rows(raw, *, postiz_list=False, postiz_tool=False, scan=False, postiz_version=None):
     # Postiz CLI prints a label to stdout before the JSON. Accept only that exact line.
     if postiz_list and not postiz_tool:
         text = raw.decode("utf-8-sig")
@@ -67,7 +67,8 @@ def saved_rows(raw, *, postiz_list=False, postiz_tool=False, scan=False):
             text = text.split("\n", 1)[1]
         raw = text
     response = json.loads(raw, object_pairs_hook=unique, parse_constant=invalid)
-    return normalize_list(response, postiz_list=postiz_list, postiz_tool=postiz_tool, scan=scan)
+    return normalize_list(response, postiz_list=postiz_list, postiz_tool=postiz_tool,
+                          scan=scan, postiz_version=postiz_version)
 
 
 def approval_flags(approved, published, flags, post_ids, *, seconds_only=False):
@@ -118,10 +119,14 @@ def arguments(argv):
                          help="Read a saved postsListTool result with flat account fields and UTC seconds")
     formats.add_argument("--postiz-list", action="store_true",
                         help="Read a saved Postiz list response or CLI output. Top-level posts only.")
+    parser.add_argument("--postiz-version", action="append", help="For --scan --postiz-tool, exact stock release such as 2.26.2")
     parser.add_argument("--counts-only", action="store_true", help="Omit job IDs")
     parser.add_argument("--strict", action="store_true", help="Exit 1 for any discrepancy")
     parser.add_argument("--fresh-within", type=int, metavar="MINUTES", help="Check the current clock")
     args = parser.parse_args(argv)
+    if args.postiz_version is not None:
+        require(len(args.postiz_version) == 1 and args.scan and args.postiz_tool)
+        args.postiz_version = args.postiz_version[0]
     require((args.previous is None) == (args.previous_as_of is None))
     if args.attempt is not None:
         require(args.scan and args.candidate is None and args.within_minutes is None and args.repeat_days is None)
@@ -165,7 +170,7 @@ def main():
         queue_data = sys.stdin.buffer.read(available + 1)
         require(len(queue_data) <= available)
         formats = {"postiz_list": args.postiz_list, "postiz_tool": args.postiz_tool}
-        current, flags, published = saved_rows(queue_data, scan=args.scan, **formats)
+        current, flags, published = saved_rows(queue_data, scan=args.scan, postiz_version=args.postiz_version, **formats)
         if args.scan:
             return emit_result(args, queue_scan(args, current, flags, datetime.now(timezone.utc)))
         current_flag_ids = set(flags)
@@ -205,7 +210,7 @@ def main():
 
 def emit_result(args, result):
     if args.postiz_tool:
-        tool_scope(result)
+        tool_scope(result, args.postiz_version)
     print(json.dumps(result, separators=(",", ":")))
     if result["status"] in ("unusable_time", "time_passed"):
         return 1

@@ -13,6 +13,7 @@ local/
 !examples/approved.csv
 *.json
 !examples/postiz-list.json
+!examples/postiz-2-26-2.json
 !examples/postiz-weekly.json
 !examples/candidate.json
 !examples/timeout-attempt.json
@@ -37,6 +38,7 @@ local/
 !/.agents/plugins/marketplace.json
 !/mcp/manifest.json
 !/server.json
+!/site/postiz-versions.json
 
 # Public Postiz version reference
 !/site/alt/coverage.json
