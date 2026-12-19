@@ -10,6 +10,10 @@ Runs offline with Python 3.10+ and the standard library. No account access, URL 
 
 [Inspect three worked examples](https://softwarebymiles.com/check-campaign-links/) · [Guide for agents](https://softwarebymiles.com/check-campaign-links/llms.txt) · [Machine-readable skill index](https://softwarebymiles.com/.well-known/agent-skills/index.json)
 
+## Does Postiz send image alt text?
+
+[Check the publishing worker and channel](https://softwarebymiles.com/check-campaign-links/postiz-alt-text/) before relying on the description. For a single feed photo on 2.30.0, Pinterest takes up to 500 UTF-16 code units and Slack sets an empty field. Pinterest on 2.26.0 omits it. [Read the source notes](site/alt/index.md) or use [the version table](site/alt/coverage.json) offline. There’s no need to install the checker.
+
 ## Postiz timed out. Should I retry the batch?
 
 Hold the retry. If `posts:create` lost the response, compare the original scheduling request with a later list. Try five fictional channels from the checkout.

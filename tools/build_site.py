@@ -9,6 +9,7 @@ from string import Template
 import subprocess
 import sys
 
+import alt_guide
 import package
 import package_plugin
 
@@ -184,6 +185,10 @@ def build(output):
         put_file(page / Path(name).name, public_file(name))
     put_file(output / "_headers", public_file("site/_headers"))
     guides(page)
+    lookup = page / "postiz-alt-text"
+    put_file(lookup / "index.html", alt_guide.render(public_file))
+    for name in ("index.md", "coverage.json", "sources.json", "guide.css", "guide.js"):
+        put_file(lookup / name, public_file("site/alt/" + name))
     queue_example(page)
     timeout_example(page)
     thread_example(page)

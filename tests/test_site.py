@@ -182,7 +182,7 @@ class StaticDiscovery(unittest.TestCase):
         self.assertIn(f"({origin}/.well-known/agent-skills/index.json)", root)
         headers = (self.path / "_headers").read_text()
         sources = [root, guide]
-        for part in ("", "postiz-empty-reply/", "bluesky-retry/", "postiz-duplicates/", "postiz-timeout/", "bluesky-thread/"):
+        for part in ("", "postiz-empty-reply/", "bluesky-retry/", "postiz-duplicates/", "postiz-timeout/", "bluesky-thread/", "postiz-alt-text/"):
             folder = self.product / part
             page = Page()
             page.feed((folder / "index.html").read_text())
@@ -252,7 +252,7 @@ class StaticDiscovery(unittest.TestCase):
         links = [entry.text for entry in ET.parse(self.product / "sitemap.xml").iterfind(".//{*}loc")]
         self.assertCountEqual(links, [f"{build_site.ORIGIN}/{package.NAME}/{slug}"
                                      for slug in ("", "postiz-duplicates/", "bluesky-retry/",
-                                                  "postiz-empty-reply/", "postiz-timeout/", "bluesky-thread/")])
+                                                  "postiz-empty-reply/", "postiz-timeout/", "bluesky-thread/", "postiz-alt-text/")])
         self.assertIn('href="sitemap.xml"',(self.product / "index.html").read_text())
 
     def test_timeout_examples_explain_why_the_error_needs_a_provider_check(self):

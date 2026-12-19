@@ -1,0 +1,255 @@
+{
+  "schema": "postiz-image-alt/1",
+  "reviewed": "2026-12-19",
+  "scope": "One JPEG attachment on an ordinary new main feed post. Valid uploaded path, nonempty approved alt text, the same unmodified Postiz release at scheduling and dispatch, and that version’s current workflow. Excludes missing paths, drafts that skip validation, existing pending jobs, inline images, videos, stories, articles, carousels, comments and special formats.",
+  "method": "Static source review of the provider request. No live sends. No claim of delivery, accessibility or display.",
+  "fallback": "unknown",
+  "unknown": "If the worker build, media path, job, channel or other prerequisite is unknown or unlisted, verify separately. Never choose a nearby version.",
+  "action": "Hold any unverified channel where the description is required. Verify the stored attachment and the published image separately. Never infer permission to post or retry.",
+  "source_index": "https://softwarebymiles.com/check-campaign-links/postiz-alt-text/sources.json",
+  "versions": [
+    "2.30.0",
+    "2.28.0",
+    "2.27.0",
+    "2.26.4",
+    "2.26.3",
+    "2.26.2",
+    "2.26.1",
+    "2.26.0",
+    "2.25.3",
+    "2.25.2"
+  ],
+  "rules": {
+    "mapped": "Source maps this value to the outgoing request if validation succeeds. Verify the published image separately.",
+    "capped": "Source takes the first 500 UTF-16 code units. Hold longer descriptions for an approved edit.",
+    "empty": "Source sets an empty field instead of using the supplied text. Hold if required.",
+    "omitted": "No mapping of attachment alt text found in the reviewed request. Hold if required.",
+    "unknown": "No decision from this reference. Verify the worker version, inputs and outgoing request."
+  },
+  "inputs": {
+    "mcp": "With Postiz scheduling, an attachment object with path and alt carries a description. A bare URL does not. The postsListTool result omits attachments. Its silence cannot establish that alt was lost or saved.",
+    "cli": "In postiz-agent 2.0.35, posts:create --alt trims and splits on commas even inside a quoted shell argument. For exact text, prepare structured JSON with an alt value per image. This checks the CLI parser only.",
+    "lengths": "Count UTF-16 code units, not displayed letters. Do not cut a description automatically.",
+    "tags": "In 2.25.2, literal (post:...) references can be rewritten inside image descriptions. Treat those inputs as unknown. The other nine reviewed versions keep this substitution in content and settings.",
+    "path": "A missing path can cause replacement with a media library item. Confirm the actual saved attachment has the approved path and text."
+  },
+  "channels": {
+    "pinterest": {
+      "name": "Pinterest",
+      "max_utf16_if_mapped": 500,
+      "over_limit": "slice",
+      "note": "In the reviewed tags starting at 2.26.1, the pin request can carry alt_text. Earlier reviewed tags omit it.",
+      "versions": {
+        "2.30.0": "capped",
+        "2.28.0": "capped",
+        "2.27.0": "capped",
+        "2.26.4": "capped",
+        "2.26.3": "capped",
+        "2.26.2": "capped",
+        "2.26.1": "capped",
+        "2.26.0": "omitted",
+        "2.25.3": "omitted",
+        "2.25.2": "omitted"
+      }
+    },
+    "slack": {
+      "name": "Slack",
+      "note": "The outgoing image block sets alt_text to an empty string, even when the attachment has a description.",
+      "versions": {
+        "2.30.0": "empty",
+        "2.28.0": "empty",
+        "2.27.0": "empty",
+        "2.26.4": "empty",
+        "2.26.3": "empty",
+        "2.26.2": "empty",
+        "2.26.1": "empty",
+        "2.26.0": "empty",
+        "2.25.3": "empty",
+        "2.25.2": "empty"
+      }
+    },
+    "linkedin": {
+      "name": "LinkedIn profile",
+      "note": "The single-image payload passes the media ID without the photo description.",
+      "versions": {
+        "2.30.0": "omitted",
+        "2.28.0": "omitted",
+        "2.27.0": "omitted",
+        "2.26.4": "omitted",
+        "2.26.3": "omitted",
+        "2.26.2": "omitted",
+        "2.26.1": "omitted",
+        "2.26.0": "omitted",
+        "2.25.3": "omitted",
+        "2.25.2": "omitted"
+      }
+    },
+    "linkedin-page": {
+      "name": "LinkedIn Page",
+      "shared": "linkedin",
+      "note": "The page uses the shared LinkedIn media builder. It passes the ID without the photo description.",
+      "versions": {
+        "2.30.0": "omitted",
+        "2.28.0": "omitted",
+        "2.27.0": "omitted",
+        "2.26.4": "omitted",
+        "2.26.3": "omitted",
+        "2.26.2": "omitted",
+        "2.26.1": "omitted",
+        "2.26.0": "omitted",
+        "2.25.3": "omitted",
+        "2.25.2": "omitted"
+      }
+    },
+    "instagram": {
+      "name": "Instagram",
+      "max_utf16_if_mapped": 1000,
+      "over_limit": "validation",
+      "note": "For ordinary feed photos, the reviewed tags from 2.26.0 include alt_text and validate its length. The two 2.25 tags omit the field.",
+      "versions": {
+        "2.30.0": "mapped",
+        "2.28.0": "mapped",
+        "2.27.0": "mapped",
+        "2.26.4": "mapped",
+        "2.26.3": "mapped",
+        "2.26.2": "mapped",
+        "2.26.1": "mapped",
+        "2.26.0": "mapped",
+        "2.25.3": "omitted",
+        "2.25.2": "omitted"
+      }
+    },
+    "instagram-standalone": {
+      "name": "Instagram Standalone",
+      "shared": "instagram",
+      "max_utf16_if_mapped": 1000,
+      "over_limit": "validation",
+      "note": "Uses the same image container builder and length check as Instagram. The two 2.25 tags omit the field.",
+      "versions": {
+        "2.30.0": "mapped",
+        "2.28.0": "mapped",
+        "2.27.0": "mapped",
+        "2.26.4": "mapped",
+        "2.26.3": "mapped",
+        "2.26.2": "mapped",
+        "2.26.1": "mapped",
+        "2.26.0": "mapped",
+        "2.25.3": "omitted",
+        "2.25.2": "omitted"
+      }
+    },
+    "bluesky": {
+      "name": "Bluesky",
+      "note": "The image embed includes the description in its alt field.",
+      "versions": {
+        "2.30.0": "mapped",
+        "2.28.0": "mapped",
+        "2.27.0": "mapped",
+        "2.26.4": "mapped",
+        "2.26.3": "mapped",
+        "2.26.2": "mapped",
+        "2.26.1": "mapped",
+        "2.26.0": "mapped",
+        "2.25.3": "mapped",
+        "2.25.2": "mapped"
+      }
+    },
+    "x": {
+      "name": "X (Twitter)",
+      "note": "The image upload takes image data and type. The post references the media ID with no description update.",
+      "versions": {
+        "2.30.0": "omitted",
+        "2.28.0": "omitted",
+        "2.27.0": "omitted",
+        "2.26.4": "omitted",
+        "2.26.3": "omitted",
+        "2.26.2": "omitted",
+        "2.26.1": "omitted",
+        "2.26.0": "omitted",
+        "2.25.3": "omitted",
+        "2.25.2": "omitted"
+      }
+    },
+    "facebook": {
+      "name": "Facebook",
+      "note": "The feed photo upload passes the media URL. The post references its photo ID without the description.",
+      "versions": {
+        "2.30.0": "omitted",
+        "2.28.0": "omitted",
+        "2.27.0": "omitted",
+        "2.26.4": "omitted",
+        "2.26.3": "omitted",
+        "2.26.2": "omitted",
+        "2.26.1": "omitted",
+        "2.26.0": "omitted",
+        "2.25.3": "omitted",
+        "2.25.2": "omitted"
+      }
+    },
+    "threads": {
+      "name": "Threads",
+      "note": "The image container receives the photo URL and post text without a separate description.",
+      "versions": {
+        "2.30.0": "omitted",
+        "2.28.0": "omitted",
+        "2.27.0": "omitted",
+        "2.26.4": "omitted",
+        "2.26.3": "omitted",
+        "2.26.2": "omitted",
+        "2.26.1": "omitted",
+        "2.26.0": "omitted",
+        "2.25.3": "omitted",
+        "2.25.2": "omitted"
+      }
+    },
+    "mastodon": {
+      "name": "Mastodon",
+      "note": "The media upload adds the supplied text as description.",
+      "versions": {
+        "2.30.0": "mapped",
+        "2.28.0": "mapped",
+        "2.27.0": "mapped",
+        "2.26.4": "mapped",
+        "2.26.3": "mapped",
+        "2.26.2": "mapped",
+        "2.26.1": "mapped",
+        "2.26.0": "mapped",
+        "2.25.3": "mapped",
+        "2.25.2": "mapped"
+      }
+    },
+    "mastodon-custom": {
+      "name": "Mastodon Custom",
+      "shared": "mastodon",
+      "note": "Uses the shared Mastodon upload with the supplied description.",
+      "versions": {
+        "2.30.0": "mapped",
+        "2.28.0": "mapped",
+        "2.27.0": "mapped",
+        "2.26.4": "mapped",
+        "2.26.3": "mapped",
+        "2.26.2": "mapped",
+        "2.26.1": "mapped",
+        "2.26.0": "mapped",
+        "2.25.3": "mapped",
+        "2.25.2": "mapped"
+      }
+    },
+    "tumblr": {
+      "name": "Tumblr",
+      "note": "The image content block includes the supplied alt_text.",
+      "versions": {
+        "2.30.0": "mapped",
+        "2.28.0": "mapped",
+        "2.27.0": "mapped",
+        "2.26.4": "mapped",
+        "2.26.3": "mapped",
+        "2.26.2": "mapped",
+        "2.26.1": "mapped",
+        "2.26.0": "mapped",
+        "2.25.3": "mapped",
+        "2.25.2": "mapped"
+      }
+    }
+  }
+}

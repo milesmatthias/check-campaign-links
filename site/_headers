@@ -83,3 +83,22 @@
 /check-campaign-links/bluesky-thread/verify_thread.py.sha256
   Content-Type: text/plain; charset=utf-8
   Cache-Control: no-cache
+
+/check-campaign-links/postiz-alt-text/
+  Link: </check-campaign-links/postiz-alt-text/index.md>; rel="alternate"; type="text/markdown", </check-campaign-links/llms.txt>; rel="describedby"
+
+/check-campaign-links/postiz-alt-text/index.md
+  Content-Type: text/markdown; charset=utf-8
+  Link: </check-campaign-links/llms.txt>; rel="describedby", </check-campaign-links/postiz-alt-text/>; rel="canonical"
+
+/check-campaign-links/postiz-alt-text/coverage.json
+  Content-Type: application/json; charset=utf-8
+  Access-Control-Allow-Origin: *
+  Cache-Control: no-cache
+  Link: </check-campaign-links/postiz-alt-text/index.md>; rel="describedby"
+
+/check-campaign-links/postiz-alt-text/sources.json
+  Content-Type: application/json; charset=utf-8
+  Access-Control-Allow-Origin: *
+  Cache-Control: no-cache
+  Link: </check-campaign-links/postiz-alt-text/index.md>; rel="describedby"

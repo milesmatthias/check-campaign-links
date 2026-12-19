@@ -1,0 +1,810 @@
+{
+  "reviewed": "2026-12-19",
+  "url": "https://github.com/{repo}/blob/{commit}/{path}#L{from}-L{to}",
+  "read": "Use a version’s proof key to find its file by Git blob ID. Each [from, to] pair is inclusive. Resolve against the repository and commit for that version. For custom Mastodon, Instagram Standalone and LinkedIn Page also inspect the shared provider.",
+  "versions": {
+    "2.30.0": {
+      "repo": "gitroomhq/postiz-app",
+      "commit": "9b382b32ca609d46f46e326489ec336c73aec74f",
+      "published": "2026-12-18",
+      "proof": {
+        "linkedin": "bca3c948a4eb59dd40e25a5fa1fee09ee025086f",
+        "linkedin-page": "3b2bca182633fddcea1c71b352e2b3364284b6f6",
+        "x": "670b71a55a4145db1a7b287d0839422b21281e1c",
+        "facebook": "0f19c0ed566fa555a7895ec074da980b0767c793",
+        "threads": "d83a015ac5f245f5ee7a1b39cc763245ab586e0e",
+        "slack": "f628f924dd2eb366cc4919875d8272c79bdc15fd",
+        "pinterest": "833c16c4cdce3edaccd5b1419ad82fe8364a5cc4",
+        "instagram": "dabf53985ecf2afcda2f485d9259de9597192ffa",
+        "instagram-standalone": "4aa42ebcb7146b38b6ae212e21e9c269f8c84a26",
+        "bluesky": "93d0f85b795bf003ee0869d55efbc235498285f9",
+        "mastodon": "b8f965ab7953ecec76809c0685bf965599c495cf",
+        "mastodon-custom": "07359b3263b4c468d4d36dfa40dfc273bb2116df",
+        "tumblr": "4525bd8a226dedd078c752f8a924e49b4c4c9f5c",
+        "mcp": "315ade9c639b863a6aa3fafc5ede0f0b0b3f37f4",
+        "list": "986df82ebc448a3cbd5a9759e0fa4f9bd6248d2b",
+        "photos": "8d0ab7fc24fba3daf527e9286fa37253d8df70a6",
+        "post": "b8a12699e3d2f2de2c279e58571f18eaa004b6fc",
+        "store": "43f05fe97b180e86cdd33c32b16cd67b59f87c52",
+        "service": "dcea99ce731f8861c08901fba08b420f57831973",
+        "dispatch": "aa2dd2873dadd293a4b36fea7995adb34a36008d"
+      }
+    },
+    "2.28.0": {
+      "repo": "gitroomhq/postiz-app",
+      "commit": "f9b99986555914b71627af7c08bfdbc64f3b5d18",
+      "published": "2026-12-17",
+      "proof": {
+        "linkedin": "bca3c948a4eb59dd40e25a5fa1fee09ee025086f",
+        "linkedin-page": "3b2bca182633fddcea1c71b352e2b3364284b6f6",
+        "x": "670b71a55a4145db1a7b287d0839422b21281e1c",
+        "facebook": "0f19c0ed566fa555a7895ec074da980b0767c793",
+        "threads": "d83a015ac5f245f5ee7a1b39cc763245ab586e0e",
+        "slack": "f628f924dd2eb366cc4919875d8272c79bdc15fd",
+        "pinterest": "833c16c4cdce3edaccd5b1419ad82fe8364a5cc4",
+        "instagram": "dabf53985ecf2afcda2f485d9259de9597192ffa",
+        "instagram-standalone": "4aa42ebcb7146b38b6ae212e21e9c269f8c84a26",
+        "bluesky": "93d0f85b795bf003ee0869d55efbc235498285f9",
+        "mastodon": "b8f965ab7953ecec76809c0685bf965599c495cf",
+        "mastodon-custom": "07359b3263b4c468d4d36dfa40dfc273bb2116df",
+        "tumblr": "4525bd8a226dedd078c752f8a924e49b4c4c9f5c",
+        "mcp": "315ade9c639b863a6aa3fafc5ede0f0b0b3f37f4",
+        "list": "986df82ebc448a3cbd5a9759e0fa4f9bd6248d2b",
+        "photos": "8d0ab7fc24fba3daf527e9286fa37253d8df70a6",
+        "post": "b8a12699e3d2f2de2c279e58571f18eaa004b6fc",
+        "store": "43f05fe97b180e86cdd33c32b16cd67b59f87c52",
+        "service": "dcea99ce731f8861c08901fba08b420f57831973",
+        "dispatch": "aa2dd2873dadd293a4b36fea7995adb34a36008d"
+      }
+    },
+    "2.27.0": {
+      "repo": "gitroomhq/postiz-app",
+      "commit": "b512aa97dd6e8d2e1782e75b4952f4f9b775e83f",
+      "published": "2026-12-17",
+      "proof": {
+        "linkedin": "bca3c948a4eb59dd40e25a5fa1fee09ee025086f",
+        "linkedin-page": "3b2bca182633fddcea1c71b352e2b3364284b6f6",
+        "x": "670b71a55a4145db1a7b287d0839422b21281e1c",
+        "facebook": "0f19c0ed566fa555a7895ec074da980b0767c793",
+        "threads": "d83a015ac5f245f5ee7a1b39cc763245ab586e0e",
+        "slack": "f628f924dd2eb366cc4919875d8272c79bdc15fd",
+        "pinterest": "833c16c4cdce3edaccd5b1419ad82fe8364a5cc4",
+        "instagram": "dabf53985ecf2afcda2f485d9259de9597192ffa",
+        "instagram-standalone": "4aa42ebcb7146b38b6ae212e21e9c269f8c84a26",
+        "bluesky": "93d0f85b795bf003ee0869d55efbc235498285f9",
+        "mastodon": "b8f965ab7953ecec76809c0685bf965599c495cf",
+        "mastodon-custom": "07359b3263b4c468d4d36dfa40dfc273bb2116df",
+        "tumblr": "4525bd8a226dedd078c752f8a924e49b4c4c9f5c",
+        "mcp": "315ade9c639b863a6aa3fafc5ede0f0b0b3f37f4",
+        "list": "986df82ebc448a3cbd5a9759e0fa4f9bd6248d2b",
+        "photos": "8d0ab7fc24fba3daf527e9286fa37253d8df70a6",
+        "post": "b8a12699e3d2f2de2c279e58571f18eaa004b6fc",
+        "store": "43f05fe97b180e86cdd33c32b16cd67b59f87c52",
+        "service": "dcea99ce731f8861c08901fba08b420f57831973",
+        "dispatch": "aa2dd2873dadd293a4b36fea7995adb34a36008d"
+      }
+    },
+    "2.26.4": {
+      "repo": "gitroomhq/postiz-app",
+      "commit": "2174aebd2a17663f7617c6e84d481e81a67130d0",
+      "published": "2026-12-11",
+      "proof": {
+        "linkedin": "bca3c948a4eb59dd40e25a5fa1fee09ee025086f",
+        "linkedin-page": "3b2bca182633fddcea1c71b352e2b3364284b6f6",
+        "x": "052b10b9ce236ef46a6320954f15a2311ff2e8d1",
+        "facebook": "0f19c0ed566fa555a7895ec074da980b0767c793",
+        "threads": "d83a015ac5f245f5ee7a1b39cc763245ab586e0e",
+        "slack": "f628f924dd2eb366cc4919875d8272c79bdc15fd",
+        "pinterest": "833c16c4cdce3edaccd5b1419ad82fe8364a5cc4",
+        "instagram": "769e3b7e44ed2e115d29e5395f118a8cbf0deafb",
+        "instagram-standalone": "4aa42ebcb7146b38b6ae212e21e9c269f8c84a26",
+        "bluesky": "93d0f85b795bf003ee0869d55efbc235498285f9",
+        "mastodon": "b8f965ab7953ecec76809c0685bf965599c495cf",
+        "mastodon-custom": "07359b3263b4c468d4d36dfa40dfc273bb2116df",
+        "tumblr": "4525bd8a226dedd078c752f8a924e49b4c4c9f5c",
+        "mcp": "f87f7d8069da256902f97ec661ec2d8e67ad22d1",
+        "list": "d8abc95fdda5473cd8d0d3fc7a8eba6f21494a34",
+        "photos": "8d0ab7fc24fba3daf527e9286fa37253d8df70a6",
+        "post": "b8a12699e3d2f2de2c279e58571f18eaa004b6fc",
+        "store": "a9fb5e7f45e799862e633e3d72e2706de263b00b",
+        "service": "ec6fff780f2cd7736b2b4be4a4251d724e4f21a2",
+        "dispatch": "f203010f5f66539fc02a0da26a39a3ecb2b9c015"
+      }
+    },
+    "2.26.3": {
+      "repo": "gitroomhq/postiz-app",
+      "commit": "1a439bd27ade076914ca946944323e0f612c3ae8",
+      "published": "2026-12-10",
+      "proof": {
+        "linkedin": "bca3c948a4eb59dd40e25a5fa1fee09ee025086f",
+        "linkedin-page": "3b2bca182633fddcea1c71b352e2b3364284b6f6",
+        "x": "052b10b9ce236ef46a6320954f15a2311ff2e8d1",
+        "facebook": "0f19c0ed566fa555a7895ec074da980b0767c793",
+        "threads": "d83a015ac5f245f5ee7a1b39cc763245ab586e0e",
+        "slack": "f628f924dd2eb366cc4919875d8272c79bdc15fd",
+        "pinterest": "833c16c4cdce3edaccd5b1419ad82fe8364a5cc4",
+        "instagram": "769e3b7e44ed2e115d29e5395f118a8cbf0deafb",
+        "instagram-standalone": "4aa42ebcb7146b38b6ae212e21e9c269f8c84a26",
+        "bluesky": "93d0f85b795bf003ee0869d55efbc235498285f9",
+        "mastodon": "b8f965ab7953ecec76809c0685bf965599c495cf",
+        "mastodon-custom": "07359b3263b4c468d4d36dfa40dfc273bb2116df",
+        "tumblr": "4525bd8a226dedd078c752f8a924e49b4c4c9f5c",
+        "mcp": "f87f7d8069da256902f97ec661ec2d8e67ad22d1",
+        "list": "d8abc95fdda5473cd8d0d3fc7a8eba6f21494a34",
+        "photos": "8d0ab7fc24fba3daf527e9286fa37253d8df70a6",
+        "post": "b8a12699e3d2f2de2c279e58571f18eaa004b6fc",
+        "store": "a9fb5e7f45e799862e633e3d72e2706de263b00b",
+        "service": "e43b8d39e58ad7158a21397754a51b038684521a",
+        "dispatch": "f203010f5f66539fc02a0da26a39a3ecb2b9c015"
+      }
+    },
+    "2.26.2": {
+      "repo": "gitroomhq/postiz-app",
+      "commit": "4a398a461488914be4322df19af1d489c8c40d9f",
+      "published": "2026-12-07",
+      "proof": {
+        "linkedin": "6ffcedf0281e9f761b2c0963319177b589d38e7f",
+        "linkedin-page": "6108b50c36224383f7ab9ea6355d592c2e6af055",
+        "x": "228dcccaabd1f22c21ed98feb39796c0fe3f904b",
+        "facebook": "5a7db34b174dfbb370b970aa214f9ca2cfe9766a",
+        "threads": "d83a015ac5f245f5ee7a1b39cc763245ab586e0e",
+        "slack": "f628f924dd2eb366cc4919875d8272c79bdc15fd",
+        "pinterest": "833c16c4cdce3edaccd5b1419ad82fe8364a5cc4",
+        "instagram": "8f1dc403511ac2c005c293c60116ad187df1d461",
+        "instagram-standalone": "4aa42ebcb7146b38b6ae212e21e9c269f8c84a26",
+        "bluesky": "93d0f85b795bf003ee0869d55efbc235498285f9",
+        "mastodon": "b8f965ab7953ecec76809c0685bf965599c495cf",
+        "mastodon-custom": "07359b3263b4c468d4d36dfa40dfc273bb2116df",
+        "tumblr": "4525bd8a226dedd078c752f8a924e49b4c4c9f5c",
+        "mcp": "f87f7d8069da256902f97ec661ec2d8e67ad22d1",
+        "list": "d8abc95fdda5473cd8d0d3fc7a8eba6f21494a34",
+        "photos": "8d0ab7fc24fba3daf527e9286fa37253d8df70a6",
+        "post": "b8a12699e3d2f2de2c279e58571f18eaa004b6fc",
+        "store": "a96fed58632f73164a3f53294bc64eda1ae23e64",
+        "service": "d090a8b2c4d283b5cd13f864a437a475a6d44759",
+        "dispatch": "f203010f5f66539fc02a0da26a39a3ecb2b9c015"
+      }
+    },
+    "2.26.1": {
+      "repo": "gitroomhq/postiz-app",
+      "commit": "12e34e52bc0dde0bbdcc0f352c06ed6bee49f137",
+      "published": "2026-12-01",
+      "proof": {
+        "linkedin": "762c0200c80950cfe2542715c42b6758060cd05c",
+        "linkedin-page": "347cdd39f6b017ede090561b516aea90be9f5f47",
+        "x": "228dcccaabd1f22c21ed98feb39796c0fe3f904b",
+        "facebook": "4b6a1dbe0997b22a06a5967187fc04d86fd970c4",
+        "threads": "d83a015ac5f245f5ee7a1b39cc763245ab586e0e",
+        "slack": "f628f924dd2eb366cc4919875d8272c79bdc15fd",
+        "pinterest": "833c16c4cdce3edaccd5b1419ad82fe8364a5cc4",
+        "instagram": "0597b8d56bb44360a22a516faf341ae942e0941e",
+        "instagram-standalone": "66eb2b771dfec384f0c5a9799a649bd15e1327d9",
+        "bluesky": "93d0f85b795bf003ee0869d55efbc235498285f9",
+        "mastodon": "b8f965ab7953ecec76809c0685bf965599c495cf",
+        "mastodon-custom": "07359b3263b4c468d4d36dfa40dfc273bb2116df",
+        "tumblr": "4525bd8a226dedd078c752f8a924e49b4c4c9f5c",
+        "mcp": "f87f7d8069da256902f97ec661ec2d8e67ad22d1",
+        "list": "d8abc95fdda5473cd8d0d3fc7a8eba6f21494a34",
+        "photos": "8d0ab7fc24fba3daf527e9286fa37253d8df70a6",
+        "post": "b8a12699e3d2f2de2c279e58571f18eaa004b6fc",
+        "store": "b6ffe4d35edd3ee25146831aade1af25a5180dcb",
+        "service": "d851214a93907092fb16e8678cdfd0e3c53b4c58",
+        "dispatch": "f203010f5f66539fc02a0da26a39a3ecb2b9c015"
+      }
+    },
+    "2.26.0": {
+      "repo": "gitroomhq/postiz-app",
+      "commit": "132859f32d854830ce44b509da87409c3ec10a77",
+      "published": "2026-11-13",
+      "proof": {
+        "linkedin": "762c0200c80950cfe2542715c42b6758060cd05c",
+        "linkedin-page": "8e545dcdc78f0eef18001ac881a24cbe156ac169",
+        "x": "7c854ffa4b75dfb89098418dcb5817272766dd80",
+        "facebook": "0ed51c2cfe30bb0973b6931725850382a7a946db",
+        "threads": "ca70dbba13e3a8f7b1551a9505810cd651ab20ef",
+        "slack": "f628f924dd2eb366cc4919875d8272c79bdc15fd",
+        "pinterest": "f02a7222b3ec4f7e386f58e19cdf2c324f13401d",
+        "instagram": "ebaa24b6ea4a31891f00f3c3ed71bc2db5941fd0",
+        "instagram-standalone": "674d2b4106c7ea42680f4fc37bdfd035d94e42f0",
+        "bluesky": "edc0d2448290aeae9461eb7830037df53f693291",
+        "mastodon": "38c0297e6199f6155cc08bb23aad4edadb2a275e",
+        "mastodon-custom": "11e34e745693a2719fd6d168e20c749d3afc4a7c",
+        "tumblr": "e4c19b282d00ac648a3964182d70dfb3c58041fc",
+        "mcp": "3a653640e43b6c54a059bcbbe025f1053a8a6b23",
+        "list": "d8abc95fdda5473cd8d0d3fc7a8eba6f21494a34",
+        "photos": "8d0ab7fc24fba3daf527e9286fa37253d8df70a6",
+        "post": "471e3d6091995c7bf451d4e3b3b026686a308c4b",
+        "store": "1c278134f2773bd16ea88133b2ae2991f3afb63c",
+        "service": "09f5e3455f4c7b55b9c0ff4ed83d1a6ca2821d9e",
+        "dispatch": "d68a342b50e389bba2eb271c4e66b3e708e98406"
+      }
+    },
+    "2.25.3": {
+      "repo": "gitroomhq/postiz-app",
+      "commit": "a5affe62c74e39c1e7ac960d50d8418b807d532c",
+      "published": "2026-10-24",
+      "proof": {
+        "linkedin": "6c40dc9e6b194b3dcbdeb8b9984d75b22b7d2648",
+        "linkedin-page": "1c8e058a5d6d4ba6e56f9ce81baece6dfddd833d",
+        "x": "7c854ffa4b75dfb89098418dcb5817272766dd80",
+        "facebook": "0ed51c2cfe30bb0973b6931725850382a7a946db",
+        "threads": "797c5e302c0dad1627cd25c7a938aaa7b62d9567",
+        "slack": "ebbf1b042cac0cb3d5fa848a9cf4c85830869de9",
+        "pinterest": "c0a71e29ba403a90cfa3f441f036337713079d61",
+        "instagram": "b8544c73938cf07e8756ff87cbbfb38929c5f97a",
+        "instagram-standalone": "db023cdf58cf25fbedef081357c0e731bfdd9b11",
+        "bluesky": "29064dbd35918631ed1d325498cc2f975fd044d4",
+        "mastodon": "38c0297e6199f6155cc08bb23aad4edadb2a275e",
+        "mastodon-custom": "11e34e745693a2719fd6d168e20c749d3afc4a7c",
+        "tumblr": "bff42bf7e8d4ffe6efbed501278751d888ab25c4",
+        "mcp": "3a653640e43b6c54a059bcbbe025f1053a8a6b23",
+        "list": "d8abc95fdda5473cd8d0d3fc7a8eba6f21494a34",
+        "photos": "8d0ab7fc24fba3daf527e9286fa37253d8df70a6",
+        "post": "471e3d6091995c7bf451d4e3b3b026686a308c4b",
+        "store": "c2830afdd0c3cdbd3ce78377b7066562fc58de06",
+        "service": "6756ae653cc52dca7e03d5b997c7549e1b2782b5",
+        "dispatch": "c94a039901dd4cd5b7d9fa0ae7ecd1da4c464024"
+      }
+    },
+    "2.25.2": {
+      "repo": "gitroomhq/postiz-app",
+      "commit": "9383f5be4d310c346e33a3748a9a7ded64c96fed",
+      "published": "2026-10-23",
+      "proof": {
+        "linkedin": "6c40dc9e6b194b3dcbdeb8b9984d75b22b7d2648",
+        "linkedin-page": "1c8e058a5d6d4ba6e56f9ce81baece6dfddd833d",
+        "x": "7c854ffa4b75dfb89098418dcb5817272766dd80",
+        "facebook": "0ed51c2cfe30bb0973b6931725850382a7a946db",
+        "threads": "797c5e302c0dad1627cd25c7a938aaa7b62d9567",
+        "slack": "ebbf1b042cac0cb3d5fa848a9cf4c85830869de9",
+        "pinterest": "c0a71e29ba403a90cfa3f441f036337713079d61",
+        "instagram": "b8544c73938cf07e8756ff87cbbfb38929c5f97a",
+        "instagram-standalone": "db023cdf58cf25fbedef081357c0e731bfdd9b11",
+        "bluesky": "29064dbd35918631ed1d325498cc2f975fd044d4",
+        "mastodon": "38c0297e6199f6155cc08bb23aad4edadb2a275e",
+        "mastodon-custom": "11e34e745693a2719fd6d168e20c749d3afc4a7c",
+        "tumblr": "bff42bf7e8d4ffe6efbed501278751d888ab25c4",
+        "mcp": "3a653640e43b6c54a059bcbbe025f1053a8a6b23",
+        "list": "d8abc95fdda5473cd8d0d3fc7a8eba6f21494a34",
+        "photos": "8d0ab7fc24fba3daf527e9286fa37253d8df70a6",
+        "post": "471e3d6091995c7bf451d4e3b3b026686a308c4b",
+        "store": "c2830afdd0c3cdbd3ce78377b7066562fc58de06",
+        "service": "bf866441bca71968254fd2649a2431aaacfe9b84",
+        "dispatch": "c94a039901dd4cd5b7d9fa0ae7ecd1da4c464024"
+      }
+    },
+    "2.0.35": {
+      "repo": "gitroomhq/postiz-agent",
+      "commit": "a3974371774a13b0cc1d28e017c8337c4c3669d4",
+      "published": "2026-12-18",
+      "proof": {
+        "posts": "d5dde8f8c9f037af48549a6967683271d7897b36",
+        "options": "9ce4f3ae4cd00b13b639e67f03e5c0e54d7d2ddb"
+      }
+    }
+  },
+  "files": {
+    "bca3c948a4eb59dd40e25a5fa1fee09ee025086f": {
+      "path": "libraries/nestjs-libraries/src/integrations/social/linkedin.provider.ts",
+      "lines": [
+        [702, 711],
+        [736, 745],
+        [634, 649]
+      ]
+    },
+    "3b2bca182633fddcea1c71b352e2b3364284b6f6": {
+      "path": "libraries/nestjs-libraries/src/integrations/social/linkedin.page.provider.ts",
+      "lines": [
+        [326, 341]
+      ]
+    },
+    "670b71a55a4145db1a7b287d0839422b21281e1c": {
+      "path": "libraries/nestjs-libraries/src/integrations/social/x.provider.ts",
+      "lines": [
+        [841, 855],
+        [1410, 1425]
+      ]
+    },
+    "0f19c0ed566fa555a7895ec074da980b0767c793": {
+      "path": "libraries/nestjs-libraries/src/integrations/social/facebook.provider.ts",
+      "lines": [
+        [1078, 1098],
+        [1114, 1126]
+      ]
+    },
+    "d83a015ac5f245f5ee7a1b39cc763245ab586e0e": {
+      "path": "libraries/nestjs-libraries/src/integrations/social/threads.provider.ts",
+      "lines": [
+        [276, 294]
+      ]
+    },
+    "f628f924dd2eb366cc4919875d8272c79bdc15fd": {
+      "path": "libraries/nestjs-libraries/src/integrations/social/slack.provider.ts",
+      "lines": [
+        [222, 229]
+      ]
+    },
+    "833c16c4cdce3edaccd5b1419ad82fe8364a5cc4": {
+      "path": "libraries/nestjs-libraries/src/integrations/social/pinterest.provider.ts",
+      "lines": [
+        [484, 500],
+        [358, 363],
+        [303, 309]
+      ]
+    },
+    "dabf53985ecf2afcda2f485d9259de9597192ffa": {
+      "path": "libraries/nestjs-libraries/src/integrations/social/instagram.provider.ts",
+      "lines": [
+        [914, 920],
+        [93, 96],
+        [969, 977]
+      ]
+    },
+    "4aa42ebcb7146b38b6ae212e21e9c269f8c84a26": {
+      "path": "libraries/nestjs-libraries/src/integrations/social/instagram.standalone.provider.ts",
+      "lines": [
+        [258, 271],
+        [80, 83]
+      ]
+    },
+    "93d0f85b795bf003ee0869d55efbc235498285f9": {
+      "path": "libraries/nestjs-libraries/src/integrations/social/bluesky.provider.ts",
+      "lines": [
+        [448, 458],
+        [495, 501],
+        [623, 628],
+        [672, 679]
+      ]
+    },
+    "b8f965ab7953ecec76809c0685bf965599c495cf": {
+      "path": "libraries/nestjs-libraries/src/integrations/social/mastodon.provider.ts",
+      "lines": [
+        [200, 213],
+        [269, 275]
+      ]
+    },
+    "07359b3263b4c468d4d36dfa40dfc273bb2116df": {
+      "path": "libraries/nestjs-libraries/src/integrations/social/mastodon.custom.provider.ts",
+      "lines": [
+        [107, 119]
+      ]
+    },
+    "4525bd8a226dedd078c752f8a924e49b4c4c9f5c": {
+      "path": "libraries/nestjs-libraries/src/integrations/social/tumblr.provider.ts",
+      "lines": [
+        [695, 708],
+        [377, 392],
+        [607, 616]
+      ]
+    },
+    "315ade9c639b863a6aa3fafc5ede0f0b0b3f37f4": {
+      "path": "libraries/nestjs-libraries/src/chat/tools/integration.schedule.post.ts",
+      "lines": [
+        [54, 62],
+        [301, 311],
+        [36, 42]
+      ]
+    },
+    "986df82ebc448a3cbd5a9759e0fa4f9bd6248d2b": {
+      "path": "libraries/nestjs-libraries/src/chat/tools/posts.list.tool.ts",
+      "lines": [
+        [113, 128]
+      ]
+    },
+    "8d0ab7fc24fba3daf527e9286fa37253d8df70a6": {
+      "path": "libraries/nestjs-libraries/src/dtos/media/media.dto.ts",
+      "lines": [
+        [4, 18]
+      ]
+    },
+    "b8a12699e3d2f2de2c279e58571f18eaa004b6fc": {
+      "path": "libraries/nestjs-libraries/src/dtos/posts/create.post.dto.ts",
+      "lines": [
+        [44, 51]
+      ]
+    },
+    "43f05fe97b180e86cdd33c32b16cd67b59f87c52": {
+      "path": "libraries/nestjs-libraries/src/database/prisma/posts/posts.repository.ts",
+      "lines": [
+        [1015, 1022]
+      ]
+    },
+    "dcea99ce731f8861c08901fba08b420f57831973": {
+      "path": "libraries/nestjs-libraries/src/database/prisma/posts/posts.service.ts",
+      "lines": [
+        [612, 645],
+        [846, 857],
+        [1173, 1180],
+        [902, 934]
+      ]
+    },
+    "aa2dd2873dadd293a4b36fea7995adb34a36008d": {
+      "path": "apps/orchestrator/src/activities/post.activity.ts",
+      "lines": [
+        [452, 495]
+      ]
+    },
+    "052b10b9ce236ef46a6320954f15a2311ff2e8d1": {
+      "path": "libraries/nestjs-libraries/src/integrations/social/x.provider.ts",
+      "lines": [
+        [762, 776],
+        [1332, 1347]
+      ]
+    },
+    "769e3b7e44ed2e115d29e5395f118a8cbf0deafb": {
+      "path": "libraries/nestjs-libraries/src/integrations/social/instagram.provider.ts",
+      "lines": [
+        [871, 877],
+        [93, 96],
+        [923, 931]
+      ]
+    },
+    "f87f7d8069da256902f97ec661ec2d8e67ad22d1": {
+      "path": "libraries/nestjs-libraries/src/chat/tools/integration.schedule.post.ts",
+      "lines": [
+        [51, 59],
+        [274, 284],
+        [33, 39]
+      ]
+    },
+    "d8abc95fdda5473cd8d0d3fc7a8eba6f21494a34": {
+      "path": "libraries/nestjs-libraries/src/chat/tools/posts.list.tool.ts",
+      "lines": [
+        [96, 110]
+      ]
+    },
+    "a9fb5e7f45e799862e633e3d72e2706de263b00b": {
+      "path": "libraries/nestjs-libraries/src/database/prisma/posts/posts.repository.ts",
+      "lines": [
+        [968, 975]
+      ]
+    },
+    "ec6fff780f2cd7736b2b4be4a4251d724e4f21a2": {
+      "path": "libraries/nestjs-libraries/src/database/prisma/posts/posts.service.ts",
+      "lines": [
+        [604, 637],
+        [838, 849],
+        [1165, 1172],
+        [894, 926]
+      ]
+    },
+    "f203010f5f66539fc02a0da26a39a3ecb2b9c015": {
+      "path": "apps/orchestrator/src/activities/post.activity.ts",
+      "lines": [
+        [446, 489]
+      ]
+    },
+    "e43b8d39e58ad7158a21397754a51b038684521a": {
+      "path": "libraries/nestjs-libraries/src/database/prisma/posts/posts.service.ts",
+      "lines": [
+        [604, 637],
+        [838, 849],
+        [1165, 1172],
+        [894, 926]
+      ]
+    },
+    "6ffcedf0281e9f761b2c0963319177b589d38e7f": {
+      "path": "libraries/nestjs-libraries/src/integrations/social/linkedin.provider.ts",
+      "lines": [
+        [702, 711],
+        [736, 745],
+        [634, 649]
+      ]
+    },
+    "6108b50c36224383f7ab9ea6355d592c2e6af055": {
+      "path": "libraries/nestjs-libraries/src/integrations/social/linkedin.page.provider.ts",
+      "lines": [
+        [326, 341]
+      ]
+    },
+    "228dcccaabd1f22c21ed98feb39796c0fe3f904b": {
+      "path": "libraries/nestjs-libraries/src/integrations/social/x.provider.ts",
+      "lines": [
+        [754, 768],
+        [1324, 1339]
+      ]
+    },
+    "5a7db34b174dfbb370b970aa214f9ca2cfe9766a": {
+      "path": "libraries/nestjs-libraries/src/integrations/social/facebook.provider.ts",
+      "lines": [
+        [950, 970],
+        [986, 998]
+      ]
+    },
+    "8f1dc403511ac2c005c293c60116ad187df1d461": {
+      "path": "libraries/nestjs-libraries/src/integrations/social/instagram.provider.ts",
+      "lines": [
+        [852, 858],
+        [93, 96],
+        [898, 906]
+      ]
+    },
+    "a96fed58632f73164a3f53294bc64eda1ae23e64": {
+      "path": "libraries/nestjs-libraries/src/database/prisma/posts/posts.repository.ts",
+      "lines": [
+        [951, 958]
+      ]
+    },
+    "d090a8b2c4d283b5cd13f864a437a475a6d44759": {
+      "path": "libraries/nestjs-libraries/src/database/prisma/posts/posts.service.ts",
+      "lines": [
+        [604, 637],
+        [838, 849],
+        [1165, 1172],
+        [894, 926]
+      ]
+    },
+    "762c0200c80950cfe2542715c42b6758060cd05c": {
+      "path": "libraries/nestjs-libraries/src/integrations/social/linkedin.provider.ts",
+      "lines": [
+        [698, 707],
+        [732, 741],
+        [630, 645]
+      ]
+    },
+    "347cdd39f6b017ede090561b516aea90be9f5f47": {
+      "path": "libraries/nestjs-libraries/src/integrations/social/linkedin.page.provider.ts",
+      "lines": [
+        [322, 337]
+      ]
+    },
+    "4b6a1dbe0997b22a06a5967187fc04d86fd970c4": {
+      "path": "libraries/nestjs-libraries/src/integrations/social/facebook.provider.ts",
+      "lines": [
+        [949, 969],
+        [985, 997]
+      ]
+    },
+    "0597b8d56bb44360a22a516faf341ae942e0941e": {
+      "path": "libraries/nestjs-libraries/src/integrations/social/instagram.provider.ts",
+      "lines": [
+        [851, 857],
+        [92, 95],
+        [897, 905]
+      ]
+    },
+    "66eb2b771dfec384f0c5a9799a649bd15e1327d9": {
+      "path": "libraries/nestjs-libraries/src/integrations/social/instagram.standalone.provider.ts",
+      "lines": [
+        [245, 258],
+        [80, 83]
+      ]
+    },
+    "b6ffe4d35edd3ee25146831aade1af25a5180dcb": {
+      "path": "libraries/nestjs-libraries/src/database/prisma/posts/posts.repository.ts",
+      "lines": [
+        [790, 797]
+      ]
+    },
+    "d851214a93907092fb16e8678cdfd0e3c53b4c58": {
+      "path": "libraries/nestjs-libraries/src/database/prisma/posts/posts.service.ts",
+      "lines": [
+        [599, 632],
+        [833, 844],
+        [1160, 1167],
+        [889, 921]
+      ]
+    },
+    "8e545dcdc78f0eef18001ac881a24cbe156ac169": {
+      "path": "libraries/nestjs-libraries/src/integrations/social/linkedin.page.provider.ts",
+      "lines": [
+        [303, 318]
+      ]
+    },
+    "7c854ffa4b75dfb89098418dcb5817272766dd80": {
+      "path": "libraries/nestjs-libraries/src/integrations/social/x.provider.ts",
+      "lines": [
+        [754, 768],
+        [1324, 1339]
+      ]
+    },
+    "0ed51c2cfe30bb0973b6931725850382a7a946db": {
+      "path": "libraries/nestjs-libraries/src/integrations/social/facebook.provider.ts",
+      "lines": [
+        [868, 888],
+        [904, 916]
+      ]
+    },
+    "ca70dbba13e3a8f7b1551a9505810cd651ab20ef": {
+      "path": "libraries/nestjs-libraries/src/integrations/social/threads.provider.ts",
+      "lines": [
+        [267, 282]
+      ]
+    },
+    "f02a7222b3ec4f7e386f58e19cdf2c324f13401d": {
+      "path": "libraries/nestjs-libraries/src/integrations/social/pinterest.provider.ts",
+      "lines": [
+        [481, 497],
+        [357, 362],
+        [302, 308]
+      ]
+    },
+    "ebaa24b6ea4a31891f00f3c3ed71bc2db5941fd0": {
+      "path": "libraries/nestjs-libraries/src/integrations/social/instagram.provider.ts",
+      "lines": [
+        [819, 825],
+        [73, 76],
+        [860, 868]
+      ]
+    },
+    "674d2b4106c7ea42680f4fc37bdfd035d94e42f0": {
+      "path": "libraries/nestjs-libraries/src/integrations/social/instagram.standalone.provider.ts",
+      "lines": [
+        [225, 238],
+        [66, 69]
+      ]
+    },
+    "edc0d2448290aeae9461eb7830037df53f693291": {
+      "path": "libraries/nestjs-libraries/src/integrations/social/bluesky.provider.ts",
+      "lines": [
+        [443, 453],
+        [490, 496],
+        [618, 623],
+        [667, 674]
+      ]
+    },
+    "38c0297e6199f6155cc08bb23aad4edadb2a275e": {
+      "path": "libraries/nestjs-libraries/src/integrations/social/mastodon.provider.ts",
+      "lines": [
+        [199, 212],
+        [255, 261]
+      ]
+    },
+    "11e34e745693a2719fd6d168e20c749d3afc4a7c": {
+      "path": "libraries/nestjs-libraries/src/integrations/social/mastodon.custom.provider.ts",
+      "lines": [
+        [106, 118]
+      ]
+    },
+    "e4c19b282d00ac648a3964182d70dfb3c58041fc": {
+      "path": "libraries/nestjs-libraries/src/integrations/social/tumblr.provider.ts",
+      "lines": [
+        [598, 611],
+        [372, 387],
+        [510, 519]
+      ]
+    },
+    "3a653640e43b6c54a059bcbbe025f1053a8a6b23": {
+      "path": "libraries/nestjs-libraries/src/chat/tools/integration.schedule.post.ts",
+      "lines": [
+        [51, 59],
+        [274, 284],
+        [33, 39]
+      ]
+    },
+    "471e3d6091995c7bf451d4e3b3b026686a308c4b": {
+      "path": "libraries/nestjs-libraries/src/dtos/posts/create.post.dto.ts",
+      "lines": [
+        [44, 51]
+      ]
+    },
+    "1c278134f2773bd16ea88133b2ae2991f3afb63c": {
+      "path": "libraries/nestjs-libraries/src/database/prisma/posts/posts.repository.ts",
+      "lines": [
+        [748, 755]
+      ]
+    },
+    "09f5e3455f4c7b55b9c0ff4ed83d1a6ca2821d9e": {
+      "path": "libraries/nestjs-libraries/src/database/prisma/posts/posts.service.ts",
+      "lines": [
+        [510, 543],
+        [744, 755],
+        [1064, 1071],
+        [793, 825]
+      ]
+    },
+    "d68a342b50e389bba2eb271c4e66b3e708e98406": {
+      "path": "apps/orchestrator/src/activities/post.activity.ts",
+      "lines": [
+        [424, 467]
+      ]
+    },
+    "6c40dc9e6b194b3dcbdeb8b9984d75b22b7d2648": {
+      "path": "libraries/nestjs-libraries/src/integrations/social/linkedin.provider.ts",
+      "lines": [
+        [697, 706],
+        [731, 740],
+        [629, 644]
+      ]
+    },
+    "1c8e058a5d6d4ba6e56f9ce81baece6dfddd833d": {
+      "path": "libraries/nestjs-libraries/src/integrations/social/linkedin.page.provider.ts",
+      "lines": [
+        [287, 302]
+      ]
+    },
+    "797c5e302c0dad1627cd25c7a938aaa7b62d9567": {
+      "path": "libraries/nestjs-libraries/src/integrations/social/threads.provider.ts",
+      "lines": [
+        [260, 275]
+      ]
+    },
+    "ebbf1b042cac0cb3d5fa848a9cf4c85830869de9": {
+      "path": "libraries/nestjs-libraries/src/integrations/social/slack.provider.ts",
+      "lines": [
+        [220, 227]
+      ]
+    },
+    "c0a71e29ba403a90cfa3f441f036337713079d61": {
+      "path": "libraries/nestjs-libraries/src/integrations/social/pinterest.provider.ts",
+      "lines": [
+        [464, 480],
+        [350, 355],
+        [295, 301]
+      ]
+    },
+    "b8544c73938cf07e8756ff87cbbfb38929c5f97a": {
+      "path": "libraries/nestjs-libraries/src/integrations/social/instagram.provider.ts",
+      "lines": [
+        [810, 818]
+      ]
+    },
+    "db023cdf58cf25fbedef081357c0e731bfdd9b11": {
+      "path": "libraries/nestjs-libraries/src/integrations/social/instagram.standalone.provider.ts",
+      "lines": [
+        [198, 211]
+      ]
+    },
+    "29064dbd35918631ed1d325498cc2f975fd044d4": {
+      "path": "libraries/nestjs-libraries/src/integrations/social/bluesky.provider.ts",
+      "lines": [
+        [430, 440],
+        [477, 483],
+        [605, 610],
+        [654, 661]
+      ]
+    },
+    "bff42bf7e8d4ffe6efbed501278751d888ab25c4": {
+      "path": "libraries/nestjs-libraries/src/integrations/social/tumblr.provider.ts",
+      "lines": [
+        [606, 619],
+        [372, 387],
+        [518, 527]
+      ]
+    },
+    "c2830afdd0c3cdbd3ce78377b7066562fc58de06": {
+      "path": "libraries/nestjs-libraries/src/database/prisma/posts/posts.repository.ts",
+      "lines": [
+        [684, 691]
+      ]
+    },
+    "6756ae653cc52dca7e03d5b997c7549e1b2782b5": {
+      "path": "libraries/nestjs-libraries/src/database/prisma/posts/posts.service.ts",
+      "lines": [
+        [506, 539],
+        [740, 751],
+        [1060, 1067],
+        [789, 821]
+      ]
+    },
+    "c94a039901dd4cd5b7d9fa0ae7ecd1da4c464024": {
+      "path": "apps/orchestrator/src/activities/post.activity.ts",
+      "lines": [
+        [370, 413]
+      ]
+    },
+    "bf866441bca71968254fd2649a2431aaacfe9b84": {
+      "path": "libraries/nestjs-libraries/src/database/prisma/posts/posts.service.ts",
+      "lines": [
+        [506, 539],
+        [738, 749],
+        [1049, 1056],
+        [787, 809]
+      ]
+    },
+    "d5dde8f8c9f037af48549a6967683271d7897b36": {
+      "path": "src/commands/posts.ts",
+      "lines": [
+        [93, 104],
+        [56, 69],
+        [263, 276]
+      ]
+    },
+    "9ce4f3ae4cd00b13b639e67f03e5c0e54d7d2ddb": {
+      "path": "src/index.ts",
+      "lines": [
+        [27, 33]
+      ]
+    }
+  }
+}

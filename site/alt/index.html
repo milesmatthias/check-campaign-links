@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Does Postiz send image alt text? Check by channel and version</title>
+  <meta name="description" content="Compare Pinterest, Slack, Instagram, LinkedIn and other Postiz channels. Check the exact worker release, field limits and a comma problem in the CLI.">
+  <link rel="canonical" href="https://softwarebymiles.com/check-campaign-links/postiz-alt-text/">
+  <link rel="icon" href="../icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="guide.css">
+  <link rel="alternate" type="text/markdown" href="index.md">
+  <link rel="describedby" href="../llms.txt">
+  <link rel="alternate" type="application/json" title="Postiz image description coverage" href="coverage.json">
+  <meta property="og:title" content="Does Postiz send image alt text?">
+  <meta property="og:description" content="Check how 13 channel identifiers handle one photo across 10 Postiz releases.">
+  <meta property="og:url" content="https://softwarebymiles.com/check-campaign-links/postiz-alt-text/">
+  <meta property="og:type" content="article">
+  <meta property="og:image" content="https://softwarebymiles.com/check-campaign-links/icon.png">
+  <script src="guide.js" defer></script>
+</head>
+<body>
+  <header>
+    <a class="brand" href="../">Check Campaign Links</a>
+    <a href="index.md">Agent guide</a>
+  </header>
+  <main class="answer">
+    <h1>Does Postiz send image alt text?</h1>
+    <p class="lead">It depends on the channel and the publishing worker. In 2.30.0, Pinterest takes up to 500 UTF-16 code units. Slack sends an empty field.</p>
+
+    <div id="lookup" hidden>
+      <div class="choices">
+        <label>Channel
+          <select id="channel">
+            $channels
+          </select>
+        </label>
+        <label>Postiz worker release
+          <select id="worker" aria-describedby="worker-help">
+            $versions
+            <option value="">Unknown or unlisted</option>
+          </select>
+        </label>
+      </div>
+      <div role="status" aria-live="polite" aria-atomic="true">
+        <p id="context"></p>
+        <h2 id="result"></h2>
+        <p id="detail"></p>
+      </div>
+      <nav id="proof" aria-label="Source code for this decision"></nav>
+    </div>
+    <p class="note" id="worker-help">Use the exact release that schedules and publishes the post. If you only know your CLI version or use a cloud build you can’t identify, choose unknown.</p>
+    <p>This check covers one new feed post with one uploaded JPEG, a valid path and a nonempty, approved description. It shows what Postiz puts in the request. Check the saved attachment and the published image separately.</p>
+
+    <section>
+      <h2>What changed between releases?</h2>
+      <p>Only the ten reviewed releases are covered. They are 2.25.2, 2.25.3, 2.26.0 through 2.26.4, 2.27.0, 2.28.0 and 2.30.0.</p>
+      <table>
+        <caption class="sr-only">How each channel handles a supplied image description</caption>
+        <thead><tr><th scope="col">Channel</th><th scope="col">What the worker sends</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Pinterest</th><td>Omits it through 2.26.0. From 2.26.1, sends the <a href="https://github.com/gitroomhq/postiz-app/blob/9b382b32ca609d46f46e326489ec336c73aec74f/libraries/nestjs-libraries/src/integrations/social/pinterest.provider.ts#L358-L363">first 500 UTF-16 units</a>.</td></tr>
+          <tr><th scope="row">Instagram, including Standalone</th><td>Omits it in both 2.25 releases. From 2.26.0, includes it with a <a href="https://github.com/gitroomhq/postiz-app/blob/9b382b32ca609d46f46e326489ec336c73aec74f/libraries/nestjs-libraries/src/integrations/social/instagram.provider.ts#L93-L96">1,000-unit limit</a>.</td></tr>
+          <tr><th scope="row">Bluesky, Mastodon, Mastodon Custom, Tumblr</th><td>Includes the description.</td></tr>
+          <tr><th scope="row">Slack</th><td>Sets <a href="https://github.com/gitroomhq/postiz-app/blob/9b382b32ca609d46f46e326489ec336c73aec74f/libraries/nestjs-libraries/src/integrations/social/slack.provider.ts#L222-L229">an empty field</a> even when you supply text.</td></tr>
+          <tr><th scope="row">Facebook, LinkedIn profile and Page, Threads, X</th><td>Omits the description from the reviewed request.</td></tr>
+        </tbody>
+      </table>
+      <p>Some characters take two UTF-16 units. If the text exceeds a limit, ask for a shorter approved version. If the description is required, hold the post wherever the text is missing or unverified.</p>
+    </section>
+
+    <section>
+      <h2>Check what your agent supplied</h2>
+      <h3>A comma can cut a description short</h3>
+      <p>For one photo, <code>--alt "Red kayak, foggy lake"</code> gives the photo just <mark>Red kayak</mark>. The <a href="https://github.com/gitroomhq/postiz-agent/blob/a3974371774a13b0cc1d28e017c8337c4c3669d4/src/commands/posts.ts#L93-L104">postiz-agent 2.0.35 parser</a> splits on commas and trims spaces even inside a quoted argument. Use structured JSON to keep the full text.</p>
+      <h3>Use an attachment object in Postiz MCP</h3>
+      <p>A bare URL has no description. Supply the uploaded path and approved text together in the <a href="https://github.com/gitroomhq/postiz-app/blob/9b382b32ca609d46f46e326489ec336c73aec74f/libraries/nestjs-libraries/src/chat/tools/integration.schedule.post.ts#L54-L62">scheduling tool</a>.</p>
+      <pre><code>{
+  "attachments": [{
+    "path": "&lt;uploaded path&gt;",
+    "alt": "Red kayak, foggy lake"
+  }]
+}</code></pre>
+      <p>This is an input fragment. The <a href="https://github.com/gitroomhq/postiz-app/blob/9b382b32ca609d46f46e326489ec336c73aec74f/libraries/nestjs-libraries/src/chat/tools/posts.list.tool.ts#L113-L128">list tool omits attachments</a>, so a missing description there tells you nothing about what was saved. A post ID alone can’t establish what readers received.</p>
+      <h3>Read the saved description</h3>
+      <p>In 2.30.0, if you have edit access, <a href="https://github.com/gitroomhq/postiz-app/blob/9b382b32ca609d46f46e326489ec336c73aec74f/apps/frontend/src/components/launches/calendar.tsx#L193-L205">reopen the saved post</a> from the calendar. Select the right channel. In that photo’s settings, compare the photo and <a href="https://github.com/gitroomhq/postiz-app/blob/9b382b32ca609d46f46e326489ec336c73aec74f/apps/frontend/src/components/launches/helpers/media.settings.component.tsx#L312-L320">Alt Text field</a> with the approved original. Close without saving. If you can’t verify it, keep the post on hold.</p>
+    </section>
+
+    <section>
+      <h2>Use the same check offline</h2>
+      <p>Download the <a href="coverage.json">version table in JSON</a> and use an exact match. For Pinterest on 2.30.0, this returns <code>capped</code>.</p>
+      <pre><code>jq -r --arg v '2.30.0' --arg c 'pinterest' \
+  '.channels[$$c].versions[$$v] // "unknown"' coverage.json</code></pre>
+      <p>Use <code>unknown</code> for custom builds, versions you can’t confirm, missing paths, drafts, older pending jobs, videos, carousels and other formats. In 2.25.2, also treat <code>(post:...)</code> references as unknown because they may be rewritten.</p>
+      <p class="note">Independent source review on <time datetime="$reviewed">$reviewed</time> of each release’s current workflow. No live posts. Your selections stay in this page.</p>
+      <nav aria-label="Reference files">
+        <a href="index.md">Agent guide</a>
+        <a href="sources.json">Source lines in JSON</a>
+        <a href="https://github.com/milesmatthias/check-campaign-links/tree/main/site/alt">View on GitHub</a>
+      </nav>
+    </section>
+  </main>
+  <footer>
+    <a href="../">All checks</a>
+    <a href="../postiz-duplicates/">Check for duplicates</a>
+    <a href="../postiz-timeout/">Check a timeout</a>
+  </footer>
+</body>
+</html>

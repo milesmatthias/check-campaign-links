@@ -36,3 +36,7 @@ local/
 !/.agents/plugins/marketplace.json
 !/mcp/manifest.json
 !/server.json
+
+# Public Postiz version reference
+!/site/alt/coverage.json
+!/site/alt/sources.json
