@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Why did my TikTok post ID change? Test JavaScript rounding and Postiz receipts</title>
+  <meta name="description" content="Reproduce a rounded TikTok post ID, check publicaly_available_post_id and see why a Postiz inbox handoff can say PUBLISHED. Download 19 offline tests.">
+  <link rel="canonical" href="https://softwarebymiles.com/check-campaign-links/tiktok-post-id/">
+  <link rel="icon" href="../icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="example.css">
+  <link rel="alternate" type="text/markdown" href="index.md">
+  <link rel="describedby" href="../llms.txt">
+  <link rel="alternate" type="application/json" title="TikTok status test cases" href="cases.json">
+  <meta property="og:title" content="Why did my TikTok post ID change?">
+  <meta property="og:description" content="Three TikTok IDs can become one JavaScript number. Try a fictional receipt and 19 offline test cases.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://softwarebymiles.com/check-campaign-links/tiktok-post-id/">
+  <meta property="og:image" content="https://softwarebymiles.com/check-campaign-links/icon.png">
+  <script src="example.js" defer></script>
+</head>
+<body>
+  <header>
+    <a class="brand" href="../">Check Campaign Links</a>
+    <a href="index.md">Agent guide</a>
+  </header>
+  <main class="answer">
+    <h1>Why did my TikTok post ID change?</h1>
+    <p class="lead">JavaScript can round a long post ID before you build the link. Keep the original response text. One TikTok draft can also produce several public posts, so check every ID before reporting a result or retrying.</p>
+
+    <section class="demo">
+      <h2>Three IDs, one upload</h2>
+      <p>These fictional IDs differ only in the last three digits. See what reaches the campaign report.</p>
+      <div id="choices" role="group" aria-label="Read the example as" hidden>
+        <button type="button" data-view="rounded" aria-pressed="true">JavaScript numbers</button>
+        <button type="button" data-view="first" aria-pressed="false">First ID only</button>
+        <button type="button" data-view="exact" aria-pressed="false">Exact strings</button>
+      </div>
+      <article>
+        <table aria-label="Original TikTok IDs and the resulting report">
+          <thead><tr><th scope="col">Original ID</th><th scope="col">Report</th></tr></thead>
+          <tbody>
+            <tr><td>7410000000000000<mark>001</mark></td><td>7410000000000000<mark>000</mark></td></tr>
+            <tr><td>7410000000000000<mark>002</mark></td><td>7410000000000000<mark>000</mark></td></tr>
+            <tr><td>7410000000000000<mark>477</mark></td><td>7410000000000000<mark>000</mark></td></tr>
+          </tbody>
+        </table>
+        <p aria-live="polite" id="outcome">0 of 3 IDs match. Every row rounded to the same number. The original digits are missing from this report.</p>
+      </article>
+      <div class="actions">
+        <a class="primary" href="tiktok-post-id-tests.zip" download>Download 19 tests</a>
+        <a href="cases.json">View JSON</a>
+      </div>
+      <p class="note">Fictional examples only. No upload, account connection or live post.</p>
+    </section>
+
+    <section>
+      <h2>Read the original TikTok receipt</h2>
+      <p>In a <a href="https://developers.tiktok.com/docs/en/content-posting-api-reference-get-video-status">Get Post Status response</a>, the field is spelled <code>publicaly_available_post_id</code>. Keep each list entry as a decimal string. Compare every value with the report, including repeats. The order alone cannot tell you when the posts appeared.</p>
+      <p>In JavaScript, read the original body as text. Use a parser that preserves large integers or the <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/JSON/parse">reviver’s source text</a>. Calling <code>String</code> or <code>BigInt</code> on an already rounded number cannot restore lost digits.</p>
+      <p>If you have only a rounded export, get the original response or independent records. Check account, content and <a href="https://developers.tiktok.com/docs/en/content-posting-api-track-post-status">current visibility</a> separately. A post can become private later.</p>
+    </section>
+
+    <section>
+      <h2>Postiz says PUBLISHED. Is the post public?</h2>
+      <p>In Postiz 2.30.0, the <a href="https://github.com/gitroomhq/postiz-app/blob/9b382b32ca609d46f46e326489ec336c73aec74f/libraries/nestjs-libraries/src/integrations/social/tiktok.provider.ts#L487-L506">TikTok</a> and <a href="https://github.com/gitroomhq/postiz-app/blob/9b382b32ca609d46f46e326489ec336c73aec74f/libraries/nestjs-libraries/src/integrations/social/tiktok.business.provider.ts#L532-L554">TikTok Business</a> providers can report a completed handoff to the creator’s inbox. The <a href="https://github.com/gitroomhq/postiz-app/blob/9b382b32ca609d46f46e326489ec336c73aec74f/libraries/nestjs-libraries/src/database/prisma/posts/posts.repository.ts#L726-L736">saved state</a> can say <code>PUBLISHED</code> at that point.</p>
+      <h3>Messages link and a missing ID</h3>
+      <p>With an inbox link and <code>releaseId=missing</code>, check whether the creator received the notification or already finished posting. TikTok’s <code>SEND_TO_USER_INBOX</code> confirms notification. A stale receipt cannot show what happened next.</p>
+      <h3>Profile link or one post link</h3>
+      <p><code>PUBLISH_COMPLETE</code> can arrive without a public ID. A profile link identifies no particular post. The <a href="https://github.com/gitroomhq/postiz-app/blob/9b382b32ca609d46f46e326489ec336c73aec74f/libraries/nestjs-libraries/src/integrations/social/tiktok.provider.ts#L530-L537">standard Postiz provider</a> reads the first public ID, even when the response contains several. Check the full list for the same publish job. Hold retries while evidence is incomplete.</p>
+      <p>The agent’s <a href="https://github.com/gitroomhq/postiz-app/blob/9b382b32ca609d46f46e326489ec336c73aec74f/libraries/nestjs-libraries/src/chat/tools/posts.list.tool.ts#L111-L129">postsListTool</a> omits the release URL and ID. A saved List Posts response can include both. Neither establishes the public count.</p>
+    </section>
+
+    <section>
+      <h2>Test your integration offline</h2>
+      <p>Unpack the <a href="tiktok-post-id-tests.zip" download>test ZIP</a>. Review the <a href="read-status.mjs">decoder</a> and <a href="read-status.test.mjs">test file</a>. Use a Node runtime with JSON reviver source support. We tested Node 22.22.3.</p>
+      <pre><code>node --test read-status.test.mjs</code></pre>
+      <p>Expect 19 passing tests. Change the import to test your decoder. For another language, pass each <code>body</code> in <a href="cases.json">cases.json</a> as untouched text and compare with <code>expect</code>. A null result means review the input. These fixtures cover the standard TikTok Content Posting API. The Business API uses a separate format.</p>
+      <p class="note"><a href="sha256.txt">SHA-256 checksums</a> · <a href="https://github.com/milesmatthias/check-campaign-links/tree/main/site/tiktok">Source and license</a> · Reviewed December 19, 2026</p>
+    </section>
+  </main>
+  <footer>
+    <a href="../postiz-timeout/">Check a Postiz timeout</a>
+    <a href="../">All checks</a>
+    <a href="../llms.txt">For agents</a>
+  </footer>
+</body>
+</html>

@@ -182,7 +182,7 @@ class StaticDiscovery(unittest.TestCase):
         self.assertIn(f"({origin}/.well-known/agent-skills/index.json)", root)
         headers = (self.path / "_headers").read_text()
         sources = [root, guide]
-        for part in ("", "postiz-empty-reply/", "bluesky-retry/", "postiz-duplicates/", "postiz-timeout/", "bluesky-thread/", "postiz-alt-text/"):
+        for part in ("", "postiz-empty-reply/", "bluesky-retry/", "postiz-duplicates/", "postiz-timeout/", "bluesky-thread/", "postiz-alt-text/", "tiktok-post-id/"):
             folder = self.product / part
             page = Page()
             page.feed((folder / "index.html").read_text())
@@ -207,13 +207,48 @@ class StaticDiscovery(unittest.TestCase):
             for url in re.findall(r"\]\(([^)]+)\)", src):
                 target = urlparse(url)
                 self.assertEqual(target.scheme, "https")
-                self.assertIn(target.hostname, {"softwarebymiles.com", "github.com"})
+                allowed = {"softwarebymiles.com", "github.com"}
+                if src == (self.product / "tiktok-post-id" / "index.md").read_text():
+                    allowed.update({"developers.tiktok.com", "developer.mozilla.org"})
+                self.assertIn(target.hostname, allowed)
                 if target.hostname == "softwarebymiles.com" and target.path != "/":
                     local = self.path / target.path.lstrip("/")
                     self.assertTrue(local.resolve().is_relative_to(self.path.resolve()))
                     if target.path.endswith("/"):
                         local /= "index.html"
                     self.assertTrue(local.is_file(), url)
+
+    def test_tiktok_download_and_status_examples(self):
+        root = self.product / "tiktok-post-id"
+        suite = json.loads((root / "cases.json").read_text())
+        self.assertEqual(len({c["name"] for c in suite["cases"]}), 19)
+        self.assertEqual(suite["version"], 1)
+        page = (root / "index.html").read_text()
+        first = suite["cases"][0]
+        ids = first["expect"]["ids"]
+        self.assertEqual(len(set(ids)), 3)
+        self.assertEqual(len(set(map(float, ids))), 1)
+        for exact in ids:
+            self.assertIn(exact, re.sub(r"</?mark>", "", page))
+        for case in suite["cases"]:
+            data = json.loads(case["body"])["data"]
+            if case["expect"] is not None:
+                self.assertEqual(case["expect"]["status"], data["status"])
+                self.assertEqual(case["expect"]["ids"], [str(n) for n in data.get("publicaly_available_post_id", [])])
+        names = {"read-status.mjs", "read-status.test.mjs", "cases.json", "index.md"}
+        zipname = "tiktok-post-id-tests.zip"
+        with ZipFile(root / zipname) as archive:
+            self.assertCountEqual(archive.namelist(), names | {"LICENSE"})
+            self.assertEqual(archive.read("LICENSE"), (ROOT / "LICENSE").read_bytes())
+            for name in names:
+                self.assertEqual(archive.read(name), (root / name).read_bytes())
+        self.assertCountEqual((root / "sha256.txt").read_text().splitlines(), [
+            sha256((root / name).read_bytes()).hexdigest() + "  " + name for name in names | {zipname}
+        ])
+        for name in ("read-status.mjs", "read-status.test.mjs", "example.js"):
+            script = (root / name).read_text()
+            for word in ("fetch(", "sendBeacon", "XMLHttpRequest", "localStorage", "cookie", "WebSocket"):
+                self.assertNotIn(word, script)
 
     def test_one_file_scan_and_release_match(self):
         folder = self.product / "postiz-duplicates"
@@ -252,7 +287,7 @@ class StaticDiscovery(unittest.TestCase):
         links = [entry.text for entry in ET.parse(self.product / "sitemap.xml").iterfind(".//{*}loc")]
         self.assertCountEqual(links, [f"{build_site.ORIGIN}/{package.NAME}/{slug}"
                                      for slug in ("", "postiz-duplicates/", "bluesky-retry/",
-                                                  "postiz-empty-reply/", "postiz-timeout/", "bluesky-thread/", "postiz-alt-text/")])
+                                                  "postiz-empty-reply/", "postiz-timeout/", "bluesky-thread/", "postiz-alt-text/", "tiktok-post-id/")])
         self.assertIn('href="sitemap.xml"',(self.product / "index.html").read_text())
 
     def test_timeout_examples_explain_why_the_error_needs_a_provider_check(self):

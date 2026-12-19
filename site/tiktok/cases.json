@@ -1,0 +1,148 @@
+{
+  "version": 1,
+  "scope": "Fictional TikTok Content Posting API status responses. Use each body as original UTF-8 text. Compare decimal ID strings in order. A null expectation means reject the input.",
+  "reference": "https://developers.tiktok.com/docs/en/content-posting-api-reference-get-video-status",
+  "cases": [
+    {
+      "name": "three-ids-one-rounded-number",
+      "body": "{\"data\":{\"status\":\"PUBLISH_COMPLETE\",\"publicaly_available_post_id\":[7410000000000000001,7410000000000000002,7410000000000000477]},\"error\":{\"code\":\"ok\"}}",
+      "expect": {
+        "status": "PUBLISH_COMPLETE",
+        "ids": [
+          "7410000000000000001",
+          "7410000000000000002",
+          "7410000000000000477"
+        ]
+      }
+    },
+    {
+      "name": "one-large-id",
+      "body": "{\"data\":{\"status\":\"PUBLISH_COMPLETE\",\"publicaly_available_post_id\":[7410000000000000001]},\"error\":{\"code\":\"ok\"}}",
+      "expect": {
+        "status": "PUBLISH_COMPLETE",
+        "ids": [
+          "7410000000000000001"
+        ]
+      }
+    },
+    {
+      "name": "two-different-ids",
+      "body": "{\"data\":{\"status\":\"PUBLISH_COMPLETE\",\"publicaly_available_post_id\":[7410000000000000001,7410000000000200477]},\"error\":{\"code\":\"ok\"}}",
+      "expect": {
+        "status": "PUBLISH_COMPLETE",
+        "ids": [
+          "7410000000000000001",
+          "7410000000000200477"
+        ]
+      }
+    },
+    {
+      "name": "complete-without-a-public-id",
+      "body": "{\"data\":{\"status\":\"PUBLISH_COMPLETE\"},\"error\":{\"code\":\"ok\"}}",
+      "expect": {
+        "status": "PUBLISH_COMPLETE",
+        "ids": []
+      }
+    },
+    {
+      "name": "inbox-delivered",
+      "body": "{\"data\":{\"status\":\"SEND_TO_USER_INBOX\"},\"error\":{\"code\":\"ok\"}}",
+      "expect": {
+        "status": "SEND_TO_USER_INBOX",
+        "ids": []
+      }
+    },
+    {
+      "name": "processing-upload",
+      "body": "{\"data\":{\"status\":\"PROCESSING_UPLOAD\",\"uploaded_bytes\":24576},\"error\":{\"code\":\"ok\"}}",
+      "expect": {
+        "status": "PROCESSING_UPLOAD",
+        "ids": []
+      }
+    },
+    {
+      "name": "processing-download",
+      "body": "{\"data\":{\"status\":\"PROCESSING_DOWNLOAD\",\"downloaded_bytes\":1024},\"error\":{\"code\":\"ok\"}}",
+      "expect": {
+        "status": "PROCESSING_DOWNLOAD",
+        "ids": []
+      }
+    },
+    {
+      "name": "failed-processing",
+      "body": "{\"data\":{\"status\":\"FAILED\",\"fail_reason\":\"file_format_check_failed\"},\"error\":{\"code\":\"ok\"}}",
+      "expect": {
+        "status": "FAILED",
+        "ids": []
+      }
+    },
+    {
+      "name": "rejected-api-request",
+      "body": "{\"data\":{\"status\":\"PUBLISH_COMPLETE\",\"publicaly_available_post_id\":[7410000000000000001]},\"error\":{\"code\":\"access_token_invalid\"}}",
+      "expect": null
+    },
+    {
+      "name": "wrong-field-spelling",
+      "body": "{\"data\":{\"status\":\"PUBLISH_COMPLETE\",\"publicly_available_post_id\":[1234]},\"error\":{\"code\":\"ok\"}}",
+      "expect": null
+    },
+    {
+      "name": "float-id",
+      "body": "{\"data\":{\"status\":\"PUBLISH_COMPLETE\",\"publicaly_available_post_id\":[7.41e18]},\"error\":{\"code\":\"ok\"}}",
+      "expect": null
+    },
+    {
+      "name": "outside-int64",
+      "body": "{\"data\":{\"status\":\"PUBLISH_COMPLETE\",\"publicaly_available_post_id\":[9223372036854775808]},\"error\":{\"code\":\"ok\"}}",
+      "expect": null
+    },
+    {
+      "name": "zero-id",
+      "body": "{\"data\":{\"status\":\"PUBLISH_COMPLETE\",\"publicaly_available_post_id\":[0]},\"error\":{\"code\":\"ok\"}}",
+      "expect": null
+    },
+    {
+      "name": "unexpected-status",
+      "body": "{\"data\":{\"status\":\"UNKNOWN\"},\"error\":{\"code\":\"ok\"}}",
+      "expect": null
+    },
+    {
+      "name": "wrong-list-shape",
+      "body": "{\"data\":{\"status\":\"PUBLISH_COMPLETE\",\"publicaly_available_post_id\":\"123\"},\"error\":{\"code\":\"ok\"}}",
+      "expect": null
+    },
+    {
+      "name": "inbox-with-public-ids",
+      "body": "{\"data\":{\"status\":\"SEND_TO_USER_INBOX\",\"publicaly_available_post_id\":[7410000000000000001]},\"error\":{\"code\":\"ok\"}}",
+      "expect": null
+    },
+    {
+      "name": "repeated-position",
+      "body": "{\"data\":{\"status\":\"PUBLISH_COMPLETE\",\"publicaly_available_post_id\":[7410000000000000001,7410000000000000001]},\"error\":{\"code\":\"ok\"}}",
+      "expect": {
+        "status": "PUBLISH_COMPLETE",
+        "ids": [
+          "7410000000000000001",
+          "7410000000000000001"
+        ]
+      }
+    },
+    {
+      "name": "duplicate-status-key",
+      "body": "{\"data\":{\"status\":\"PUBLISH_COMPLETE\",\"status\":\"SEND_TO_USER_INBOX\"},\"error\":{\"code\":\"ok\"}}",
+      "expect": null
+    },
+    {
+      "name": "decimal-strings",
+      "body": "{\"data\":{\"status\":\"PUBLISH_COMPLETE\",\"publicaly_available_post_id\":[\"7410000000000000001\",\"7410000000000000002\"]},\"error\":{\"code\":\"ok\"}}",
+      "expect": {
+        "status": "PUBLISH_COMPLETE",
+        "ids": [
+          "7410000000000000001",
+          "7410000000000000002"
+        ]
+      },
+      "extension": "Accept decimal strings from an exact transport. TikTok documents integers."
+    }
+  ]
+}

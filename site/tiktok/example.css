@@ -1,0 +1,28 @@
+.demo { border: 0; padding: 0; margin-top: 2rem; }
+.demo article { margin-top: .5rem; }
+table { border-collapse: collapse; width: 100%; text-align: left; }
+th, td { padding: .25rem 0; }
+th { font-weight: 550; font-size: var(--small); color: var(--secondary); }
+td { font: 1rem/1.45 ui-monospace, "SFMono-Regular", Consolas, monospace; }
+mark { background: var(--mark); color: inherit; font-weight: 650; }
+td:first-child mark { background: transparent; }
+mark.same { background: var(--highlight); }
+#outcome { line-height: 1.5; padding-top: .95rem; border-top: 1px solid var(--rule); }
+.answer p code, .answer a { overflow-wrap: anywhere; }
+pre { overflow-wrap: anywhere; }
+@media (max-width: 34rem) {
+  #choices { gap: 0 1rem; }
+  .demo article { padding: .8rem; }
+  table, tbody, tr { display: block; }
+  thead { position: absolute; clip-path: inset(50%); height: 1px; overflow: hidden; }
+  tr + tr { border-top: 1px solid var(--rule); padding-top: .45rem; margin-top: .45rem; }
+  td { display: flex; gap: 0; font-size: var(--small); padding: .12rem 0; }
+  td::before { font: 500 .8125rem/1.6 system-ui, sans-serif; color: var(--secondary); width: 5rem; }
+  td:first-child::before { content: "Original"; }
+  td:last-child::before { content: "Report"; }
+}
+@media (max-width: 21rem) {
+  #choices { gap: 0 .65rem; }
+  #choices button { font-size: .8125rem; }
+  td::before { width: 4rem; }
+}

@@ -10,6 +10,12 @@ Runs offline with Python 3.10+ and the standard library. No account access, URL 
 
 [Inspect three worked examples](https://softwarebymiles.com/check-campaign-links/) · [Guide for agents](https://softwarebymiles.com/check-campaign-links/llms.txt) · [Machine-readable skill index](https://softwarebymiles.com/.well-known/agent-skills/index.json)
 
+## Why does the TikTok post ID look rounded or point to the wrong post?
+
+One TikTok upload can yield multiple posts. In the original Content Posting API status, read the full `publicaly_available_post_id` array and preserve its decimal digits. The [worked example](https://softwarebymiles.com/check-campaign-links/tiktok-post-id/) shows how three IDs can turn into the same JavaScript number. Postiz 2.30.0 can also save an inbox handoff as `PUBLISHED`. Check the creator’s receipt before any retry.
+
+[Test your integration](https://softwarebymiles.com/check-campaign-links/tiktok-post-id/tiktok-post-id-tests.zip) with [19 fictional responses](site/tiktok/cases.json). Review the [decoder](site/tiktok/read-status.mjs) and [test file](site/tiktok/read-status.test.mjs), then run `node --test read-status.test.mjs` from the unpacked folder in Node with JSON reviver source support. These standalone examples include `SEND_TO_USER_INBOX` and `PUBLISH_COMPLETE`. See [how to interpret the receipt](site/tiktok/index.md).
+
 ## Does Postiz send image alt text?
 
 [Check the publishing worker and channel](https://softwarebymiles.com/check-campaign-links/postiz-alt-text/) before relying on the description. For a single feed photo on 2.30.0, Pinterest takes up to 500 UTF-16 code units and Slack sets an empty field. Pinterest on 2.26.0 omits it. [Read the source notes](site/alt/index.md) or use [the version table](site/alt/coverage.json) offline. There’s no need to install the checker.

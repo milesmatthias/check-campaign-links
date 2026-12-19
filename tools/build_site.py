@@ -189,6 +189,20 @@ def build(output):
     put_file(lookup / "index.html", alt_guide.render(public_file))
     for name in ("index.md", "coverage.json", "sources.json", "guide.css", "guide.js"):
         put_file(lookup / name, public_file("site/alt/" + name))
+    # Standalone fixtures. Keep these separate from versioned skill and MCP bundles.
+    receipts = page / "tiktok-post-id"
+    for name in ("index.html", "example.css", "example.js", "index.md", "cases.json",
+                 "read-status.mjs", "read-status.test.mjs"):
+        put_file(receipts / name, public_file("site/tiktok/" + name))
+    suite = {name: (receipts / name).read_bytes()
+             for name in ("index.md", "cases.json", "read-status.mjs", "read-status.test.mjs")}
+    suite["LICENSE"] = public_file("LICENSE")
+    bundle = receipts / "tiktok-post-id-tests.zip"
+    digest = package.archive(bundle, suite)
+    hashes = [f"{digest}  {bundle.name}"] + [
+        f"{sha256(data).hexdigest()}  {name}" for name, data in suite.items() if name != "LICENSE"
+    ]
+    put_file(receipts / "sha256.txt", ("\n".join(hashes) + "\n").encode("ascii"))
     queue_example(page)
     timeout_example(page)
     thread_example(page)

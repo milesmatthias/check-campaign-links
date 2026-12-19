@@ -102,3 +102,36 @@
   Access-Control-Allow-Origin: *
   Cache-Control: no-cache
   Link: </check-campaign-links/postiz-alt-text/index.md>; rel="describedby"
+
+/check-campaign-links/tiktok-post-id/
+  Link: </check-campaign-links/tiktok-post-id/index.md>; rel="alternate"; type="text/markdown", </check-campaign-links/llms.txt>; rel="describedby"
+
+/check-campaign-links/tiktok-post-id/index.md
+  Content-Type: text/markdown; charset=utf-8
+  Link: </check-campaign-links/llms.txt>; rel="describedby", </check-campaign-links/tiktok-post-id/>; rel="canonical"
+
+/check-campaign-links/tiktok-post-id/cases.json
+  Content-Type: application/json; charset=utf-8
+  Access-Control-Allow-Origin: *
+  Cache-Control: no-cache
+  Link: </check-campaign-links/tiktok-post-id/index.md>; rel="describedby"
+
+/check-campaign-links/tiktok-post-id/read-status.mjs
+  Content-Type: text/plain; charset=utf-8
+  Content-Disposition: attachment; filename="read-status.mjs"
+  Cache-Control: no-cache
+
+/check-campaign-links/tiktok-post-id/read-status.test.mjs
+  Content-Type: text/plain; charset=utf-8
+  Content-Disposition: attachment; filename="read-status.test.mjs"
+  Cache-Control: no-cache
+
+/check-campaign-links/tiktok-post-id/sha256.txt
+  Content-Type: text/plain; charset=utf-8
+  Cache-Control: no-cache
+
+/check-campaign-links/tiktok-post-id/tiktok-post-id-tests.zip
+  Content-Type: application/zip
+  Content-Disposition: attachment; filename="tiktok-post-id-tests.zip"
+  Cache-Control: no-cache
+  Link: </check-campaign-links/tiktok-post-id/sha256.txt>; rel="describedby"

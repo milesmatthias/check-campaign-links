@@ -6,6 +6,8 @@ After a timeout or ECONNRESET, use [reconcile-postiz-timeout](../skills/reconcil
 
 With one saved Postiz list, [check duplicate posts](calendar.md#scan-for-duplicate-scheduled-posts) using the [Postiz queue skill](calendar.md#use-the-calendar-skill). It can also compare an approved CSV, using a separate scheduling receipt file when the IDs differ. For combined JSON or Bluesky evidence, choose one of the routes below for [Check Campaign Links](../skills/check-campaign-links/SKILL.md). Review the source before installing. The agent host needs access to Python 3.10+ and a shell. The checker uses the standard library. No API key, posting access or package download is needed to run a check.
 
+For a TikTok inbox handoff or a rounded post ID, [read the status guide](https://softwarebymiles.com/check-campaign-links/tiktok-post-id/index.md). Pass each [test case](https://softwarebymiles.com/check-campaign-links/tiktok-post-id/cases.json) to the local adapter as raw text. These fixtures run separately from the Python tools.
+
 For a required image description, use the [Postiz alt text guide](https://softwarebymiles.com/check-campaign-links/postiz-alt-text/index.md) and [version table](../site/alt/coverage.json) before scheduling. Check the exact worker release and channel. Return `unknown` for unlisted builds. A post list alone cannot verify the description.
 
 ## Test the workflow first
