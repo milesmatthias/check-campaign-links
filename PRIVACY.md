@@ -1,10 +1,12 @@
 # How Check Campaign Links handles data
 
-December 18, 2026 · Miles Matthias · [Project](https://softwarebymiles.com/check-campaign-links/)
+December 19, 2026 · Miles Matthias · [Project](https://softwarebymiles.com/check-campaign-links/)
 
 ## Running the checker
 
 The Python command reads approved posts and a redacted snapshot from standard input. It writes findings to standard output. The local MCP tools accept JSON from your client over standard input and return their results over standard output. They do not contact a provider, visit a URL, send analytics, or request access to a social account. No registration is required.
+
+The separate Postiz skill reads a redacted saved list from standard input. It can also read local files you specify for the approved calendar, the scheduling receipt map and an earlier export. It does not keep a history. By default it prints relevant IDs and reasons. Use `--counts-only` to omit IDs.
 
 Run the standalone command on a machine you trust to keep your work there. An agent, model provider, shell, log collector or workspace can separately see or retain files, arguments and results. In a hosted chat, a file you attach goes to that host. Check the host’s privacy and sharing controls before using it. Remove secrets, signed links, customer details and unrelated records. Use `--counts-only` in the CLI or `counts_only` over MCP to omit job IDs from the report.
 

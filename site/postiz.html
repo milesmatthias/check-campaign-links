@@ -3,6 +3,12 @@
     <p>An <a href="https://bluhook.com/log/x-posts-lost-their-links">operator documented this error</a> after scheduling a URL in a reply. In a <a href="https://github.com/gitroomhq/postiz-app/issues/1939">separate Postiz report</a>, turning off <code>shortLink</code> did not preserve the URL. Check your own deployment before assuming a cause.</p>
 
     <section>
+      <h2>Did Postiz save every reply and tracking link I approved?</h2>
+      <p>A list of top-level posts can omit replies. An absent reply needs more evidence. A saved reply with empty text is a different finding. Compare the saved content and destination with the approved reply, and verify which thread it belongs to separately. The checker cannot establish thread membership from the parent.</p>
+      <p>Have only a list? <a href="../postiz-duplicates/">Scan it for duplicate posts and time conflicts</a> without reconstructing a calendar.</p>
+    </section>
+
+    <section>
       <h2>Which post should the agent hold?</h2>
       <p>In this fictional thread, the parent promises a menu and the reply should link to it. They share a group so the checker can flag both together. The saved rows arrive in reverse order.</p>
       <article>
@@ -18,7 +24,7 @@
 
     <section>
       <h2>Reproduce the failure and the fix</h2>
-      <p>Save the <a href="https://github.com/milesmatthias/check-campaign-links/releases/download/v0.3.0/check-campaign-links.pyz">Python command</a> and verify its <a href="https://github.com/milesmatthias/check-campaign-links/releases/download/v0.3.0/SHA256SUMS">release checksum</a>. Download both examples to the same folder.</p>
+      <p>Save the <a href="https://github.com/milesmatthias/check-campaign-links/releases/download/v0.4.0/check-campaign-links.pyz">Python command</a> and verify its <a href="https://github.com/milesmatthias/check-campaign-links/releases/download/v0.4.0/SHA256SUMS">release checksum</a>. Download both examples to the same folder.</p>
       <h3>1. Check the <a href="empty-reply.json" download>empty reply</a></h3>
       <pre><code>python3 check-campaign-links.pyz queue --strict &lt; empty-reply.json</code></pre>
       <p>Expect exit 1. In the <a href="empty-reply-result.json">expected JSON</a>, <code>ids_by_decision.hold</code> contains <code>intro</code> and <code>reply</code>. This is one missing link affecting two posts.</p>

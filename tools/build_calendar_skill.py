@@ -76,7 +76,7 @@ def render():
     """Run the bundled fictional checkout example without reading any files."""
     args = arguments(["approved.csv", "--as-of", "2026-12-17T18:15:00Z"])
     approved = approvals({calendar!r})
-    response = saved_rows({saved!r})
+    response, _, _ = saved_rows({saved!r})
     report = compare(args, {{"approved": approved, "response": response, "as_of": args.as_of}},
                      datetime.now(timezone.utc))
     print(json.dumps({{"example": True, **report}}, separators=(",", ":")))
@@ -94,7 +94,10 @@ if __name__ == "__main__":
                     "instant answer HARD safe_text compare_content inspect one_snapshot evaluate"),
         definitions(SCRIPTS / "campaign_cli.py", "Options"),
         queue_comparison(),
-        definitions(EXAMPLES / "audit_calendar.py", "REQUIRED OPTIONAL approvals saved_rows arguments main"),
+        definitions(EXAMPLES / "queue_scan.py", "comparable_copy queue_scan"),
+        definitions(EXAMPLES / "audit_calendar.py",
+                    "REQUIRED OPTIONAL approvals receipt_map read_bounded saved_rows "
+                    "approval_flags arguments main emit_result"),
         demo,
     ]
     return "\n\n\n".join(parts).encode("utf-8")

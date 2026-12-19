@@ -1,5 +1,5 @@
 {
   "name": "check-campaign-links",
-  "version": "0.3.0",
-  "description": "Compare a saved Postiz queue with CSV or JSON approvals for missing links, UTM changes and wrong accounts. Check Bluesky records before retrying. Offline with Python 3.10+."
+  "version": "0.4.0",
+  "description": "Scan a saved Postiz queue for duplicate posts and scheduling conflicts. Verify links, accounts and times against CSV or JSON approvals. Check Bluesky records before retrying. Offline with Python 3.10+."
 }

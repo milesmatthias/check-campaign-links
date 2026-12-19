@@ -2,6 +2,7 @@
 import argparse
 from copy import deepcopy
 import json
+from hashlib import sha256
 from pathlib import Path
 from string import Template
 import subprocess
@@ -50,6 +51,8 @@ def example(directory, filename, payload, mode, expected_code):
 def guides(page):
     template = Template(public_file("site/guide.html").decode())
     pages = (
+        ("scan", "postiz-duplicates", "How do I find duplicate scheduled posts in Postiz?",
+         "Check a saved Postiz list for repeated posts and scheduling conflicts. One local Python file. No account access or upload."),
         ("postiz", "postiz-empty-reply", "Why did Postiz lose the link in my X reply?",
          "Check an empty X reply in a saved Postiz thread. Two example files show how to catch the missing link and verify a correction."),
         ("bluesky", "bluesky-retry", "Should I retry a failed Bluesky post?",
@@ -72,6 +75,28 @@ def guides(page):
             json.loads(public_file("skills/" + NAME + "/references/receipts.json")), "receipts", 1)
 
 
+def queue_example(page):
+    folder = page / "postiz-duplicates"
+    program = package.calendar_files()["audit_calendar.py"]
+    put_file(folder / "audit_calendar.py", program)
+    put_file(folder / "audit_calendar.py.sha256", (sha256(program).hexdigest() + "  audit_calendar.py\n").encode())
+    rows = [("A1", "09:00", "Winter menu", "coffee"), ("A2", "09:30", "Winter menu", "coffee"),
+            ("A3", "09:30", "Holiday hours", "coffee"), ("A4", "09:00", "Winter menu", "tea")]
+    posts = [{"id": key, "content": text, "state": "QUEUE", "publishDate": f"2027-01-08T{at}:00Z",
+              "integration": {"id": account, "providerIdentifier": "bluesky"}}
+             for key, at, text, account in rows]
+    payload = {"posts": posts}
+    command = [sys.executable, "-I", "-B", "-S", str(folder / "audit_calendar.py"), "--scan", "--strict"]
+    run = subprocess.run(command, input=json.dumps(payload).encode(), capture_output=True, timeout=10)
+    if run.returncode != 1 or run.stderr:
+        raise ValueError("Expected a local queue review")
+    report = json.loads(run.stdout)
+    if report["groups"] != {"same_time": [["A2", "A3"]], "repeated_queued_text": [["A1", "A2"]]}:
+        raise ValueError("Review the duplicate post example")
+    put_json(folder / "queue.json", payload)
+    put_json(folder / "scan-result.json", report)
+
+
 def build(output):
     # Never mix local artifacts, credentials or stale archives into a publishable tree.
     output.mkdir(parents=True, exist_ok=False)
@@ -80,8 +105,10 @@ def build(output):
         put_file(page / Path(name).name, public_file(name))
     put_file(output / "_headers", public_file("site/_headers"))
     guides(page)
+    queue_example(page)
     put_file(output / "llms.txt", public_file("site/domain-llms.txt"))
-    for document, directory in (("overview", page), ("postiz", page / "postiz-empty-reply"),
+    for document, directory in (("overview", page), ("scan", page / "postiz-duplicates"),
+                                ("postiz", page / "postiz-empty-reply"),
                                 ("bluesky", page / "bluesky-retry")):
         put_file(directory / "index.md", public_file("site/" + document + ".md"))
     skill = package.skill_files()

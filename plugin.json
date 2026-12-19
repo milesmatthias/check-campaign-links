@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "check-campaign-links",
-  "version": "0.3.0",
-  "description": "Compare a saved Postiz queue with CSV or JSON approvals for missing links, UTM changes and wrong accounts. Check Bluesky records before retrying. Offline with Python 3.10+.",
+  "version": "0.4.0",
+  "description": "Scan a saved Postiz queue for duplicate posts and scheduling conflicts. Verify links, accounts and times against CSV or JSON approvals. Check Bluesky records before retrying. Offline with Python 3.10+.",
   "author": {
     "name": "Miles Matthias"
   },
@@ -13,8 +13,8 @@
     "com.openai": {
       "interface": {
         "displayName": "Check Campaign Links",
-        "shortDescription": "Compare a Postiz queue with approved posts",
-        "longDescription": "Compare a saved Postiz queue with CSV or JSON approvals for missing links, UTM changes and wrong accounts. Check Bluesky records before retrying. Offline with Python 3.10+.",
+        "shortDescription": "Check Postiz duplicates, timing and links",
+        "longDescription": "Scan a saved Postiz queue for duplicate posts and scheduling conflicts. Verify links, accounts and times against CSV or JSON approvals. Check Bluesky records before retrying. Offline with Python 3.10+.",
         "developerName": "Miles Matthias",
         "category": "Productivity",
         "capabilities": [
@@ -23,7 +23,7 @@
         "websiteURL": "https://softwarebymiles.com/check-campaign-links/",
         "defaultPrompt": [
           "Audit my approved CSV against a Postiz export. What changed since the previous export?",
-          "Compare my approved posts with this saved Postiz queue. Which links or accounts changed?",
+          "Scan this saved Postiz list for duplicate posts or time conflicts. Show the IDs to review.",
           "Check these Bluesky records before I retry an uncertain send."
         ],
         "logo": "./assets/icon.png",

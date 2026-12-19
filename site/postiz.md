@@ -2,6 +2,10 @@
 
 If a reply originally contained only a URL and its stored text is now empty, hold the dependent thread for review. Changing `shortLink` alone cannot confirm that the link survived. Compare the actual saved reply with the original approval. If sending has started, check each live record before considering another send.
 
+## Did Postiz save every reply and tracking link I approved?
+
+A [Postiz list query](https://github.com/gitroomhq/postiz-app/blob/ed3eeb6df2054dbc9697b2a525967553b471f31b/libraries/nestjs-libraries/src/database/prisma/posts/posts.repository.ts#L225-L352) can omit replies. If a saved row is missing, get separate reply evidence. An existing row with blank text is a distinct result. The checker groups related approvals but cannot establish which thread a saved reply belongs to. With only a list you can still [check for duplicate posts](https://softwarebymiles.com/check-campaign-links/postiz-duplicates/index.md).
+
 ## Reproduce the decision offline
 
 Use the [verified Python command](https://softwarebymiles.com/check-campaign-links/index.md) with [the saved thread](https://softwarebymiles.com/check-campaign-links/postiz-empty-reply/empty-reply.json) and [the corrected thread](https://softwarebymiles.com/check-campaign-links/postiz-empty-reply/restored-reply.json). Run the commands separately. The first intentionally exits 1.

@@ -198,7 +198,7 @@ def inspect(approved, queue, as_of):
     return findings
 
 
-def one_snapshot(payload):
+def one_snapshot(payload, provider_flags=None, post_ids=None, earlier=None):
     exact(payload, "as_of approved response")
     exact(payload["response"], "posts")
     as_of = instant(payload["as_of"])
@@ -212,6 +212,14 @@ def one_snapshot(payload):
     ids = set()
     groups = {}
     reasons = {}
+    claimed = set()
+    previous_public = set()
+    previous_overlap = set()
+    if earlier:
+        before = earlier["exceptions"]
+        previous_public.update(before.get("publication_reference", ()))
+        previous_public.update(before.get("published_state", ()))
+        previous_overlap.update(before.get("possible_publication_under_other_id", ()))
     for row in array(payload["approved"]):
         exact(row, "id account provider at text", "url group")
         key = opaque(row["id"])
@@ -225,7 +233,27 @@ def one_snapshot(payload):
             public_url(row["url"])
         if "group" in row:
             groups[key] = opaque(row["group"])
-        reasons[key] = inspect(row, current.get(key), as_of)
+        # Approval and Postiz IDs can overlap. Never infer a missing receipt
+        # from a same-named saved row, a timestamp or matching text.
+        saved_id = key if post_ids is None else post_ids.get(key)
+        if saved_id is None:
+            reasons[key] = ["missing_scheduling_receipt"]
+        else:
+            require(saved_id not in claimed)
+            claimed.add(saved_id)
+            reasons[key] = inspect(row, current.get(saved_id), as_of)
+        # Both the map and any extra evidence are private adapter arguments,
+        # never fields read from untrusted JSON. All reasons use approval IDs.
+        extra = set((provider_flags or {}).get(key, ()))
+        if saved_id is not None and any(post["state"] == "PUBLISHED" for post in current.get(saved_id, ())):
+            extra.add("published_state")
+        if key in previous_public and not extra & {"published_state", "publication_reference"}:
+            extra.add("prior_publication_evidence")
+        if key in previous_overlap:
+            extra.add("possible_publication_under_other_id")
+        reasons[key].extend(sorted(extra))
+    if post_ids is not None:
+        require(set(post_ids) <= ids)
     pending = {g for key, g in groups.items() if reasons[key]}
     for key, g in groups.items():
         if g in pending and not reasons[key]:
@@ -235,7 +263,7 @@ def one_snapshot(payload):
     for rid, why in reasons.items():
         for item in why:
             grouped.setdefault(item, []).append(rid)
-    unclaimed = sum(len(group) for pid, group in current.items() if pid not in ids)
+    unclaimed = sum(len(group) for pid, group in current.items() if pid not in claimed)
     result = {"scope": "Supplied, sanitized Postiz queue rows only. One row per approved post ID. No account checked.",
             "checked": len(reasons), "counts": {k: summary[k] for k in ("match", "review", "hold")},
             "exceptions": grouped, "saved_rows_outside_approval_list": unclaimed,
@@ -244,6 +272,16 @@ def one_snapshot(payload):
             "next": "Resolve holds and ambiguity against current source records. Confirm any unassigned rows separately. "
                    "Never modify, cancel or replay a queued job based on this result.",
             "sources": {k: RULES["sources"][k]["url"] for k in ("preach", "pbluebefore", "pwrong", "phidden")}}
+    if "possible_publication_under_other_id" in grouped:
+        result["possible_publication"] = (
+            "An unassigned row in a supplied list indicates publication and matches the approved "
+            "account, platform, instant and text. Confirm the original record independently. "
+            "A duplicate is unproven. Do not resend, cancel or assign the other ID.")
+    if post_ids is not None:
+        result["id_basis"] = "approval_id"
+        result["mapped_approvals"] = len(claimed)
+        result["scope"] = ("One result per approval ID using the supplied scheduling receipts. "
+                           "Verify the source of the mapping independently.")
     result["decision"] = ("review_scope" if unclaimed and summary["match"] == len(reasons) else
                         "hold_listed" if summary["hold"] else "check_evidence" if summary["review"] else "matched_supplied_fields")
     decisions = {rid: answer(why) for rid, why in reasons.items()}
@@ -255,15 +293,17 @@ def one_snapshot(payload):
     return result, decisions
 
 
-def evaluate(payload, counts_only=False):
+def evaluate(payload, counts_only=False, *, provider_flags=None, previous_flags=None, post_ids=None):
     exact(payload, "as_of approved response", "previous")
     current = {k: v for k, v in payload.items() if k != "previous"}
-    result, new = one_snapshot(current)
+    old_result = None
     if "previous" in payload:
         previous = payload["previous"]
         exact(previous, "as_of response")
         require(instant(previous["as_of"]) < instant(current["as_of"]))
-        old_result, old = one_snapshot(dict(previous, approved=current["approved"]))
+        old_result, old = one_snapshot(dict(previous, approved=current["approved"]), previous_flags, post_ids)
+    result, new = one_snapshot(current, provider_flags, post_ids, old_result)
+    if old_result is not None:
         changes = {"no_longer_flagged": [], "newly_flagged": [], "still_flagged": [], "matched_both": []}
         for rid in old:
             if old[rid] == "match":
@@ -289,9 +329,10 @@ class Options(argparse.ArgumentParser):
         raise ValueError("Invalid arguments")
 
 
-def compare(args, payload, now):
+def compare(args, payload, now, *, provider_flags=None, previous_flags=None, post_ids=None):
     """A historical answer uses supplied times. Freshness adds a wall-clock guard."""
-    report = evaluate(payload, args.counts_only)
+    report = evaluate(payload, args.counts_only, provider_flags=provider_flags,
+                                  previous_flags=previous_flags, post_ids=post_ids)
     observed = instant(payload["as_of"])
     attention = report["decision"] != "matched_supplied_fields"
 
@@ -314,6 +355,115 @@ def compare(args, payload, now):
         "evidence_at": observed.isoformat(),
         "time_basis": "supplied" if args.fresh_within is None else "clock_checked",
         **report,
+    }
+
+
+def comparable_copy(text):
+    # A joiner in an emoji sequence is part of the copy. Preserve it for exact
+    # comparison while retaining the stricter approval check for invisible text.
+    return type(text) is str and safe_text(text.replace("\u200d", ""))
+
+
+def queue_scan(args, response, flags, now):
+    """Group independent IDs by exact, local-only comparisons. Keep text out of results."""
+    observed = instant(args.as_of) if args.as_of else None
+    base = {"check": "postiz_scan", "retry_authorized": False, "approvals_checked": False,
+            "replies_checked": False, "delivery_verified": False}
+    if args.fresh_within is not None:
+        if not now - timedelta(minutes=args.fresh_within) <= observed <= now:
+            return {**base, "status": "unusable_time", "next": "Check the snapshot time and obtain a fresh list."}
+    rows = response["posts"]
+    counts = Counter(row["id"] for row in rows)
+    scheduled = {}
+    by_time, by_copy, published, by_channel = {}, {}, {}, {}
+    review, excluded, conflicts = {}, {}, {}
+    for row in rows:
+        key = row["id"]
+        channel = row["integration"]
+        account = opaque(channel["id"]), opaque(channel["providerIdentifier"])
+        state = opaque(row["state"])
+        prior = flags.get(key, set())
+        if counts[key] > 1 or "recurrence_needs_review" in prior:
+            reason = "recurring_post" if "recurrence_needs_review" in prior else "ambiguous_saved_id"
+            excluded.setdefault(reason, set()).add(key)
+            continue
+        text = row["content"]
+        # A returned release ID or URL can contradict a queued state.
+        if "publication_reference" in prior or state == "PUBLISHED":
+            if comparable_copy(text):
+                published.setdefault((account, text), []).append(key)
+        if state != "QUEUE":
+            if state != "PUBLISHED" and state != "DRAFT":
+                review.setdefault("check_delivery_state", set()).add(key)
+            if state != "PUBLISHED" and "publication_reference" in prior:
+                review.setdefault("publication_reference", set()).add(key)
+            if "provider_error" in prior or "provider_note" in prior:
+                review.setdefault("provider_notice", set()).add(key)
+            continue
+        scheduled[key] = account
+        for reason in prior:
+            review.setdefault(reason, set()).add(key)
+        if comparable_copy(text):
+            by_copy.setdefault((account, text), []).append(key)
+        else:
+            review.setdefault("blank_or_unsupported_copy", set()).add(key)
+        try:
+            at = instant(row["publishDate"])
+        except (ValueError, OverflowError):
+            review.setdefault("unconfirmed_time", set()).add(key)
+            continue
+        by_time.setdefault((account, at), []).append(key)
+        if args.within_minutes:
+            by_channel.setdefault(account, []).append((at, key))
+        if observed and at <= (now if args.fresh_within is not None else observed):
+            review.setdefault("mistimed_or_overdue", set()).add(key)
+
+    def group(reason, keys):
+        if len(keys) > 1:
+            conflicts.setdefault(reason, []).append(sorted(keys))
+            review.setdefault(reason, set()).update(keys)
+
+    for keys in by_time.values():
+        group("same_time", keys)
+    for signature, keys in by_copy.items():
+        group("repeated_queued_text", keys)
+        if signature in published:
+            # Show the IDs with delivery evidence separately. Repeated copy can be intentional.
+            peers = set(keys) | set(published[signature])
+            if len(peers) > 1:
+                reason = "possible_prior_publication"
+                conflicts.setdefault(reason, []).append(sorted(peers))
+                review.setdefault(reason, set()).update(keys)
+    if args.within_minutes:
+        # Adjacent gaps suffice to identify every affected ID, with bounded output.
+        horizon = timedelta(minutes=args.within_minutes)
+        for jobs in by_channel.values():
+            jobs.sort()
+            for (at, first), (later, second) in zip(jobs, jobs[1:]):
+                if at < later and later - at < horizon:
+                    group("nearby_times", [first, second])
+
+    flagged = set().union(*review.values(), *excluded.values())
+    def ids(keys):
+        return len(keys) if args.counts_only else sorted(keys)
+    return {
+        **base,
+        "status": "attention" if flagged or not scheduled else "checked",
+        "evidence_at": observed.isoformat() if observed else None,
+        "time_basis": "clock_checked" if args.fresh_within is not None else "supplied" if observed else "unknown",
+        "within_minutes": args.within_minutes,
+        "saved_rows": len(rows),
+        "queued_ids_compared": len(scheduled),
+        "queued_ids_to_review": ids(set(scheduled) & flagged),
+        "other_ids_to_review": ids(flagged - scheduled.keys()),
+        "excluded_from_comparison": {reason: ids(keys) for reason, keys in sorted(excluded.items())},
+        "exceptions": {reason: ids(keys) for reason, keys in sorted(review.items())},
+        "groups": {reason: len(groups) if args.counts_only else sorted(groups)
+                   for reason, groups in sorted(conflicts.items())},
+        "limits": ("Same integration and provider only. Exact text and UTC instants. Lists can omit replies. "
+                   "A repeated message can be intentional. Missing rows, edits, media and other accounts remain unknown."),
+        "next": ("Check the date range and excluded rows. Compare flagged IDs against original approvals and delivery "
+                 "records. Never send, delete, reschedule or retry from this scan."),
     }
 
 
@@ -340,14 +490,56 @@ def approvals(raw):
     return array(result)
 
 
-def saved_rows(raw):
+def receipt_map(raw):
+    """Only allow a one-to-one join captured when the posts were scheduled."""
+    reader = csv.reader(StringIO(raw.decode("utf-8-sig"), newline=""), strict=True)
+    require(next(reader, None) == ["approval_id", "post_id"])
+    table, claimed = {}, set()
+    for row in reader:
+        require(len(row) == 2)
+        approval, post = map(opaque, row)
+        require(approval not in table and post not in claimed and len(table) < 5000)
+        table[approval] = post
+        claimed.add(post)
+    return table
+
+
+def read_bounded(path, remaining):
+    require(path.is_file() and remaining > 0)
+    with path.open("rb") as file:
+        data = file.read(remaining + 1)
+    require(len(data) <= remaining)
+    return data
+
+
+def saved_rows(raw, *, postiz_list=False):
+    # Postiz CLI prints a label to stdout before the JSON. Accept only that exact line.
+    if postiz_list:
+        text = raw.decode("utf-8-sig")
+        if text.startswith(("📋 Posts:\n", "📋 Posts:\r\n")):
+            text = text.split("\n", 1)[1]
+        raw = text
     response = json.loads(raw, object_pairs_hook=unique, parse_constant=invalid)
     exact(response, "posts")
     rows = []
+    published = []
+    flags = {}
+    metadata = "settings error note releaseURL"
+    if postiz_list:
+        metadata += " releaseId intervalInDays actualDate group creationMethod tags"
     for item in array(response["posts"], low=0, high=15000):
-        exact(item, "id integration content publishDate state", "settings error note releaseURL")
-        # A provider note or existing publication needs a different review. Do not drop it silently.
-        require(all(item.get(k) in (None, "") for k in ("error", "note", "releaseURL")))
+        exact(item, "id integration content publishDate state", metadata)
+        key = opaque(item["id"])
+        # Preserve conflicting evidence as reasons, without copying private values to output.
+        # The original minimal format remains strict. Do not infer approval groups from Postiz.
+        for field, reason in (("error", "provider_error"), ("note", "provider_note"),
+                              ("releaseURL", "publication_reference"), ("releaseId", "publication_reference"),
+                              ("intervalInDays", "recurrence_needs_review"), ("actualDate", "recurrence_needs_review")):
+            if item.get(field) not in (None, ""):
+                require(postiz_list)
+                flags.setdefault(key, set()).add(reason)
+        if item["state"] == "PUBLISHED":
+            flags.setdefault(key, set()).add("published_state")
         channel = item["integration"]
         exact(channel, "id providerIdentifier", "name picture")
         rows.append({
@@ -357,25 +549,64 @@ def saved_rows(raw):
             "publishDate": item["publishDate"],
             "content": item["content"],
         })
-    return {"posts": rows}
+        if item["state"] == "PUBLISHED" or any(
+                item.get(field) not in (None, "") for field in ("releaseId", "releaseURL")):
+            published.append(rows[-1])
+    return {"posts": rows}, flags, published
+
+
+def approval_flags(approved, published, flags, post_ids):
+    """Translate findings into approval IDs without ever inferring an absent receipt."""
+    by_approval = {}
+    known = set(post_ids.values()) if post_ids is not None else {row["id"] for row in approved}
+    signals = set()
+    for post in published:
+        channel = post["integration"]
+        if post["id"] in known or not isinstance(post["content"], str):
+            continue
+        try:
+            at = instant(post["publishDate"])
+        except (ValueError, OverflowError):
+            continue
+        signals.add((opaque(channel["id"]), opaque(channel["providerIdentifier"]), at, post["content"]))
+    for row in approved:
+        identity = (row["account"], row["provider"], instant(row["at"]), row["text"])
+        key = row["id"] if post_ids is None else post_ids.get(row["id"])
+        if key in flags:
+            by_approval[row["id"]] = set(flags[key])
+        if identity in signals:
+            by_approval.setdefault(row["id"], set()).add("possible_publication_under_other_id")
+    return by_approval
 
 
 def arguments(argv):
     parser = Options(
         prog="audit_calendar.py", allow_abbrev=False,
-        description="Compare a UTF-8 calendar CSV to saved Postiz JSON on standard input.",
+        description="Read saved Postiz JSON on stdin. Scan it alone or check a UTF-8 calendar CSV.",
     )
-    parser.add_argument("calendar", type=Path, help="CSV with verified Postiz IDs")
-    parser.add_argument("--as-of", required=True, help="Actual snapshot time with UTC offset")
+    parser.add_argument("calendar", type=Path, nargs="?", help="Approved CSV. Use --id-map for approval IDs")
+    parser.add_argument("--id-map", type=Path, help="Receipt CSV with approval_id,post_id pairs")
+    parser.add_argument("--scan", action="store_true", help="Check one saved list for conflicts without a calendar")
+    parser.add_argument("--within-minutes", type=int, help="Also flag smaller gaps on the same account in --scan")
+    parser.add_argument("--as-of", help="Actual snapshot time with UTC offset. Required with a calendar or freshness")
     parser.add_argument("--previous", type=Path, help="Earlier redacted export for the same calendar")
     parser.add_argument("--previous-as-of", help="Actual time of the earlier export with UTC offset")
+    parser.add_argument("--postiz-list", action="store_true",
+                        help="Read a saved Postiz list response or CLI output. Top-level posts only.")
     parser.add_argument("--counts-only", action="store_true", help="Omit job IDs")
     parser.add_argument("--strict", action="store_true", help="Exit 1 for any discrepancy")
     parser.add_argument("--fresh-within", type=int, metavar="MINUTES", help="Check the current clock")
     args = parser.parse_args(argv)
     require((args.previous is None) == (args.previous_as_of is None))
+    if args.scan:
+        require(args.calendar is None and args.id_map is None and args.previous is None)
+        require(args.within_minutes is None or 1 <= args.within_minutes <= 1440)
+        require(args.as_of is None or bool(args.as_of))
+        args.postiz_list = True
+    else:
+        require(args.calendar is not None and args.as_of and args.within_minutes is None)
     if args.fresh_within is not None:
-        require(1 <= args.fresh_within <= 10080)
+        require(args.as_of and 1 <= args.fresh_within <= 10080)
     args.mode = "queue"
     return args
 
@@ -383,32 +614,53 @@ def arguments(argv):
 def main():
     try:
         args = arguments(sys.argv[1:])
-        require(args.calendar.is_file())
-        with args.calendar.open("rb") as file:
-            csv_data = file.read(LIMIT + 1)
-        require(len(csv_data) < LIMIT)
-        queue_data = sys.stdin.buffer.read(LIMIT - len(csv_data) + 1)
-        require(len(csv_data) + len(queue_data) <= LIMIT)
+        available = LIMIT
+        post_ids = None
+        if args.id_map is not None:
+            pairs = read_bounded(args.id_map, available)
+            available -= len(pairs)
+            post_ids = receipt_map(pairs)
+        if not args.scan:
+            csv_data = read_bounded(args.calendar, available)
+            available -= len(csv_data)
+        queue_data = sys.stdin.buffer.read(available + 1)
+        require(len(queue_data) <= available)
+        current, flags, published = saved_rows(queue_data, postiz_list=args.postiz_list)
+        if args.scan:
+            return emit_result(args, queue_scan(args, current, flags, datetime.now(timezone.utc)))
+        current_flag_ids = set(flags)
+        prior_flags = None
         payload = {
             "as_of": args.as_of,
             "approved": approvals(csv_data),
-            "response": saved_rows(queue_data),
+            "response": current,
         }
+        flags = approval_flags(payload["approved"], published, flags, post_ids)
         if args.previous is not None:
-            require(args.previous.is_file())
-            available = LIMIT - len(csv_data) - len(queue_data)
-            with args.previous.open("rb") as file:
-                previous = file.read(available + 1)
-            require(len(previous) <= available)
-            payload["previous"] = {"as_of": args.previous_as_of, "response": saved_rows(previous)}
-        result = compare(args, payload, datetime.now(timezone.utc))
+            previous = read_bounded(args.previous, available - len(queue_data))
+            earlier, prior_flags, prior_published = saved_rows(previous, postiz_list=args.postiz_list)
+            payload["previous"] = {"as_of": args.previous_as_of, "response": earlier}
+            prior_flags = approval_flags(payload["approved"], prior_published, prior_flags, post_ids)
+        result = compare(args, payload, datetime.now(timezone.utc),
+                         provider_flags=flags, previous_flags=prior_flags, post_ids=post_ids)
+        if args.postiz_list:
+            result["replies_checked"] = False
+            result["coverage"] = ("Postiz lists can omit replies. A matching parent cannot verify a thread. "
+                                  "Get separate saved reply evidence. Missing IDs do not establish deletion.")
+            approved = set(post_ids.values()) if post_ids is not None else {row["id"] for row in payload["approved"]}
+            result["other_ids_with_provider_flags"] = len(current_flag_ids - approved)
     except (OSError, csv.Error, ValueError, TypeError, OverflowError, RecursionError):
         print(json.dumps({
             "status": "invalid", "retry_authorized": False,
-            "next": "Check the CSV header, stable IDs, timestamp and saved fields. "
-                    "Check earlier timestamps and review provider errors, notes or release URLs separately.",
+            "next": "Check the CSV header, one-to-one ID mapping, timestamp and saved fields. "
+                    "Use --postiz-list for a saved Postiz CLI list or full list response. "
+                    "For a list alone use --scan. Check earlier timestamps and preserve provider evidence.",
         }))
         return 2
+    return emit_result(args, result)
+
+
+def emit_result(args, result):
     print(json.dumps(result, separators=(",", ":")))
     if result["status"] in ("unusable_time", "time_passed"):
         return 1
@@ -419,7 +671,7 @@ def demo():
     """Run the bundled fictional checkout example without reading any files."""
     args = arguments(["approved.csv", "--as-of", "2026-12-17T18:15:00Z"])
     approved = approvals(b'id,account,provider,at,text,url,group\nP01,coffee_x,x,2026-12-19T13:00:00Z,"Winter menu, now online https://example.org/menu?utm_campaign=winter",https://example.org/menu?utm_campaign=winter,\nP02,coffee_x,x,2026-12-19T14:00:00Z,Our hours for the holidays.,,\nP03,coffee_x,x,2026-12-19T15:00:00Z,"The roastery is open.\n\nSee you this afternoon.",,\nP04,coffee_x,x,2026-12-19T16:00:00Z,Gift cards https://example.org/gifts?utm_campaign=winter,https://example.org/gifts?utm_campaign=winter,\n')
-    response = saved_rows(b'{\n  "posts": [\n    {\n      "id": "P03",\n      "integration": {"id": "coffee_x", "providerIdentifier": "x", "name": "Coffee"},\n      "content": "The roastery is open.\\n\\nSee you this afternoon.",\n      "publishDate": "2026-12-19T10:00:00-05:00",\n      "state": "QUEUE"\n    },\n    {\n      "id": "P04",\n      "integration": {"id": "coffee_x", "providerIdentifier": "x"},\n      "content": "Gift cards https://example.org/gifts?utm_campaign=fall",\n      "publishDate": "2026-12-19T16:00:00Z",\n      "state": "QUEUE"\n    },\n    {\n      "id": "P01",\n      "integration": {"id": "coffee_x", "providerIdentifier": "x"},\n      "content": "Winter menu, now online",\n      "publishDate": "2026-12-19T13:00:00Z",\n      "state": "QUEUE",\n      "settings": {}\n    },\n    {\n      "id": "P02",\n      "integration": {"id": "tea_x", "providerIdentifier": "x"},\n      "content": "Our hours for the holidays.",\n      "publishDate": "2026-12-19T14:00:00Z",\n      "state": "QUEUE"\n    }\n  ]\n}\n')
+    response, _, _ = saved_rows(b'{\n  "posts": [\n    {\n      "id": "P03",\n      "integration": {"id": "coffee_x", "providerIdentifier": "x", "name": "Coffee"},\n      "content": "The roastery is open.\\n\\nSee you this afternoon.",\n      "publishDate": "2026-12-19T10:00:00-05:00",\n      "state": "QUEUE"\n    },\n    {\n      "id": "P04",\n      "integration": {"id": "coffee_x", "providerIdentifier": "x"},\n      "content": "Gift cards https://example.org/gifts?utm_campaign=fall",\n      "publishDate": "2026-12-19T16:00:00Z",\n      "state": "QUEUE"\n    },\n    {\n      "id": "P01",\n      "integration": {"id": "coffee_x", "providerIdentifier": "x"},\n      "content": "Winter menu, now online",\n      "publishDate": "2026-12-19T13:00:00Z",\n      "state": "QUEUE",\n      "settings": {}\n    },\n    {\n      "id": "P02",\n      "integration": {"id": "tea_x", "providerIdentifier": "x"},\n      "content": "Our hours for the holidays.",\n      "publishDate": "2026-12-19T14:00:00Z",\n      "state": "QUEUE"\n    }\n  ]\n}\n')
     report = compare(args, {"approved": approved, "response": response, "as_of": args.as_of},
                      datetime.now(timezone.utc))
     print(json.dumps({"example": True, **report}, separators=(",", ":")))

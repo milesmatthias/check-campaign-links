@@ -2,7 +2,7 @@
   "manifest_version": "0.3",
   "name": "check-campaign-links",
   "display_name": "Check Campaign Links",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Audit a Postiz queue and check known Bluesky records before retrying. Local, read-only Python tools.",
   "author": {
     "name": "Miles Matthias"

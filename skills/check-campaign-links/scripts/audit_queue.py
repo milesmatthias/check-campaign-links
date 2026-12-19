@@ -102,7 +102,7 @@ def inspect(approved, queue, as_of):
     return findings
 
 
-def one_snapshot(payload):
+def one_snapshot(payload, provider_flags=None, post_ids=None, earlier=None):
     exact(payload, "as_of approved response")
     exact(payload["response"], "posts")
     as_of = instant(payload["as_of"])
@@ -116,6 +116,14 @@ def one_snapshot(payload):
     ids = set()
     groups = {}
     reasons = {}
+    claimed = set()
+    previous_public = set()
+    previous_overlap = set()
+    if earlier:
+        before = earlier["exceptions"]
+        previous_public.update(before.get("publication_reference", ()))
+        previous_public.update(before.get("published_state", ()))
+        previous_overlap.update(before.get("possible_publication_under_other_id", ()))
     for row in array(payload["approved"]):
         exact(row, "id account provider at text", "url group")
         key = opaque(row["id"])
@@ -129,7 +137,27 @@ def one_snapshot(payload):
             public_url(row["url"])
         if "group" in row:
             groups[key] = opaque(row["group"])
-        reasons[key] = inspect(row, current.get(key), as_of)
+        # Approval and Postiz IDs can overlap. Never infer a missing receipt
+        # from a same-named saved row, a timestamp or matching text.
+        saved_id = key if post_ids is None else post_ids.get(key)
+        if saved_id is None:
+            reasons[key] = ["missing_scheduling_receipt"]
+        else:
+            require(saved_id not in claimed)
+            claimed.add(saved_id)
+            reasons[key] = inspect(row, current.get(saved_id), as_of)
+        # Both the map and any extra evidence are private adapter arguments,
+        # never fields read from untrusted JSON. All reasons use approval IDs.
+        extra = set((provider_flags or {}).get(key, ()))
+        if saved_id is not None and any(post["state"] == "PUBLISHED" for post in current.get(saved_id, ())):
+            extra.add("published_state")
+        if key in previous_public and not extra & {"published_state", "publication_reference"}:
+            extra.add("prior_publication_evidence")
+        if key in previous_overlap:
+            extra.add("possible_publication_under_other_id")
+        reasons[key].extend(sorted(extra))
+    if post_ids is not None:
+        require(set(post_ids) <= ids)
     pending = {g for key, g in groups.items() if reasons[key]}
     for key, g in groups.items():
         if g in pending and not reasons[key]:
@@ -139,7 +167,7 @@ def one_snapshot(payload):
     for rid, why in reasons.items():
         for item in why:
             grouped.setdefault(item, []).append(rid)
-    unclaimed = sum(len(group) for pid, group in current.items() if pid not in ids)
+    unclaimed = sum(len(group) for pid, group in current.items() if pid not in claimed)
     result = {"scope": "Supplied, sanitized Postiz queue rows only. One row per approved post ID. No account checked.",
             "checked": len(reasons), "counts": {k: summary[k] for k in ("match", "review", "hold")},
             "exceptions": grouped, "saved_rows_outside_approval_list": unclaimed,
@@ -148,6 +176,16 @@ def one_snapshot(payload):
             "next": "Resolve holds and ambiguity against current source records. Confirm any unassigned rows separately. "
                    "Never modify, cancel or replay a queued job based on this result.",
             "sources": {k: RULES["sources"][k]["url"] for k in ("preach", "pbluebefore", "pwrong", "phidden")}}
+    if "possible_publication_under_other_id" in grouped:
+        result["possible_publication"] = (
+            "An unassigned row in a supplied list indicates publication and matches the approved "
+            "account, platform, instant and text. Confirm the original record independently. "
+            "A duplicate is unproven. Do not resend, cancel or assign the other ID.")
+    if post_ids is not None:
+        result["id_basis"] = "approval_id"
+        result["mapped_approvals"] = len(claimed)
+        result["scope"] = ("One result per approval ID using the supplied scheduling receipts. "
+                           "Verify the source of the mapping independently.")
     result["decision"] = ("review_scope" if unclaimed and summary["match"] == len(reasons) else
                         "hold_listed" if summary["hold"] else "check_evidence" if summary["review"] else "matched_supplied_fields")
     decisions = {rid: answer(why) for rid, why in reasons.items()}
@@ -159,15 +197,17 @@ def one_snapshot(payload):
     return result, decisions
 
 
-def evaluate(payload, counts_only=False):
+def evaluate(payload, counts_only=False, *, provider_flags=None, previous_flags=None, post_ids=None):
     exact(payload, "as_of approved response", "previous")
     current = {k: v for k, v in payload.items() if k != "previous"}
-    result, new = one_snapshot(current)
+    old_result = None
     if "previous" in payload:
         previous = payload["previous"]
         exact(previous, "as_of response")
         require(instant(previous["as_of"]) < instant(current["as_of"]))
-        old_result, old = one_snapshot(dict(previous, approved=current["approved"]))
+        old_result, old = one_snapshot(dict(previous, approved=current["approved"]), previous_flags, post_ids)
+    result, new = one_snapshot(current, provider_flags, post_ids, old_result)
+    if old_result is not None:
         changes = {"no_longer_flagged": [], "newly_flagged": [], "still_flagged": [], "matched_both": []}
         for rid in old:
             if old[rid] == "match":

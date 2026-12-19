@@ -1,10 +1,11 @@
 # Check Campaign Links
 
-Compare a saved Postiz queue with an independent approval, or check a Bluesky record before deciding whether to retry. The tool runs offline with Python 3.10 or later. It never looks up links, calls a provider, posts or retries. No API key or account is required.
+Scan a saved Postiz queue for duplicates, compare it with an independent approval, or check a Bluesky record before deciding whether to retry. The tool runs offline with Python 3.10 or later. It never looks up links, calls a provider, posts or retries. No API key or account is required.
 
 ## Choose the check
 
-- For an [approved CSV and a saved Postiz export](https://github.com/milesmatthias/check-campaign-links/blob/main/docs/calendar.md), use [audit-postiz-queue](https://github.com/milesmatthias/check-campaign-links/releases/download/v0.3.0/audit-postiz-queue.zip). Verify the [checksum](https://github.com/milesmatthias/check-campaign-links/releases/download/v0.3.0/SHA256SUMS), extract the archive and run `python3 -I -B -S audit_calendar.py --demo` inside the skill folder. Expect one match and three holds.
+- [Find duplicate scheduled posts in Postiz](https://softwarebymiles.com/check-campaign-links/postiz-duplicates/index.md) with the single-file `--scan` command. Start with a saved `posts:list` response. No CSV or API key needed.
+- For an [approved CSV and a saved Postiz export](https://github.com/milesmatthias/check-campaign-links/blob/main/docs/calendar.md), use [audit-postiz-queue](https://github.com/milesmatthias/check-campaign-links/releases/download/v0.4.0/audit-postiz-queue.zip). Verify the [checksum](https://github.com/milesmatthias/check-campaign-links/releases/download/v0.4.0/SHA256SUMS), extract the archive and run `python3 -I -B -S audit_calendar.py --demo` inside the skill folder. Expect one match and three holds.
 - To [verify scheduled posts](https://softwarebymiles.com/check-campaign-links/postiz-empty-reply/index.md), use `queue` or the local MCP tool `audit_postiz_queue`. Use stable IDs to compare accounts, channels, scheduled times, queue state, text and exact URLs. A queue match cannot prove publication.
 - For a [Bluesky retry decision](https://softwarebymiles.com/check-campaign-links/bluesky-retry/index.md), use `receipts` or `check_bluesky_records`. Compare the intended destination with the link in the supplied record. A missing record cannot establish failure.
 
@@ -12,7 +13,7 @@ The examples use fictional data. For real work, keep a separate approved origina
 
 ## Try the offline example
 
-Download the [Python command](https://github.com/milesmatthias/check-campaign-links/releases/download/v0.3.0/check-campaign-links.pyz) and compare its SHA-256 with the [release checksums](https://github.com/milesmatthias/check-campaign-links/releases/download/v0.3.0/SHA256SUMS). From the download directory, run
+Download the [Python command](https://github.com/milesmatthias/check-campaign-links/releases/download/v0.4.0/check-campaign-links.pyz) and compare its SHA-256 with the [release checksums](https://github.com/milesmatthias/check-campaign-links/releases/download/v0.4.0/SHA256SUMS). From the download directory, run
 
 ```sh
 python3 check-campaign-links.pyz demo

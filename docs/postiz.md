@@ -6,6 +6,12 @@ Turning off short links and preserving a destination are separate settings. A [w
 
 [Replay a missing reply and its correction](https://softwarebymiles.com/check-campaign-links/postiz-empty-reply/). The two snapshots share one approval. The example includes both JSON results for testing a CLI or MCP client.
 
+## What the list can verify
+
+The [public list implementation](https://github.com/gitroomhq/postiz-app/blob/ed3eeb6df2054dbc9697b2a525967553b471f31b/libraries/nestjs-libraries/src/database/prisma/posts/posts.repository.ts#L225-L280) can return only the top-level post. A missing reply in that output leaves the reply unverified. Check independent saved reply evidence before concluding its text or URL is missing. The worked example below assumes you have both rows.
+
+For a saved CLI or API list and an independently approved CSV, use the [local list reader](calendar.md#use-an-existing-postiz-list-locally). It preserves the difference between a missing row and an empty one.
+
 ## Inspect the saved batch
 
 1. Retrieve the original approval independently. Include the required URL with the intended UTM parameters, time with offset, account, platform and approved text. Use the stable ID returned when the scheduler created the row.

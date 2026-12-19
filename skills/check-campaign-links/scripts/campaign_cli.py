@@ -90,10 +90,11 @@ def demo():
     return 0
 
 
-def compare(args, payload, now):
+def compare(args, payload, now, *, provider_flags=None, previous_flags=None, post_ids=None):
     """A historical answer uses supplied times. Freshness adds a wall-clock guard."""
     if args.mode == "queue":
-        report = audit_queue.evaluate(payload, args.counts_only)
+        report = audit_queue.evaluate(payload, args.counts_only, provider_flags=provider_flags,
+                                      previous_flags=previous_flags, post_ids=post_ids)
         observed = audit_queue.instant(payload["as_of"])
         attention = report["decision"] != "matched_supplied_fields"
     else:

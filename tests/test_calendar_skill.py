@@ -31,9 +31,9 @@ class CalendarSkill(unittest.TestCase):
         self.time = "2026-12-17T18:15:00Z"
         self.previous = ["--previous", str(self.older), "--previous-as-of", "2026-12-17T18:10:00Z"]
 
-    def verify(self, *args, code=0):
+    def verify(self, *args, code=0, raw=None):
         """Treat the repository adapter as the reference. Do not echo sensitive values."""
-        data = json.dumps(self.posts).encode()
+        data = json.dumps(self.posts).encode() if raw is None else raw
         before = {p:p.read_bytes() for p in self.temp.rglob("*") if p.is_file()}
         command = [str(self.calendar), "--as-of", self.time, *args]
 
@@ -96,6 +96,138 @@ class CalendarSkill(unittest.TestCase):
         self.older.write_text(json.dumps(self.posts))
         self.posts = json.loads(earlier)
         self.assertEqual(self.verify(*self.previous, code=2)["status"], "invalid")
+
+    def test_postiz_list_uses_only_an_exact_heading_and_known_fields(self):
+        for row in self.posts["posts"]:
+            row.update(releaseId=None, intervalInDays=None, group="PRIVATE", creationMethod="API",
+                       tags=[{"tag": {"name": "PRIVATE"}}], settings='{"label":"PRIVATE"}')
+            row["integration"]["picture"] = "PRIVATE"
+        body = json.dumps(self.posts).encode()
+        banner = "📋 Posts:".encode()
+        for head in (b"", banner+b"\n", banner+b"\r\n", b"\xef\xbb\xbf"+banner+b"\n"):
+            self.assertEqual(self.verify(raw=head+body, code=2)["status"], "invalid")
+            report = self.verify("--postiz-list", "--strict", raw=head+body, code=1)
+            self.assertEqual(report["counts"], {"hold":3, "match":1, "review":0})
+            self.assertFalse(report["replies_checked"])
+        for bad in (b"PRIVATE\n"+body, body+b"\nPRIVATE", banner+b"\n"+banner+b"\n"+body,
+                    b'{"posts":[],"posts":[]}', b'{"posts":[],"extra":"PRIVATE"}',
+                    body.replace(b'"tags":', b'"unexpected":'), b"\xff"):
+            self.assertEqual(self.verify("--postiz-list", raw=bad, code=2)["status"], "invalid")
+
+    def test_postiz_list_provider_evidence_prevents_clean_match(self):
+        row = next(p for p in self.posts["posts"] if p["id"]=="P03")
+        for field, value, reason in (("error","PRIVATE","provider_error"), ("note","PRIVATE","provider_note"),
+                                     ("releaseId","PRIVATE","publication_reference"),
+                                     ("releaseURL","PRIVATE","publication_reference"),
+                                     ("actualDate","PRIVATE","recurrence_needs_review"),
+                                     ("intervalInDays",7,"recurrence_needs_review")):
+            row[field] = value
+            result = self.verify("--postiz-list", "--strict", code=1)
+            self.assertEqual(result["exceptions"][reason], ["P03"])
+            self.assertEqual(result["ids_by_decision"]["review"], ["P03"])
+            self.assertEqual(result["counts"]["hold"],3)
+            row.pop(field)
+
+    def test_postiz_list_corrections_compare_provider_evidence(self):
+        row = next(p for p in self.posts["posts"] if p["id"]=="P03")
+        row.update(releaseId="PRIVATE", releaseURL="PRIVATE")
+        body = "📋 Posts:\n".encode()+json.dumps(self.posts).encode()
+        self.older.write_bytes(body)
+        self.assertEqual(self.verify("--postiz-list", *self.previous)["exceptions"]["publication_reference"],["P03"])
+        for field in ("releaseURL","releaseId"):
+            del row[field]
+        result = self.verify("--postiz-list", *self.previous)
+        self.assertEqual(result["exceptions"]["prior_publication_evidence"],["P03"])
+        self.assertIn("P03",result["recheck"]["changes"]["still_flagged"])
+        self.assertEqual(result["recheck"]["changes"]["no_longer_flagged"], [])
+        self.older.write_bytes(json.dumps(self.posts).encode())
+        result = self.verify("--postiz-list", *self.previous, raw=body)
+        self.assertEqual(result["recheck"]["changes"]["newly_flagged"], ["P03"])
+
+    def test_prior_published_state_prevents_silent_clearance(self):
+        self.calendar.write_text("id,account,provider,at,text\n"
+            "single,coffee_x,x,2026-12-19T14:00:00Z,PRIVATE\n")
+        row = {"id":"single","integration":{"id":"coffee_x","providerIdentifier":"x"},
+               "content":"PRIVATE","state":"QUEUE","publishDate":"2026-12-19T14:00:00Z"}
+        self.posts = {"posts":[row]}
+        self.assertEqual(self.verify("--postiz-list","--strict")["status"], "checked")
+        for old in (dict(row,state="PUBLISHED"), dict(row,releaseId="PRIVATE")):
+            self.older.write_bytes(json.dumps({"posts":[old]}).encode())
+            result = self.verify("--postiz-list","--strict",*self.previous,code=1)
+            self.assertEqual(result["exceptions"],{"prior_publication_evidence":["single"]})
+            self.assertEqual(result["ids_by_decision"]["review"],["single"])
+        self.older.write_bytes(json.dumps({"posts":[dict(row,note="PRIVATE")]}).encode())
+        cleared = self.verify("--postiz-list","--strict",*self.previous)
+        self.assertEqual(cleared["recheck"]["changes"]["no_longer_flagged"],["single"])
+
+    def test_postiz_list_repeat_and_unclaimed_rows_stay_visible(self):
+        row = next(p for p in self.posts["posts"] if p["id"]=="P03")
+        row["intervalInDays"] = 3
+        self.posts["posts"].extend([dict(row), dict(row,id="PRIVATE",state="PUBLISHED",releaseId="PRIVATE")])
+        result = self.verify("--postiz-list", "--counts-only", "--strict", code=1)
+        self.assertEqual(result["other_ids_with_provider_flags"], 1)
+        self.assertEqual(result["saved_rows_outside_approval_list"], 1)
+        self.assertEqual(result["exceptions"]["duplicate_saved_id"],1)
+        self.assertEqual(result["exceptions"]["recurrence_needs_review"],1)
+        self.assertNotIn("P0", json.dumps(result))
+        self.assertNotIn("ids_by_decision",result)
+
+    def test_cross_id_publication_is_review_only(self):
+        row = self.posts["posts"][0]
+        extra = dict(row, id="PRIVATE", publishDate="2026-12-19T15:00:00Z")
+        for signal in ({"state":"PUBLISHED"}, {"releaseId":"PRIVATE"}, {"releaseURL":"PRIVATE"}):
+            self.posts["posts"] = [row,dict(extra, **signal)]
+            result = self.verify("--postiz-list", "--strict",code=1)
+            self.assertEqual(result["exceptions"]["possible_publication_under_other_id"], ["P03"])
+            self.assertIn("P03",result["ids_by_decision"]["review"])
+            self.assertIn("unproven",result["possible_publication"])
+            self.assertEqual(result["saved_rows_outside_approval_list"], 1)
+            counts = self.verify("--postiz-list", "--counts-only")
+            self.assertEqual(counts["exceptions"]["possible_publication_under_other_id"], 1)
+            self.assertNotIn("P03",json.dumps(counts))
+
+    def test_prior_cross_id_signal_survives_disappearance(self):
+        row = self.posts["posts"][0]
+        self.older.write_bytes(json.dumps({"posts":[row,dict(row,id="PRIVATE",state="PUBLISHED")]}).encode())
+        result = self.verify("--postiz-list", *self.previous)
+        self.assertEqual(result["exceptions"]["possible_publication_under_other_id"], ["P03"])
+        self.assertIn("P03",result["recheck"]["changes"]["still_flagged"])
+        self.assertEqual(result["saved_rows_outside_approval_list"],0)
+        self.assertEqual(result["other_ids_with_provider_flags"],0)
+
+    def test_published_evidence_cannot_transfer_between_rows(self):
+        row = self.posts["posts"][0]
+        extra = dict(row,id="PRIVATE",state="PUBLISHED")
+        for delta in ({"content":"PRIVATE"}, {"publishDate":"2026-12-19T15:00:01Z"},
+                      {"publishDate":"unknown"}, {"integration":dict(row["integration"], id="other")},
+                      {"integration":dict(row["integration"], providerIdentifier="other")}, {"state":"QUEUE"},
+                      {"state":"DRAFT","note":"PRIVATE"},{"state":"ERROR","error":"PRIVATE"}):
+            # The other occurrence of the same extra ID matches but has no publication signal.
+            self.posts["posts"] = [row,dict(extra,**delta),dict(extra,state="QUEUE")]
+            result = self.verify("--postiz-list")
+            self.assertNotIn("possible_publication_under_other_id",result["exceptions"])
+            self.assertNotIn("possible_publication", result)
+            self.assertEqual(result["ids_by_decision"]["match"],["P03"])
+            self.assertEqual(result["saved_rows_outside_approval_list"],2)
+
+    def test_overlapping_publication_only_marks_unassigned_ids(self):
+        row = self.posts["posts"][0]
+        extra = dict(row,id="P02",state="PUBLISHED")
+        self.posts["posts"].append(extra)
+        result = self.verify("--postiz-list")
+        self.assertNotIn("possible_publication", result)
+        self.assertEqual(result["ids_by_decision"]["match"],["P03"])
+
+    def test_postiz_list_missing_reply_is_not_an_empty_reply(self):
+        self.calendar.write_text("id,account,provider,at,text,group\n"
+            "parent,coffee_x,x,2026-12-19T14:00:00Z,See reply,g\n"
+            "child,coffee_x,x,2026-12-19T14:01:00Z,PRIVATE,g\n")
+        self.posts = {"posts":[{"id":"parent","integration":{"id":"coffee_x","providerIdentifier":"x"},
+                      "content":"See reply","state":"QUEUE","publishDate":"2026-12-19T14:00:00Z"}]}
+        result = self.verify("--postiz-list","--strict",code=1)
+        self.assertFalse(result["replies_checked"])
+        self.assertEqual(result["exceptions"], {"missing_saved_id":["child"], "dependent_row_needs_review":["parent"]})
+        self.assertEqual(result["ids_by_decision"], {"review":["child"], "hold":["parent"], "match":[]})
 
     def test_clock_is_operator_selected(self):
         self.time = "2000-01-01T00:00:00Z"

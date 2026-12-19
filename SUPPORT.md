@@ -2,11 +2,13 @@
 
 ## Start with the offline demo
 
-Use Python 3.10 or later. In the folder containing the [single-file command](https://github.com/milesmatthias/check-campaign-links/releases/download/v0.3.0/check-campaign-links.pyz), run `python3 check-campaign-links.pyz demo`. The fictional queue should flag row02 for a missing URL. The Bluesky example should show C01 as observed despite a sender error. No credentials are needed.
+Use Python 3.10 or later. In the folder containing the [single-file command](https://github.com/milesmatthias/check-campaign-links/releases/download/v0.4.0/check-campaign-links.pyz), run `python3 check-campaign-links.pyz demo`. The fictional queue should flag row02 for a missing URL. The Bluesky example should show C01 as observed despite a sender error. No credentials are needed.
 
 | Symptom | What to check |
 |---|---|
-| Your approval is a CSV | Use the [calendar skill](docs/calendar.md). Run `python3 -I -B -S audit_calendar.py --demo` from its directory. Expect one match and three holds. |
+| All you have is a saved Postiz list | [Scan the queue](https://github.com/milesmatthias/check-campaign-links/blob/v0.4.0/docs/calendar.md#scan-for-duplicate-scheduled-posts) with `audit_calendar.py --scan`. You can find possible duplicates. You still need approval evidence to verify content. |
+| Your approval IDs and Postiz IDs differ | Use [the original scheduling receipts](https://github.com/milesmatthias/check-campaign-links/blob/v0.4.0/docs/calendar.md#use-scheduling-receipts) with `--id-map`. An absent mapping is unresolved. |
+| Your approval is a CSV | Use the [calendar skill](https://github.com/milesmatthias/check-campaign-links/blob/v0.4.0/docs/calendar.md). Run `python3 -I -B -S audit_calendar.py --demo` from its directory. Expect one match and three holds. |
 | Your host only sees instructions | Check that you have `audit_calendar.py` for CSV, or the scripts and references for combined JSON. Use the [complete package](https://github.com/milesmatthias/check-campaign-links/blob/main/docs/agents.md). A host without Python or file access cannot execute the checks. |
 | A strict command exits 1 | Read the findings. Compare the returned IDs with the [two snapshot example](https://softwarebymiles.com/check-campaign-links/postiz-empty-reply/). |
 | The command rejects the input | Check required fields, unique IDs, time offsets and redaction in the [input guide](https://github.com/milesmatthias/check-campaign-links/blob/main/skills/check-campaign-links/references/guide.md). Use the original approval. |

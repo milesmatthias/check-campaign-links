@@ -2,13 +2,25 @@
 
 **Did the scheduler save what you approved? Did a failed post go live anyway?**
 
-Check a Postiz queue against your approved campaign. For a Bluesky send with a known post ID, compare the actual record with what you meant to publish. Get the IDs that need attention and the evidence behind each decision.
+Find duplicate scheduled posts in a saved Postiz queue, even without a calendar. Add your original approvals to catch a changed account, link or time. For a Bluesky send with a known post ID, compare the actual record with what you meant to publish. Get the IDs that need attention and the evidence behind each decision.
 
 Runs offline with Python 3.10+ and the standard library. No account access, URL fetching, telemetry, posting or retries.
 
 [Download the Python command](https://github.com/milesmatthias/check-campaign-links/releases/latest/download/check-campaign-links.pyz) · [Download the agent skill](https://github.com/milesmatthias/check-campaign-links/releases/latest/download/check-campaign-links.zip) · [Download the MCP bundle](https://github.com/milesmatthias/check-campaign-links/releases/latest/download/check-campaign-links.mcpb) · [Read the input guide](skills/check-campaign-links/references/guide.md)
 
 [Inspect three worked examples](https://softwarebymiles.com/check-campaign-links/) · [Guide for agents](https://softwarebymiles.com/check-campaign-links/llms.txt) · [Machine-readable skill index](https://softwarebymiles.com/.well-known/agent-skills/index.json)
+
+## Check for duplicate posts with one saved Postiz list
+
+Have a redacted `postiz posts:list` export or List Posts JSON? Start with the [single Python file](skills/audit-postiz-queue/audit_calendar.py). Review it and run the command below from the checkout. No CSV, API key or live account is needed.
+
+```sh
+python3 -I -B -S skills/audit-postiz-queue/audit_calendar.py --scan --strict < queue.json
+```
+
+The result groups IDs with identical queued text, simultaneous posts and possible prior publication on the same profile. Check the [worked example](https://softwarebymiles.com/check-campaign-links/postiz-duplicates/) and [review limits](docs/calendar.md#scan-for-duplicate-scheduled-posts). Exit 1 asks for review. Exit 2 means invalid input. The scan cannot confirm delivery or authorize a retry.
+
+If your calendar predates scheduling, keep it unchanged. [Use scheduling receipts](docs/calendar.md#use-scheduling-receipts) to connect approval IDs with Postiz IDs without guessing by text, timing or order.
 
 ## Try it in 30 seconds
 
@@ -38,7 +50,7 @@ Already have an approved CSV calendar and a Postiz export? The [Postiz queue ski
 python3 -I -B -S skills/audit-postiz-queue/audit_calendar.py --demo
 ```
 
-You can also download the [calendar skill ZIP](https://github.com/milesmatthias/check-campaign-links/releases/download/v0.3.0/audit-postiz-queue.zip). Verify it against the [release checksums](https://github.com/milesmatthias/check-campaign-links/releases/download/v0.3.0/SHA256SUMS), extract it and run `python3 -I -B -S audit_calendar.py --demo` inside the extracted folder. For your own CSV, use the [two-file instructions](docs/calendar.md).
+You can also download the [calendar skill ZIP](https://github.com/milesmatthias/check-campaign-links/releases/download/v0.4.0/audit-postiz-queue.zip). Verify it against the [release checksums](https://github.com/milesmatthias/check-campaign-links/releases/download/v0.4.0/SHA256SUMS), extract it and run `python3 -I -B -S audit_calendar.py --demo` inside the extracted folder. For your own CSV, use the [two-file instructions](docs/calendar.md).
 
 ## Run an actual check
 
@@ -75,7 +87,7 @@ Connect your client to `python3 -I -B -S /absolute/path/check-campaign-links.pyz
 
 ## Give it to a publishing agent
 
-[ChatGPT plugin ZIP](https://github.com/milesmatthias/check-campaign-links/releases/download/v0.3.0/check-campaign-links-plugin.zip) · [Release checksums](https://github.com/milesmatthias/check-campaign-links/releases/download/v0.3.0/SHA256SUMS) · [Import instructions](docs/agents.md#chatgpt-web-and-portable-plugins) · [Privacy](PRIVACY.md) · [Help](SUPPORT.md)
+[ChatGPT plugin ZIP](https://github.com/milesmatthias/check-campaign-links/releases/download/v0.4.0/check-campaign-links-plugin.zip) · [Release checksums](https://github.com/milesmatthias/check-campaign-links/releases/download/v0.4.0/SHA256SUMS) · [Import instructions](docs/agents.md#chatgpt-web-and-portable-plugins) · [Privacy](PRIVACY.md) · [Help](SUPPORT.md)
 
 Prefer the GitHub downloads for an unmodified copy. [See how to check a directory copy](docs/agents.md#if-you-found-this-in-a-directory).
 
@@ -88,8 +100,8 @@ Prefer the GitHub downloads for an unmodified copy. [See how to check a director
 The [skill](skills/check-campaign-links/SKILL.md) includes its own scripts, examples and dated rules. With a [GitHub CLI that supports skills](https://cli.github.com/manual/gh_skill_preview), preview the tagged source before using it. The second command installs it into the current Codex project.
 
 ```sh
-gh skill preview milesmatthias/check-campaign-links check-campaign-links@v0.3.0
-gh skill install milesmatthias/check-campaign-links check-campaign-links@v0.3.0 --agent codex --scope project
+gh skill preview milesmatthias/check-campaign-links check-campaign-links@v0.4.0
+gh skill install milesmatthias/check-campaign-links check-campaign-links@v0.4.0 --agent codex --scope project
 ```
 
 > Use $check-campaign-links on the approved calendar and saved queue. Which IDs lost a link, changed accounts or need review? Don't change or resend anything.

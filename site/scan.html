@@ -1,0 +1,35 @@
+<p class="lead">Scan a saved Postiz list before you schedule a second copy. Get the IDs of posts with repeated text, overlapping times or signs of an earlier publication.</p>
+    <div class="actions">
+      <a class="primary" href="audit_calendar.py" download>Get audit_calendar.py</a>
+      <a href="https://github.com/milesmatthias/check-campaign-links/blob/v0.4.0/skills/audit-postiz-queue/audit_calendar.py">Inspect the code</a>
+    </div>
+    <p class="note">Free and open source. Runs offline with Python 3.10 or later. No installation, uploads or API key.</p>
+
+    <section>
+      <h2>Check a saved queue</h2>
+      <p>Save the redacted output of <code>postiz posts:list</code> or a List Posts JSON response as <code>queue.json</code>. Keep the original IDs and time zones. Review the script and <a href="audit_calendar.py.sha256">verify its checksum</a> before running it locally.</p>
+      <pre><code>python3 -I -B -S audit_calendar.py <span class="flag">--scan</span> <span class="flag">--strict</span> &lt; queue.json</code></pre>
+      <p>Add <code>--within-minutes 60</code> to flag posts less than an hour apart. Exit 1 asks for review. Exit 2 means the check could not run on that input.</p>
+    </section>
+
+    <section>
+      <h2>Which IDs need attention?</h2>
+      <p>Try the command with this <a href="queue.json">fictional queue</a> and compare your output with the <a href="scan-result.json">expected result</a>. Three posts share one profile.</p>
+      <article class="queue-example">
+        <h3>Friday’s coffee posts in UTC</h3>
+        <dl>
+          <dt>A1 · 09:00</dt><dd><mark>Winter menu</mark></dd>
+          <dt>A2 · 09:30</dt><dd><mark>Winter menu</mark></dd>
+          <dt>A3 · 09:30</dt><dd>Holiday hours</dd>
+        </dl>
+        <p><strong>Check A2 first.</strong> It repeats A1 and shares a time with A3. A fourth post has the same copy on another account. It stays separate.</p>
+      </article>
+      <p>Repeated copy can be intentional. The scan compares exact text and UTC instants on the same provider and account. It separates recurring rows and ambiguous IDs. A publication reference deserves a check against the delivery record. Never repost or delete from a scan alone.</p>
+    </section>
+
+    <section>
+      <h2>Did Postiz save what I approved?</h2>
+      <p>For a stronger check, keep the approved calendar intact. Use the <a href="https://github.com/milesmatthias/check-campaign-links/blob/v0.4.0/docs/calendar.md#use-scheduling-receipts">scheduling receipts</a> to connect approval IDs to Postiz IDs. This can catch a wrong account, a missing link or a changed tracking tag that a queue alone cannot reveal.</p>
+      <p>A list may omit replies. Get <a href="../postiz-empty-reply/">separate reply evidence</a> before clearing a thread. If a send failed, <a href="../bluesky-retry/">check the original record</a> before deciding what to do.</p>
+      <p>Did this check change a real decision? You can <a href="https://github.com/milesmatthias/check-campaign-links/issues/new?template=campaign-check.yml">share the outcome on GitHub</a>. The form is public and optional. Keep your files and campaign details private.</p>
+    </section>

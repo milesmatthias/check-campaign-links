@@ -2,7 +2,7 @@
 name: check-campaign-links
 license: MIT
 description: Use for a Postiz audit or a Bluesky retry decision. Verify scheduled posts by comparing a saved Postiz queue with approvals. Check Postiz links, UTM tags, accounts and times. Find missing links in X replies. Match supplied Bluesky records by ID. Check X link credits on AdaptlyPost, Upload-Post or OpenTweet.
-metadata: {"version":"0.3.0","platforms":"openclaw","compatibility":"Python 3.10+ with the standard library and local file access."}
+metadata: {"version":"0.4.0","platforms":"openclaw","compatibility":"Python 3.10+ with the standard library and local file access."}
 ---
 
 # Check campaign links

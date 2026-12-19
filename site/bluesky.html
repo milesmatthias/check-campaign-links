@@ -2,6 +2,12 @@
     <p>Use the exact ID from the original attempt and a redacted <a href="https://github.com/bluesky-social/atproto/blob/main/packages/api/lexicons/app/bsky/feed/getPosts.json">Bluesky getPosts response</a>. If the ID is missing, look for a reliable mapping. Similar text in a feed cannot identify the attempt.</p>
 
     <section>
+      <h2>Postiz says Bluesky may have already published this post</h2>
+      <p><strong>Hold the retry.</strong> This <a href="https://github.com/gitroomhq/postiz-app/blob/ed3eeb6df2054dbc9697b2a525967553b471f31b/libraries/nestjs-libraries/src/integrations/social/bluesky.provider.ts#L505-L519">Postiz warning</a> means the sender could not establish the outcome. Keep the attempt time, account, approval and sending log. A scheduling ID cannot stand in for the Bluesky URI.</p>
+      <p>With permission, check the intended account around the send time. Match the author and the underlying link, including tracking tags. Exclude reposts and replies when looking for an original post. Even one exact candidate needs evidence connecting it to the sending job. An empty search cannot justify sending again.</p>
+    </section>
+
+    <section>
       <h2>Three sends, three decisions</h2>
       <dl class="outcomes">
         <dt>C01 · Sender reported an error</dt>
@@ -29,7 +35,7 @@
 
     <section>
       <h2>Reproduce all three outcomes</h2>
-      <p>Save the <a href="https://github.com/milesmatthias/check-campaign-links/releases/download/v0.3.0/check-campaign-links.pyz">Python command</a> and the <a href="bluesky-records.json" download>fictional records</a> together. Verify the <a href="https://github.com/milesmatthias/check-campaign-links/releases/download/v0.3.0/SHA256SUMS">command checksum</a>, then run the check from that folder.</p>
+      <p>Save the <a href="https://github.com/milesmatthias/check-campaign-links/releases/download/v0.4.0/check-campaign-links.pyz">Python command</a> and the <a href="bluesky-records.json" download>fictional records</a> together. Verify the <a href="https://github.com/milesmatthias/check-campaign-links/releases/download/v0.4.0/SHA256SUMS">command checksum</a>, then run the check from that folder.</p>
       <pre><code>python3 check-campaign-links.pyz receipts --strict &lt; bluesky-records.json</code></pre>
       <p>Expect exit 1 because the findings need attention. In the <a href="bluesky-records-result.json">expected JSON</a>, <code>ids_by_result</code> groups C01 as observed, C02 as different and C03 as unresolved. The checker never authorizes a retry.</p>
       <p>MCP clients can pass the example object to <code>check_bluesky_records</code>. A match covers one supplied text link at the time of observation. It cannot confirm a preview card, current visibility or clicks.</p>

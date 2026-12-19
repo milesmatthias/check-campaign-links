@@ -146,7 +146,7 @@ class StaticDiscovery(unittest.TestCase):
         self.assertIn(f"({origin}/.well-known/agent-skills/index.json)", root)
         headers = (self.path / "_headers").read_text()
         sources = [root, guide]
-        for part in ("", "postiz-empty-reply/", "bluesky-retry/"):
+        for part in ("", "postiz-empty-reply/", "bluesky-retry/", "postiz-duplicates/"):
             folder = self.product / part
             page = Page()
             page.feed((folder / "index.html").read_text())
@@ -179,9 +179,25 @@ class StaticDiscovery(unittest.TestCase):
                         local /= "index.html"
                     self.assertTrue(local.is_file(), url)
 
+    def test_one_file_scan_and_release_match(self):
+        folder = self.product / "postiz-duplicates"
+        script = folder / "audit_calendar.py"
+        self.assertEqual(script.read_bytes(), package.calendar_files()["audit_calendar.py"])
+        self.assertEqual((folder / "audit_calendar.py.sha256").read_text(),
+                         sha256(script.read_bytes()).hexdigest() + "  audit_calendar.py\n")
+        result = subprocess.run([sys.executable, "-IBS", str(script), "--scan", "--strict"],
+                                input=(folder / "queue.json").read_bytes(), capture_output=True, timeout=10)
+        self.assertEqual(result.returncode, 1)
+        self.assertEqual(result.stderr, b"")
+        data = json.loads(result.stdout)
+        self.assertEqual(data, json.loads((folder / "scan-result.json").read_bytes()))
+        self.assertEqual(data["queued_ids_to_review"], ["A1", "A2", "A3"])
+        self.assertFalse(data["approvals_checked"] or data["retry_authorized"])
+        self.assertIn('Content-Disposition: attachment; filename="audit_calendar.py"', (self.path / "_headers").read_text())
+
     def test_answer_pages_and_replays(self):
         base = self.product / "postiz-empty-reply"
-        for folder in (base, self.product / "bluesky-retry"):
+        for folder in (base, self.product / "bluesky-retry", self.product / "postiz-duplicates"):
             page = Page()
             page.feed((folder / "index.html").read_text())
             for tag, attrs in page.tags:

@@ -88,6 +88,14 @@ class Queue(unittest.TestCase):
         with self.assertRaises(ValueError):
             audit.evaluate(self.sample)
 
+    def test_strict_json_recheck_preserves_prior_publication(self):
+        old = json.loads(json.dumps(self.sample["response"]))
+        old["posts"][-1]["state"] = "PUBLISHED"
+        self.sample["previous"] = {"as_of": "2026-01-01T00:00:00Z", "response": old}
+        result = audit.evaluate(self.sample)
+        self.assertEqual(result["exceptions"]["prior_publication_evidence"], ["row05"])
+        self.assertIn("row05", result["recheck"]["changes"]["still_flagged"])
+
     def test_changed_without_text_change(self):
         self.p["publishDate"] = "2026-12-19T08:04:01-05:00"
         self.p["state"] = "DRAFT"
