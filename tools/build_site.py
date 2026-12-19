@@ -95,6 +95,11 @@ def queue_example(page):
         raise ValueError("Review the duplicate post example")
     put_json(folder / "queue.json", payload)
     put_json(folder / "scan-result.json", report)
+    tool_example = public_file("skills/check-campaign-links/references/postiz-tool.json")
+    trial = subprocess.run([*command, "--postiz-tool"], input=tool_example, capture_output=True, timeout=10)
+    if trial.returncode != 1 or trial.stderr or json.loads(trial.stdout)["groups"] != report["groups"]:
+        raise ValueError("Review the postsListTool example")
+    put_file(folder / "postiz-tool.json", tool_example)
 
 
 def build(output):

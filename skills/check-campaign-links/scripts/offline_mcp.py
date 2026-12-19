@@ -1,4 +1,4 @@
-"""Two read-only local MCP tools. Newline-delimited JSON on stdio only."""
+"""Read-only local MCP tools. Newline-delimited JSON on stdio only."""
 
 from datetime import datetime, timezone
 import json
@@ -8,12 +8,12 @@ from types import SimpleNamespace
 import check
 
 
-INFO = {"name": "check-campaign-links", "version": "0.4.0"}
+INFO = {"name": "check-campaign-links", "version": "0.5.0"}
 MODERN = "2026-07-28"
 LEGACY = ("2025-11-25", "2025-06-18")
 PREFIX = "io.modelcontextprotocol/"
 CAPABILITIES = {"tools": {"listChanged": False}}
-INSTRUCTIONS = ("Compare independent approvals with supplied, redacted records. "
+INSTRUCTIONS = ("Scan a redacted Postiz agent result or compare independent approvals with supplied records. "
                 "No accounts, URL fetches, changes or retries. A missing record proves no failure.")
 MAX_FRAME = check.LIMIT + 4096
 HARD_LIMIT = 2 * check.LIMIT
@@ -57,6 +57,17 @@ def tool(name, description, fields, optional=()):
             "inputSchema": obj({**fields, **OPTIONS}, (*optional, *OPTIONS))}
 
 
+NOTICE = {"type": ["string", "null"]}
+AGENT_POST = obj({
+    "id": ID, "integrationId": ID, "platform": ID,
+    "publishDate": {"type": "string", "description": "UTC seconds as returned by postsListTool, e.g. 2027-01-08T09:00:00",
+                    "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}$"},
+    "state": {"type": "string", "enum": ["QUEUE", "DRAFT", "ERROR", "PUBLISHED"]},
+    "content": TEXT, "error": NOTICE, "note": NOTICE,
+    "integrationName": TEXT, "integrationPicture": NOTICE, "group": TEXT, "settings": {},
+}, ("integrationName", "integrationPicture", "group", "settings"))
+
+
 TOOLS = [
     tool("audit_postiz_queue",
          "Find lost links, changed UTM tags, accounts, times or copy in a saved Postiz queue. "
@@ -70,8 +81,15 @@ TOOLS = [
          {"as_of": STAMP, "observed_at": STAMP, "max_age_minutes": MINUTES,
           "expected": rows(EXPECTED, 25), "attempts": rows(ATTEMPT, 125, 0),
           "response": obj({"posts": rows(POST, 25, 0)})}),
+    tool("scan_postiz_queue",
+         "Find duplicate scheduled posts, time conflicts or possible prior publication on one account. "
+         "Supply redacted postsListTool output. No approval file or account connection needed. "
+         "Omit settings, group, pictures and names. Keep error and note signals. No posting or retries.",
+         {"output": obj({"posts": rows(AGENT_POST, 15000, 0)}), "as_of": STAMP,
+          "within_minutes": {"type": "integer", "minimum": 1, "maximum": 1440}},
+         ("as_of", "within_minutes")),
 ]
-MODES = {TOOLS[0]["name"]: "queue", TOOLS[1]["name"]: "receipts"}
+MODES = {TOOLS[0]["name"]: "queue", TOOLS[1]["name"]: "receipts", TOOLS[2]["name"]: "scan"}
 
 
 def encode(value):
@@ -86,8 +104,12 @@ def execute(name, arguments, compare):
         check.require(type(counts) is bool)
         if "fresh_within_minutes" in arguments:
             check.require(type(age) is int and 1 <= age <= 10080)
-        options = SimpleNamespace(mode=MODES[name], counts_only=counts, fresh_within=age)
-        report = compare(options, data, datetime.now(timezone.utc))
+        if MODES[name] == "scan":
+            from queue_scan import scan_tool
+            report = scan_tool(data, counts, age, datetime.now(timezone.utc))
+        else:
+            options = SimpleNamespace(mode=MODES[name], counts_only=counts, fresh_within=age)
+            report = compare(options, data, datetime.now(timezone.utc))
     except (ValueError, TypeError, OverflowError, RecursionError, KeyError):
         report = {"status": "invalid", "retry_authorized": False,
                   "next": "Check field names, stable IDs and timestamps. Use redacted JSON records only."}

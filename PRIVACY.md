@@ -4,7 +4,7 @@ December 19, 2026 · Miles Matthias · [Project](https://softwarebymiles.com/che
 
 ## Running the checker
 
-The Python command reads approved posts and a redacted snapshot from standard input. It writes findings to standard output. The local MCP tools accept JSON from your client over standard input and return their results over standard output. They do not contact a provider, visit a URL, send analytics, or request access to a social account. No registration is required.
+The Python command reads a redacted snapshot and, when provided, independent approvals from standard input. For a saved Postiz agent result, omit settings, profile images, account names and groups. Use consistent aliases. The scan returns review IDs, counts and reasons. It omits post text, profile names and provider messages. It writes findings to standard output. The local MCP tools accept JSON from your client over standard input and return their results over standard output. They do not contact a provider, visit a URL, send analytics, or request access to a social account. No registration is required.
 
 The separate Postiz skill reads a redacted saved list from standard input. It can also read local files you specify for the approved calendar, the scheduling receipt map and an earlier export. It does not keep a history. By default it prints relevant IDs and reasons. Use `--counts-only` to omit IDs.
 
@@ -12,7 +12,7 @@ Run the standalone command on a machine you trust to keep your work there. An ag
 
 ## Optional local activity
 
-Default runs leave no activity database. Explicitly choosing `--history` creates a private local SQLite file. It holds a random key, keyed fingerprints of opaque campaign and job IDs, a first-check date and an attention flag. It stores no post content, raw labels, account names or links. Anyone who obtains the file can try to guess identifiers. Protect it and keep it outside synced or shared directories.
+Default runs leave no activity database. The scan command and the MCP tools have no history option. Explicitly choosing `--history` creates a private local SQLite file. It holds a random key, keyed fingerprints of opaque campaign and job IDs, a first-check date and an attention flag. It stores no post content, raw labels, account names or links. Anyone who obtains the file can try to guess identifiers. Protect it and keep it outside synced or shared directories.
 
 The history remains until you remove the dedicated history directory and any backups. Deleting that history resets your counts. Only the command line exposes this option. See the [local activity guide](https://github.com/milesmatthias/check-campaign-links/blob/main/skills/check-campaign-links/references/activity.md) for the counting rules.
 

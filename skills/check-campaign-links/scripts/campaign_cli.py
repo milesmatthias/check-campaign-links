@@ -6,6 +6,10 @@ import json
 import sys
 
 sys.dont_write_bytecode = True
+if __name__ == "__main__":
+    # Python -I intentionally leaves the script directory off sys.path.
+    from pathlib import Path
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import audit_queue
 import check
@@ -21,11 +25,11 @@ class Options(argparse.ArgumentParser):
 def options(argv):
     parser = Options(
         prog="campaign",
-        description="Compare a Postiz queue or supplied Bluesky records with approved posts.",
+        description="Scan a saved postsListTool result or compare Postiz and Bluesky records with approvals.",
         epilog="Read one JSON object from stdin. A result never authorizes a send or retry.",
         allow_abbrev=False,
     )
-    parser.add_argument("mode", choices=["demo", "queue", "receipts", "activity", "mcp"])
+    parser.add_argument("mode", choices=["demo", "scan", "queue", "receipts", "activity", "mcp"])
     parser.add_argument("--history", metavar="DIR",
                         help="Private local history directory. No history by default.")
     parser.add_argument("--campaign", metavar="KEY",
@@ -45,6 +49,8 @@ def options(argv):
         check.require(1 <= args.fresh_within <= 10080)
     if args.history is not None:
         check.require(bool(args.history.strip()) and args.history not in (".", ".."))
+    if args.mode == "scan":
+        check.require(args.history is None and args.campaign is None)
     if args.mode == "activity":
         check.require(args.history and args.campaign is None and args.fresh_within is None
                       and not args.strict and not args.counts_only)
@@ -158,7 +164,11 @@ def main(argv=None):
         check.require(len(raw) <= check.LIMIT)
         payload = json.loads(raw, object_pairs_hook=check.unique, parse_constant=check.invalid)
         now = datetime.now(timezone.utc)
-        report = compare(args, payload, now)
+        if args.mode == "scan":
+            from queue_scan import scan_tool
+            report = scan_tool(payload, args.counts_only, args.fresh_within, now)
+        else:
+            report = compare(args, payload, now)
         if args.history is not None:
             report["history"] = local_activity(args, now.date(), payload, report) or "unavailable"
     except (ValueError, TypeError, OverflowError, RecursionError):

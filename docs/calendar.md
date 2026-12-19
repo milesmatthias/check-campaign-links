@@ -4,7 +4,7 @@ Start with a redacted list. For a stronger check, add the independently approved
 
 ## Use the calendar skill
 
-Download the [calendar skill ZIP](https://github.com/milesmatthias/check-campaign-links/releases/download/v0.4.0/audit-postiz-queue.zip), verify its SHA-256 against the [release checksums](https://github.com/milesmatthias/check-campaign-links/releases/download/v0.4.0/SHA256SUMS) and extract it into a new directory. Review the [instructions](../skills/audit-postiz-queue/SKILL.md) and [one Python file](../skills/audit-postiz-queue/audit_calendar.py). Both live at the top of the skill directory. Even if you have only the Python file, `python3 -I -B -S audit_calendar.py --demo` runs the same four fictional rows locally. If you have only the instructions, the check cannot run.
+Download the [calendar skill ZIP](https://github.com/milesmatthias/check-campaign-links/releases/download/v0.5.0/audit-postiz-queue.zip), verify its SHA-256 against the [release checksums](https://github.com/milesmatthias/check-campaign-links/releases/download/v0.5.0/SHA256SUMS) and extract it into a new directory. Review the [instructions](../skills/audit-postiz-queue/SKILL.md) and [one Python file](../skills/audit-postiz-queue/audit_calendar.py). Both live at the top of the skill directory. Even if you have only the Python file, `python3 -I -B -S audit_calendar.py --demo` runs the same four fictional rows locally. If you have only the instructions, the check cannot run.
 
 With a recent [GitHub CLI](https://cli.github.com/manual/gh_skill_preview), preview the skill first. The second command installs it for the current Codex project.
 
@@ -79,6 +79,16 @@ python3 examples/audit_calendar.py "$CALENDAR_CSV" --as-of "$OBSERVED_AT" --stri
 ```
 
 Read `ids_by_decision` before inspecting the overlapping reasons. `--counts-only` removes the ID lists. Missing or duplicate saved IDs need review. A changed account is a proposed hold. The script cannot change a post or confirm live delivery.
+
+## Use a saved postsListTool result
+
+When a publishing agent has already saved [this form of Postiz output](../skills/check-campaign-links/references/postiz-tool.json), use `--postiz-tool`. Keep the `output` wrapper or just the inner object with `posts`. This is the only input mode that treats the tool’s exact suffix-free timestamps as UTC. [How to redact the tool result](../skills/check-campaign-links/references/guide.md#postiz-agent-result).
+
+```sh
+python3 -I -B -S skills/audit-postiz-queue/audit_calendar.py --scan --postiz-tool --strict < saved.json
+```
+
+For an approved CSV use `--postiz-tool` in place of `--postiz-list`. Keep both snapshots in the same format for a recheck. The tool omits fractional seconds. A gap that appears exactly at the limit returns `gap_precision_unknown`. A subsecond approval returns `time_precision_unverified`. Compare a full export to resolve either case. A matching time means the displayed seconds agree. If your agent uses MCP, it can [scan the saved result](mcp.md#scan-a-saved-postiz-tool-result) without a shell or direct access to Postiz.
 
 ## Use an existing Postiz list locally
 

@@ -1,15 +1,16 @@
 # Check Campaign Links over MCP
 
-Use these two local tools when an agent can call MCP tools and you already have independent approvals and redacted scheduler or delivery records. The process reads JSON over standard input. It cannot fetch a post, open a supplied path, publish, retry or record usage.
+Use a saved, redacted Postiz agent result to screen a queue. Add independent approvals to verify what was saved or compare Bluesky records with an earlier attempt. The process reads JSON over standard input. It cannot fetch a post, open a supplied path, publish, retry or record usage.
 
 | Tool | Inputs | Useful result |
 | --- | --- | --- |
+| `scan_postiz_queue` | [Redacted postsListTool result](../skills/check-campaign-links/references/postiz-tool.json) | Which posts repeat, share a time or show signs of earlier publication? |
 | `audit_postiz_queue` | [Approved rows and saved Postiz queue](../skills/check-campaign-links/references/queue.json) | Which IDs lost a link, changed accounts or need review? |
 | `check_bluesky_records` | [Expected links, known attempts and supplied records](../skills/check-campaign-links/references/receipts.json) | Did a reported error leave the intended record? Is the actual destination different? |
 
 ## Connect a local client
 
-Download the [Python command](https://github.com/milesmatthias/check-campaign-links/releases/download/v0.4.0/check-campaign-links.pyz). Review the [source](../skills/check-campaign-links/scripts/offline_mcp.py) and verify the [checksums](https://github.com/milesmatthias/check-campaign-links/releases/download/v0.4.0/SHA256SUMS). The command needs Python 3.10+ and no third-party dependencies. Use an absolute path in your client's local stdio configuration. Replace `python3` with your Python executable if necessary.
+Download the [Python command](https://github.com/milesmatthias/check-campaign-links/releases/download/v0.5.0/check-campaign-links.pyz). Review the [source](../skills/check-campaign-links/scripts/offline_mcp.py) and verify the [checksums](https://github.com/milesmatthias/check-campaign-links/releases/download/v0.5.0/SHA256SUMS). The command needs Python 3.10+ and no third-party dependencies. Use an absolute path in your client's local stdio configuration. Replace `python3` with your Python executable if necessary.
 
 ```json
 {
@@ -22,7 +23,13 @@ Download the [Python command](https://github.com/milesmatthias/check-campaign-li
 }
 ```
 
-From a checkout the equivalent command is `python3 -I -B -S campaign.py mcp`. Start it from your client. It waits for protocol messages and exits when the input stream closes. Clients that accept Python MCP bundles can instead open the [MCPB download](https://github.com/milesmatthias/check-campaign-links/releases/download/v0.4.0/check-campaign-links.mcpb). A client may restrict unsigned bundles. Keep your client's trust policy intact.
+From a checkout the equivalent command is `python3 -I -B -S campaign.py mcp`. Start it from your client. It waits for protocol messages and exits when the input stream closes. Clients that accept Python MCP bundles can instead open the [MCPB download](https://github.com/milesmatthias/check-campaign-links/releases/download/v0.5.0/check-campaign-links.mcpb). A client may restrict unsigned bundles. Keep your client's trust policy intact.
+
+## Scan a saved Postiz tool result
+
+Use `scan_postiz_queue` when the operator already has a redacted [postsListTool result](../skills/check-campaign-links/references/guide.md#postiz-agent-result). Pass the object with its `output.posts` array directly. Only send data the host is allowed to see. Omit pictures, names, groups and settings. Keep stable IDs, the original UTC seconds, copy equality and provider warnings.
+
+Try these [fictional tool arguments](../skills/check-campaign-links/references/postiz-tool.json). Expect `repeated_queued_text` for A1 and A2, and `same_time` for A2 and A3. A4 uses another account. For a minimum gap add `within_minutes` beside `output`. For example, 60 flags adjacent posts less than an hour apart within a profile. The agent tool drops fractions of a second, so a gap displayed as exactly 60 minutes needs a more precise timestamp. This scan can miss replies, recurring jobs and publication references. An empty list never establishes that a retry is safe.
 
 ## Try one post
 
@@ -49,7 +56,7 @@ Expect `status: attention`, `ids_by_decision.hold: ["r7"]`, `expected_url_absent
 
 ## What stays local
 
-Both tools take the same object as the [command line](../skills/check-campaign-links/references/guide.md). Add `fresh_within_minutes` from 1 to 10080 for current work. Otherwise the findings describe the supplied time. Add `counts_only: true` to omit job IDs from the output.
+The three tools take the same object for their mode as the [command line](../skills/check-campaign-links/references/guide.md). Add `fresh_within_minutes` from 1 to 10080 for current work. Otherwise the findings describe the supplied time. Add `counts_only: true` to omit job IDs from the output.
 
 Your host or model may receive and log tool arguments and results. Only supply redacted data you can share with that host. Do not include credentials, private customer text or signed URLs. For sensitive work, run the standalone checker in a trusted local environment. The server never starts a network listener and has no history or feedback tool.
 

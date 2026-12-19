@@ -2,8 +2,8 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.milesmatthias/check-campaign-links",
   "title": "Check Campaign Links",
-  "description": "Audit saved Postiz queues and check known Bluesky records before retrying. Offline Python tools.",
-  "version": "0.4.0",
+  "description": "Find duplicate Postiz posts and changed links. Check Bluesky records before retrying. Runs offline.",
+  "version": "0.5.0",
   "repository": {
     "url": "https://github.com/milesmatthias/check-campaign-links",
     "source": "github"
@@ -11,8 +11,8 @@
   "packages": [
     {
       "registryType": "mcpb",
-      "identifier": "https://github.com/milesmatthias/check-campaign-links/releases/download/v0.4.0/check-campaign-links.mcpb",
-      "fileSha256": "966dd677c7c33bc4024f8a08f9f0f0fa2f2559421f1657964585a9f2c7425436",
+      "identifier": "https://github.com/milesmatthias/check-campaign-links/releases/download/v0.5.0/check-campaign-links.mcpb",
+      "fileSha256": "1b27196ea1ed25969b3903249fb370fed24797f227366ae38d1607ef8925b779",
       "transport": {
         "type": "stdio"
       }

@@ -10,10 +10,10 @@ ROOT = Path(__file__).resolve().parents[1]
 NAME = "check-campaign-links"
 SKILL = ROOT / "skills" / NAME
 CALENDAR = "audit-postiz-queue"
-SCRIPTS = ("audit_queue.py", "campaign_cli.py", "check.py", "receipts.py", "local_history.py", "offline_mcp.py")
+SCRIPTS = ("audit_queue.py", "campaign_cli.py", "check.py", "receipts.py", "local_history.py", "offline_mcp.py", "queue_scan.py")
 REFERENCES = (
     "guide.md", "activity.md", "rules.json", "queue.json", "receipts.json",
-    "plan.json", "saved.json", "forecast.json",
+    "plan.json", "saved.json", "forecast.json", "postiz-tool.json",
 )
 ENTRY = b"from campaign_cli import main\nraise SystemExit(main())\n"
 
@@ -59,7 +59,7 @@ def plugin(contents):
 
 
 def bundle(contents):
-    """Only the two fixed stdio tools. No local history, environment or installation hook."""
+    """Only the fixed stdio tools. No local history, environment or installation hook."""
     payload = {
         "manifest.json": (ROOT / "mcp" / "manifest.json").read_bytes(),
         "server/main.py": (ROOT / "mcp" / "main.py").read_bytes(),
@@ -67,7 +67,7 @@ def bundle(contents):
         "LICENSE.txt": contents["LICENSE.md"],
         "references/rules.json": contents["references/rules.json"],
     }
-    for file in ("audit_queue.py", "campaign_cli.py", "check.py", "offline_mcp.py", "receipts.py"):
+    for file in ("audit_queue.py", "campaign_cli.py", "check.py", "offline_mcp.py", "receipts.py", "queue_scan.py"):
         payload["server/" + file] = contents["scripts/" + file]
     return payload
 
@@ -79,7 +79,7 @@ def catalog(manifest, digest):
         "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
         "name": "io.github.milesmatthias/" + NAME,
         "title": manifest["display_name"],
-        "description": "Audit saved Postiz queues and check known Bluesky records before retrying. Offline Python tools.",
+        "description": "Find duplicate Postiz posts and changed links. Check Bluesky records before retrying. Runs offline.",
         "version": version,
         "repository": {"url": origin, "source": "github"},
         "packages": [{

@@ -17,6 +17,7 @@ local/
 !examples/empty-reply.json
 !examples/queue-report.json
 !skills/check-campaign-links/references/queue.json
+!skills/check-campaign-links/references/postiz-tool.json
 !skills/check-campaign-links/references/receipts.json
 !skills/check-campaign-links/references/saved.json
 !skills/check-campaign-links/references/plan.json

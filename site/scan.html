@@ -1,7 +1,7 @@
 <p class="lead">Scan a saved Postiz list before you schedule a second copy. Get the IDs of posts with repeated text, overlapping times or signs of an earlier publication.</p>
     <div class="actions">
       <a class="primary" href="audit_calendar.py" download>Get audit_calendar.py</a>
-      <a href="https://github.com/milesmatthias/check-campaign-links/blob/v0.4.0/skills/audit-postiz-queue/audit_calendar.py">Inspect the code</a>
+      <a href="https://github.com/milesmatthias/check-campaign-links/blob/v0.5.0/skills/audit-postiz-queue/audit_calendar.py">Inspect the code</a>
     </div>
     <p class="note">Free and open source. Runs offline with Python 3.10 or later. No installation, uploads or API key.</p>
 
@@ -28,8 +28,15 @@
     </section>
 
     <section>
+      <h2>What if I have a Postiz agent result?</h2>
+      <p>For a saved <code>postsListTool</code> result with <code>integrationId</code> and <code>platform</code>, use <code>--postiz-tool</code>. This tells the checker that the tool’s times are in UTC.</p>
+      <pre><code>python3 -I -B -S audit_calendar.py <span class="flag">--scan --postiz-tool --strict</span> &lt; postiz-tool.json</code></pre>
+      <p>Try the <a href="postiz-tool.json">same four posts in agent format</a>. You can also pass that object to the local <a href="https://github.com/milesmatthias/check-campaign-links/blob/v0.5.0/docs/mcp.md#scan-a-saved-postiz-tool-result">scan_postiz_queue MCP tool</a>. Remove private settings and account names. Preserve IDs, time, copy differences and provider warnings.</p>
+    </section>
+
+    <section>
       <h2>Did Postiz save what I approved?</h2>
-      <p>For a stronger check, keep the approved calendar intact. Use the <a href="https://github.com/milesmatthias/check-campaign-links/blob/v0.4.0/docs/calendar.md#use-scheduling-receipts">scheduling receipts</a> to connect approval IDs to Postiz IDs. This can catch a wrong account, a missing link or a changed tracking tag that a queue alone cannot reveal.</p>
+      <p>For a stronger check, keep the approved calendar intact. Use the <a href="https://github.com/milesmatthias/check-campaign-links/blob/v0.5.0/docs/calendar.md#use-scheduling-receipts">scheduling receipts</a> to connect approval IDs to Postiz IDs. This can catch a wrong account, a missing link or a changed tracking tag that a queue alone cannot reveal.</p>
       <p>A list may omit replies. Get <a href="../postiz-empty-reply/">separate reply evidence</a> before clearing a thread. If a send failed, <a href="../bluesky-retry/">check the original record</a> before deciding what to do.</p>
       <p>Did this check change a real decision? You can <a href="https://github.com/milesmatthias/check-campaign-links/issues/new?template=campaign-check.yml">share the outcome on GitHub</a>. The form is public and optional. Keep your files and campaign details private.</p>
     </section>

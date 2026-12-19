@@ -199,7 +199,7 @@ class SavedList(unittest.TestCase):
                                              "possible_prior_publication":[["A","B","D"]]})
         self.assertNotIn("blank_or_unsupported_copy",result["exceptions"])
         self.assertEqual(self.call([post("x","\u200d")],"--scan")["exceptions"],
-                         {"blank_or_unsupported_copy":["x"]})
+                         {"blank_or_unsupported_copy":["x"], "unsupported_copy":["x"]})
 
     def test_provider_shape_from_list_query_and_cli(self):
         # Fixed, fictional version of the selected fields in gitroomhq/postiz-app

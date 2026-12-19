@@ -33,6 +33,20 @@ Use `--fresh-within MINUTES` for a current comparison, from 1 to 10,080 minutes.
 
 The underlying `audit_queue.py` and `receipts.py` helpers return just the domain report. The experimental `check.py` handles policy checks. These three lower-level programs do not accept the strict or wall-clock flags.
 
+## Postiz agent result
+
+For a saved `postsListTool` result, use `python3 -I -B -S scripts/campaign_cli.py scan --strict < references/postiz-tool.json` from this skill directory. The [example](postiz-tool.json) flags A1 and A2 for repeated copy, and A2 and A3 for sharing a time. A4 belongs to a different profile. Exit 1 means review the flagged IDs.
+
+Keep the `output.posts` array with each `id`, `integrationId`, `platform`, `publishDate`, `content`, `state`, `error` and `note`. Remove settings, pictures, names and groups. Substitute a nonempty marker for any sensitive provider message. Keep nulls as null. Preserve blanks, whitespace and invisible characters. Keep equal texts equal and different texts different. Replacing problematic copy with a plain label can conceal a warning. If redaction cannot preserve these properties, inspect the original in a trusted local environment and share only counts. Never include keys or signed URLs.
+
+[Postiz formats this tool's timestamps in UTC](https://github.com/gitroomhq/postiz-app/blob/ed3eeb6df2054dbc9697b2a525967553b471f31b/libraries/nestjs-libraries/src/chat/tools/posts.list.tool.ts#L106-L124) as `YYYY-MM-DDTHH:mm:ss`. Do not convert local wall times into that shape. To check freshness add the true observation timestamp with an explicit offset as a top-level `as_of` next to `output`. The optional top-level `within_minutes` from 1 to 1440 also flags adjacent gaps strictly below that limit on the same account. Identical reported seconds have their own group. Postiz drops fractional seconds. A displayed gap exactly at the limit returns `gap_precision_unknown` for review. Check a full export before relying on that boundary.
+
+### Duplicate scheduled posts
+
+Start with `repeated_queued_text`, `same_time` and `possible_prior_publication` in `groups`. One ID can have several reasons. Inspect the original approval and any receipt for each pair. A time conflict calls for a schedule review. A prior publication calls for delivery evidence before another attempt.
+
+Read `state_counts` for row counts, `queued_ids_to_review` and `other_ids_to_review` for work, `groups` for related IDs, and `exceptions` for overlapping reasons. A queue scan cannot verify a whole thread, delivery, approvals or records outside the list. Do not retry or change anything based on a scan.
+
 ## Postiz audit
 
 Try `python3 scripts/campaign_cli.py queue < references/queue.json` from the skill folder. In the [five-row example](queue.json), hold `row01` for the account and provider, `row02` for the lost link and `row03` for the collapsed paragraphs. Review the encoded space on `row04`. Only `row05` matches. Count each post once even if multiple fields changed.

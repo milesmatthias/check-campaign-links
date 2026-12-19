@@ -78,6 +78,22 @@ class Distribution(unittest.TestCase):
             answer = run(skill / "scripts/check.py", "--compact", fixture=name + ".json")
             self.assertEqual(json.loads(answer)["check"], mode)
 
+    def test_documented_isolated_scan_works_in_both_extracted_packages(self):
+        for i,(file,subpath) in enumerate((("check-campaign-links.zip","check-campaign-links"),
+                                           ("check-campaign-links-plugin.zip","skills/check-campaign-links"))):
+            folder = self.directory / str(i)
+            with ZipFile(self.build / file) as z:
+                z.extractall(folder)
+            root = folder / subpath
+            example = (root / "references/postiz-tool.json").read_bytes()
+            args = [sys.executable, "-I", "-B", "-S", "scripts/campaign_cli.py", "scan", "--strict"]
+            run = subprocess.run(args, cwd=root, input=example, timeout=10, capture_output=True)
+            self.assertEqual((run.returncode,run.stderr), (1,b""))
+            report = json.loads(run.stdout)
+            self.assertEqual(report["queued_ids_to_review"], ["A1","A2","A3"])
+            self.assertFalse(report["retry_authorized"])
+            self.assertFalse(list(root.rglob("__pycache__")))
+
     def test_a_mirrored_instruction_file_can_point_back_to_the_whole_skill(self):
         # Some catalogs index only files at the top of a skill directory.
         with ZipFile(self.build / "check-campaign-links.zip") as archive:
@@ -103,6 +119,8 @@ class Distribution(unittest.TestCase):
             skill = archive.read("check-campaign-links/SKILL.md").decode()
             guide = archive.read("check-campaign-links/references/guide.md").decode()
         links = re.findall(r"\]\(references/guide\.md#([^)]+)\)", skill)
+        self.assertIn("postiz-agent-result", links)
+        self.assertIn("duplicate-scheduled-posts", links)
         self.assertIn("postiz-audit", links)
         self.assertIn("bluesky-retry", links)
         self.assertIn("verify-scheduled-posts", links)

@@ -28,9 +28,9 @@
     "description": "Compare a saved Postiz queue with approved posts and check Bluesky records before retrying.",
     "operatingSystem": "Cross-platform",
     "softwareRequirements": "Python 3.10 or later",
-    "softwareVersion": "0.4.0",
+    "softwareVersion": "0.5.0",
     "license": "https://github.com/milesmatthias/check-campaign-links/blob/main/LICENSE",
-    "downloadUrl": "https://github.com/milesmatthias/check-campaign-links/releases/download/v0.4.0/check-campaign-links.pyz",
+    "downloadUrl": "https://github.com/milesmatthias/check-campaign-links/releases/download/v0.5.0/check-campaign-links.pyz",
     "offers": {"@type":"Offer","price":"0","priceCurrency":"USD"}
   }
   </script>
@@ -46,7 +46,7 @@
     <p class="lead">Spot duplicate posts in a saved Postiz queue. Compare links and accounts with your approvals, or check a Bluesky record before a retry.</p>
     <div class="actions">
       <a class="primary" href="postiz-duplicates/">Check for duplicate posts</a>
-      <a href="https://github.com/milesmatthias/check-campaign-links/releases/download/v0.4.0/check-campaign-links.zip">Get the link skill</a>
+      <a href="https://github.com/milesmatthias/check-campaign-links/releases/download/v0.5.0/check-campaign-links.zip">Get the link skill</a>
       <a href="#run">Run it locally</a>
     </div>
     <p class="note">Free · MIT license · Python 3.10+ · Offline</p>
@@ -96,12 +96,12 @@
 
     <section id="run">
       <h2>Try it on your machine</h2>
-      <p>Download the <a href="https://github.com/milesmatthias/check-campaign-links/releases/download/v0.4.0/check-campaign-links.pyz">Python command</a>, verify the <a href="https://github.com/milesmatthias/check-campaign-links/releases/download/v0.4.0/SHA256SUMS">checksum</a> and run the built-in demo from the download folder. It includes Bluesky case C01 and a different Postiz queue with five posts.</p>
+      <p>Download the <a href="https://github.com/milesmatthias/check-campaign-links/releases/download/v0.5.0/check-campaign-links.pyz">Python command</a>, verify the <a href="https://github.com/milesmatthias/check-campaign-links/releases/download/v0.5.0/SHA256SUMS">checksum</a> and run the built-in demo from the download folder. It includes Bluesky case C01 and a different Postiz queue with five posts.</p>
       <div class="command"><code id="demo">python3 check-campaign-links.pyz demo</code><button type="button" id="copy" hidden>Copy</button></div>
       <span id="result" class="sr-only" role="status"></span>
       <p>Have a queue but no approved calendar? <a href="postiz-duplicates/">Scan the list alone</a> with the separate Postiz skill. For a comparison, supply the original approval and a redacted snapshot with stable IDs. Neither check visits links, edits posts or retries a send.</p>
       <h3>Using ChatGPT?</h3>
-      <p>Have an approved CSV calendar? Get the <a href="https://github.com/milesmatthias/check-campaign-links/releases/download/v0.4.0/audit-postiz-queue.zip">Postiz queue skill</a> and <a href="https://github.com/milesmatthias/check-campaign-links/blob/main/docs/calendar.md">compare it with a saved export</a>. Check again after a fix to see what changed.</p>
+      <p>Have an approved CSV calendar? Get the <a href="https://github.com/milesmatthias/check-campaign-links/releases/download/v0.5.0/audit-postiz-queue.zip">Postiz queue skill</a> and <a href="https://github.com/milesmatthias/check-campaign-links/blob/main/docs/calendar.md">compare it with a saved export</a>. Check again after a fix to see what changed.</p>
       <p>Where your workspace allows <a href="https://help.openai.com/en/articles/20001256-plugins-in-chatgpt">plugin imports</a>, get the <a href="check-campaign-links-plugin.zip" download>plugin ZIP</a>, verify its <a href="plugin-sha256.txt">checksum</a> and select <strong>Plugins → Add ZIP file</strong> on the web. Try the fictional examples first. Files you share in a chat go to that host.</p>
       <nav aria-label="Installation and usage">
         <a href="https://github.com/milesmatthias/check-campaign-links/blob/main/skills/check-campaign-links/references/guide.md">Prepare your inputs</a>
@@ -120,7 +120,7 @@
     <a href="llms.txt">Guide for agents</a>
     <a href=".well-known/agent-skills/index.json">Skill index</a>
     <a href="server.json">MCP manifest</a>
-    <a href="https://github.com/milesmatthias/check-campaign-links/releases/tag/v0.4.0">Release 0.4.0</a>
+    <a href="https://github.com/milesmatthias/check-campaign-links/releases/tag/v0.5.0">Release 0.5.0</a>
     <a href="https://github.com/milesmatthias/check-campaign-links/blob/main/PRIVACY.md">Privacy</a>
     <a href="https://github.com/milesmatthias/check-campaign-links/blob/main/SUPPORT.md">Help</a>
   </footer>

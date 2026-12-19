@@ -172,7 +172,7 @@ def compare_content(approved, saved):
     return findings
 
 
-def inspect(approved, queue, as_of):
+def inspect(approved, queue, as_of, *, seconds_only=False):
     findings = []
     if not queue:
         return ["missing_saved_id"]
@@ -190,7 +190,10 @@ def inspect(approved, queue, as_of):
     except (ValueError, OverflowError):
         findings.append("unconfirmed_time")
     else:
-        if saved_time != instant(approved["at"]):
+        expected = instant(approved["at"])
+        if seconds_only:
+            expected = expected.replace(microsecond=0)
+        if saved_time != expected:
             findings.append("different_time")
         if saved_time <= as_of:
             findings.append("mistimed_or_overdue")
@@ -236,15 +239,17 @@ def one_snapshot(payload, provider_flags=None, post_ids=None, earlier=None):
         # Approval and Postiz IDs can overlap. Never infer a missing receipt
         # from a same-named saved row, a timestamp or matching text.
         saved_id = key if post_ids is None else post_ids.get(key)
+        # Flags come from the local adapter. JSON input cannot select a coarser precision.
+        extra = set((provider_flags or {}).get(key, ()))
         if saved_id is None:
             reasons[key] = ["missing_scheduling_receipt"]
         else:
             require(saved_id not in claimed)
             claimed.add(saved_id)
-            reasons[key] = inspect(row, current.get(saved_id), as_of)
+            reasons[key] = inspect(row, current.get(saved_id), as_of,
+                                   seconds_only="time_precision_unverified" in extra)
         # Both the map and any extra evidence are private adapter arguments,
         # never fields read from untrusted JSON. All reasons use approval IDs.
-        extra = set((provider_flags or {}).get(key, ()))
         if saved_id is not None and any(post["state"] == "PUBLISHED" for post in current.get(saved_id, ())):
             extra.add("published_state")
         if key in previous_public and not extra & {"published_state", "publication_reference"}:
@@ -358,6 +363,86 @@ def compare(args, payload, now, *, provider_flags=None, previous_flags=None, pos
     }
 
 
+def tool_posts(response):
+    """Accept the saved, structured output of Postiz postsListTool, never a transport transcript."""
+    # This tool's source explicitly formats UTC to seconds and drops the suffix.
+    # Applying this exception to a general List Posts export would guess its time zone.
+    if isinstance(response, dict) and "output" in response:
+        exact(response, "output")
+        response = response["output"]
+    exact(response, "posts")
+    rows = []
+    for row in array(response["posts"], low=0, high=15000):
+        exact(row, "id integrationId platform publishDate state content error note",
+              "integrationName integrationPicture group settings")
+        stamp = row["publishDate"]
+        require(type(stamp) is str and re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}", stamp))
+        instant(stamp + "Z")
+        require(type(row["content"]) is str and row["state"] in ("QUEUE", "DRAFT", "ERROR", "PUBLISHED"))
+        require(all(row[k] is None or type(row[k]) is str for k in ("error", "note")))
+        if "integrationName" in row:
+            require(type(row["integrationName"]) is str)
+        if "integrationPicture" in row:
+            require(row["integrationPicture"] is None or type(row["integrationPicture"]) is str)
+        if "group" in row:
+            require(type(row["group"]) is str)
+        rows.append({
+            "id": opaque(row["id"]), "content": row["content"], "state": row["state"],
+            "publishDate": stamp + "Z", "error": row["error"], "note": row["note"],
+            "integration": {"id": opaque(row["integrationId"]), "providerIdentifier": opaque(row["platform"])},
+        })
+    return {"posts": rows}
+
+
+def normalize_list(response, *, postiz_list=False, postiz_tool=False):
+    if postiz_tool:
+        response = tool_posts(response)
+        postiz_list = True
+    exact(response, "posts")
+    rows = []
+    published = []
+    flags = {}
+    metadata = "settings error note releaseURL"
+    if postiz_list:
+        metadata += " releaseId intervalInDays actualDate group creationMethod tags"
+    for item in array(response["posts"], low=0, high=15000):
+        exact(item, "id integration content publishDate state", metadata)
+        key = opaque(item["id"])
+        # Preserve conflicting evidence as reasons, without copying private values to output.
+        # The original minimal format remains strict. Do not infer approval groups from Postiz.
+        for field, reason in (("error", "provider_error"), ("note", "provider_note"),
+                              ("releaseURL", "publication_reference"), ("releaseId", "publication_reference"),
+                              ("intervalInDays", "recurrence_needs_review"), ("actualDate", "recurrence_needs_review")):
+            if item.get(field) not in (None, ""):
+                require(postiz_list)
+                flags.setdefault(key, set()).add(reason)
+        if postiz_list and item["state"] == "ERROR":
+            flags.setdefault(key, set()).add("error_state")
+        if item["state"] == "PUBLISHED":
+            flags.setdefault(key, set()).add("published_state")
+        channel = item["integration"]
+        exact(channel, "id providerIdentifier", "name picture")
+        rows.append({
+            "id": item["id"],
+            "integration": {"id": channel["id"], "providerIdentifier": channel["providerIdentifier"]},
+            "state": item["state"],
+            "publishDate": item["publishDate"],
+            "content": item["content"],
+        })
+        if item["state"] == "PUBLISHED" or any(
+                item.get(field) not in (None, "") for field in ("releaseId", "releaseURL")):
+            published.append(rows[-1])
+    return {"posts": rows}, flags, published
+
+
+def tool_scope(report):
+    report["source_format"] = "postsListTool"
+    report["scope_note"] = ("Postiz returns UTC seconds without a suffix. Only the supplied window is visible. "
+                            "An exact gap at the chosen limit needs finer timestamps. The list can omit replies, recurrence and publication references. "
+                            "Check independent evidence before changing a schedule.")
+    return report
+
+
 def comparable_copy(text):
     # A joiner in an emoji sequence is part of the copy. Preserve it for exact
     # comparison while retaining the stricter approval check for invisible text.
@@ -367,6 +452,7 @@ def comparable_copy(text):
 def queue_scan(args, response, flags, now):
     """Group independent IDs by exact, local-only comparisons. Keep text out of results."""
     observed = instant(args.as_of) if args.as_of else None
+    truncated = getattr(args, "postiz_tool", False)
     base = {"check": "postiz_scan", "retry_authorized": False, "approvals_checked": False,
             "replies_checked": False, "delivery_verified": False}
     if args.fresh_within is not None:
@@ -374,6 +460,7 @@ def queue_scan(args, response, flags, now):
             return {**base, "status": "unusable_time", "next": "Check the snapshot time and obtain a fresh list."}
     rows = response["posts"]
     counts = Counter(row["id"] for row in rows)
+    states = dict.fromkeys(("QUEUE", "PUBLISHED", "DRAFT", "ERROR", "OTHER"), 0)
     scheduled = {}
     by_time, by_copy, published, by_channel = {}, {}, {}, {}
     review, excluded, conflicts = {}, {}, {}
@@ -382,7 +469,12 @@ def queue_scan(args, response, flags, now):
         channel = row["integration"]
         account = opaque(channel["id"]), opaque(channel["providerIdentifier"])
         state = opaque(row["state"])
+        states[state if state in states else "OTHER"] += 1
         prior = flags.get(key, set())
+        # Do not hide provider warnings on non-queued, recurring or ambiguous IDs.
+        for reason in ("provider_note", "provider_error"):
+            if reason in prior:
+                review.setdefault(reason, set()).add(key)
         if counts[key] > 1 or "recurrence_needs_review" in prior:
             reason = "recurring_post" if "recurrence_needs_review" in prior else "ambiguous_saved_id"
             excluded.setdefault(reason, set()).add(key)
@@ -393,6 +485,8 @@ def queue_scan(args, response, flags, now):
             if comparable_copy(text):
                 published.setdefault((account, text), []).append(key)
         if state != "QUEUE":
+            if state == "ERROR":
+                review.setdefault("error_state", set()).add(key)
             if state != "PUBLISHED" and state != "DRAFT":
                 review.setdefault("check_delivery_state", set()).add(key)
             if state != "PUBLISHED" and "publication_reference" in prior:
@@ -407,6 +501,8 @@ def queue_scan(args, response, flags, now):
             by_copy.setdefault((account, text), []).append(key)
         else:
             review.setdefault("blank_or_unsupported_copy", set()).add(key)
+            reason = "blank_copy" if type(text) is str and not text.strip() else "unsupported_copy"
+            review.setdefault(reason, set()).add(key)
         try:
             at = instant(row["publishDate"])
         except (ValueError, OverflowError):
@@ -442,6 +538,9 @@ def queue_scan(args, response, flags, now):
             for (at, first), (later, second) in zip(jobs, jobs[1:]):
                 if at < later and later - at < horizon:
                     group("nearby_times", [first, second])
+                elif truncated and later - at == horizon:
+                    # A displayed gap of exactly N minutes can be just below N.
+                    group("gap_precision_unknown", [first, second])
 
     flagged = set().union(*review.values(), *excluded.values())
     def ids(keys):
@@ -453,6 +552,7 @@ def queue_scan(args, response, flags, now):
         "time_basis": "clock_checked" if args.fresh_within is not None else "supplied" if observed else "unknown",
         "within_minutes": args.within_minutes,
         "saved_rows": len(rows),
+        "state_counts": states,
         "queued_ids_compared": len(scheduled),
         "queued_ids_to_review": ids(set(scheduled) & flagged),
         "other_ids_to_review": ids(flagged - scheduled.keys()),
@@ -512,50 +612,18 @@ def read_bounded(path, remaining):
     return data
 
 
-def saved_rows(raw, *, postiz_list=False):
+def saved_rows(raw, *, postiz_list=False, postiz_tool=False):
     # Postiz CLI prints a label to stdout before the JSON. Accept only that exact line.
-    if postiz_list:
+    if postiz_list and not postiz_tool:
         text = raw.decode("utf-8-sig")
         if text.startswith(("📋 Posts:\n", "📋 Posts:\r\n")):
             text = text.split("\n", 1)[1]
         raw = text
     response = json.loads(raw, object_pairs_hook=unique, parse_constant=invalid)
-    exact(response, "posts")
-    rows = []
-    published = []
-    flags = {}
-    metadata = "settings error note releaseURL"
-    if postiz_list:
-        metadata += " releaseId intervalInDays actualDate group creationMethod tags"
-    for item in array(response["posts"], low=0, high=15000):
-        exact(item, "id integration content publishDate state", metadata)
-        key = opaque(item["id"])
-        # Preserve conflicting evidence as reasons, without copying private values to output.
-        # The original minimal format remains strict. Do not infer approval groups from Postiz.
-        for field, reason in (("error", "provider_error"), ("note", "provider_note"),
-                              ("releaseURL", "publication_reference"), ("releaseId", "publication_reference"),
-                              ("intervalInDays", "recurrence_needs_review"), ("actualDate", "recurrence_needs_review")):
-            if item.get(field) not in (None, ""):
-                require(postiz_list)
-                flags.setdefault(key, set()).add(reason)
-        if item["state"] == "PUBLISHED":
-            flags.setdefault(key, set()).add("published_state")
-        channel = item["integration"]
-        exact(channel, "id providerIdentifier", "name picture")
-        rows.append({
-            "id": item["id"],
-            "integration": {"id": channel["id"], "providerIdentifier": channel["providerIdentifier"]},
-            "state": item["state"],
-            "publishDate": item["publishDate"],
-            "content": item["content"],
-        })
-        if item["state"] == "PUBLISHED" or any(
-                item.get(field) not in (None, "") for field in ("releaseId", "releaseURL")):
-            published.append(rows[-1])
-    return {"posts": rows}, flags, published
+    return normalize_list(response, postiz_list=postiz_list, postiz_tool=postiz_tool)
 
 
-def approval_flags(approved, published, flags, post_ids):
+def approval_flags(approved, published, flags, post_ids, *, seconds_only=False):
     """Translate findings into approval IDs without ever inferring an absent receipt."""
     by_approval = {}
     known = set(post_ids.values()) if post_ids is not None else {row["id"] for row in approved}
@@ -570,10 +638,14 @@ def approval_flags(approved, published, flags, post_ids):
             continue
         signals.add((opaque(channel["id"]), opaque(channel["providerIdentifier"]), at, post["content"]))
     for row in approved:
-        identity = (row["account"], row["provider"], instant(row["at"]), row["text"])
+        intended = instant(row["at"])
+        identity = (row["account"], row["provider"],
+                    intended.replace(microsecond=0) if seconds_only else intended, row["text"])
         key = row["id"] if post_ids is None else post_ids.get(row["id"])
         if key in flags:
             by_approval[row["id"]] = set(flags[key])
+        if seconds_only and intended.microsecond:
+            by_approval.setdefault(row["id"], set()).add("time_precision_unverified")
         if identity in signals:
             by_approval.setdefault(row["id"], set()).add("possible_publication_under_other_id")
     return by_approval
@@ -591,13 +663,18 @@ def arguments(argv):
     parser.add_argument("--as-of", help="Actual snapshot time with UTC offset. Required with a calendar or freshness")
     parser.add_argument("--previous", type=Path, help="Earlier redacted export for the same calendar")
     parser.add_argument("--previous-as-of", help="Actual time of the earlier export with UTC offset")
-    parser.add_argument("--postiz-list", action="store_true",
+    formats = parser.add_mutually_exclusive_group()
+    formats.add_argument("--postiz-tool", action="store_true",
+                         help="Read a saved postsListTool result with flat account fields and UTC seconds")
+    formats.add_argument("--postiz-list", action="store_true",
                         help="Read a saved Postiz list response or CLI output. Top-level posts only.")
     parser.add_argument("--counts-only", action="store_true", help="Omit job IDs")
     parser.add_argument("--strict", action="store_true", help="Exit 1 for any discrepancy")
     parser.add_argument("--fresh-within", type=int, metavar="MINUTES", help="Check the current clock")
     args = parser.parse_args(argv)
     require((args.previous is None) == (args.previous_as_of is None))
+    if args.postiz_tool:
+        args.postiz_list = True
     if args.scan:
         require(args.calendar is None and args.id_map is None and args.previous is None)
         require(args.within_minutes is None or 1 <= args.within_minutes <= 1440)
@@ -625,7 +702,8 @@ def main():
             available -= len(csv_data)
         queue_data = sys.stdin.buffer.read(available + 1)
         require(len(queue_data) <= available)
-        current, flags, published = saved_rows(queue_data, postiz_list=args.postiz_list)
+        formats = {"postiz_list": args.postiz_list, "postiz_tool": args.postiz_tool}
+        current, flags, published = saved_rows(queue_data, **formats)
         if args.scan:
             return emit_result(args, queue_scan(args, current, flags, datetime.now(timezone.utc)))
         current_flag_ids = set(flags)
@@ -635,12 +713,13 @@ def main():
             "approved": approvals(csv_data),
             "response": current,
         }
-        flags = approval_flags(payload["approved"], published, flags, post_ids)
+        flags = approval_flags(payload["approved"], published, flags, post_ids, seconds_only=args.postiz_tool)
         if args.previous is not None:
             previous = read_bounded(args.previous, available - len(queue_data))
-            earlier, prior_flags, prior_published = saved_rows(previous, postiz_list=args.postiz_list)
+            earlier, prior_flags, prior_published = saved_rows(previous, **formats)
             payload["previous"] = {"as_of": args.previous_as_of, "response": earlier}
-            prior_flags = approval_flags(payload["approved"], prior_published, prior_flags, post_ids)
+            prior_flags = approval_flags(payload["approved"], prior_published, prior_flags, post_ids,
+                                         seconds_only=args.postiz_tool)
         result = compare(args, payload, datetime.now(timezone.utc),
                          provider_flags=flags, previous_flags=prior_flags, post_ids=post_ids)
         if args.postiz_list:
@@ -654,13 +733,15 @@ def main():
             "status": "invalid", "retry_authorized": False,
             "next": "Check the CSV header, one-to-one ID mapping, timestamp and saved fields. "
                     "Use --postiz-list for a saved Postiz CLI list or full list response. "
-                    "For a list alone use --scan. Check earlier timestamps and preserve provider evidence.",
+                    "Use --postiz-tool for a saved postsListTool result. For a list alone use --scan. Check earlier timestamps and preserve provider evidence.",
         }))
         return 2
     return emit_result(args, result)
 
 
 def emit_result(args, result):
+    if args.postiz_tool:
+        tool_scope(result)
     print(json.dumps(result, separators=(",", ":")))
     if result["status"] in ("unusable_time", "time_passed"):
         return 1

@@ -35,6 +35,12 @@ def call(mode, arguments=None, modern=True):
     return rpc("tools/call", {"name": name, "arguments": arguments}, modern=modern)
 
 
+def tool_queue():
+    common = {"integrationId": "privateAccount", "platform": "bluesky", "state": "QUEUE",
+              "content":"privateCopy", "publishDate":"2027-01-08T09:00:00", "note":None, "error":None}
+    return {"output":{"posts":[dict(common, id="q01"), dict(common, id="q02", note="privateWarning")]}}
+
+
 def boot(version=server.LEGACY[0]):
     return [rpc("initialize", {"protocolVersion": version, "capabilities": {},
                                "clientInfo": {"name": "local-test", "version": "1"}},
@@ -95,6 +101,33 @@ class MCP(unittest.TestCase):
             self.assertFalse(tool["annotations"]["openWorldHint"])
             self.assertFalse(tool["inputSchema"]["additionalProperties"])
             self.assertFalse({"path", "history", "campaign"} & set(tool["inputSchema"]["properties"]))
+
+    def test_redacted_postiz_tool_to_local_scan(self):
+        source = tool_queue()
+        result, summary, expired = self.exchange(
+            call("scan", source), call("scan", dict(source, counts_only=True)),
+            call("scan", dict(source, fresh_within_minutes=1, as_of="2010-11-01T13:00:00Z")))
+        for item in (result, summary, expired):
+            self.assertNotIn("private", str(item))
+            self.assertFalse(item["result"]["structuredContent"]["retry_authorized"])
+        self.assertFalse(result["result"]["isError"])
+        report = result["result"]["structuredContent"]
+        self.assertEqual(report["groups"]["same_time"], [["q01", "q02"]])
+        self.assertEqual(report["exceptions"]["provider_note"], ["q02"])
+        self.assertNotIn("q01", str(summary))
+        self.assertTrue(expired["result"]["isError"])
+        self.assertEqual(expired["result"]["structuredContent"]["status"], "unusable_time")
+        legacy = self.exchange(*boot(), call("scan", source, modern=False))
+        self.assertEqual(legacy[-1]["result"]["structuredContent"], report)
+
+    def test_invalid_or_ambiguous_scan_rejected_without_echo(self):
+        invalid = [dict(tool_queue(), **{k:v}) for k,v in
+                   (("path","private"),("within_minutes",0),("counts_only",1),
+                    ("fresh_within_minutes",1),("campaign","private"),("output",{"posts":[{"id":"private"}]}))]
+        for message in self.exchange(*(call("scan", obj) for obj in invalid)):
+            self.assertNotIn("private", str(message))
+            self.assertTrue(message["result"]["isError"])
+            self.assertEqual(message["result"]["structuredContent"]["status"], "invalid")
 
     def test_wrong_version_and_unknown_methods(self):
         frame = rpc("server/discover")
@@ -176,7 +209,7 @@ class MCP(unittest.TestCase):
         self.assertEqual(config["args"][:-1], ["-I", "-B", "-S"])
         executable = config["args"][-1].replace("${__dirname}", str(self.cwd))
         self.assertEqual(Path(executable), self.cwd / manifest["server"]["entry_point"])
-        packets = [rpc("tools/list"), call("queue"), call("receipts")]
+        packets = [rpc("tools/list"), call("queue"), call("receipts"), call("scan", tool_queue())]
         expected = self.exchange(*packets)
         self.assertEqual(self.exchange(*packets, command=[executable]), expected)
         self.assertEqual(self.exchange(*packets, command=[dist / "check-campaign-links.pyz", "mcp"]), expected)

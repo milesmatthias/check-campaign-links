@@ -76,7 +76,7 @@ def compare_content(approved, saved):
     return findings
 
 
-def inspect(approved, queue, as_of):
+def inspect(approved, queue, as_of, *, seconds_only=False):
     findings = []
     if not queue:
         return ["missing_saved_id"]
@@ -94,7 +94,10 @@ def inspect(approved, queue, as_of):
     except (ValueError, OverflowError):
         findings.append("unconfirmed_time")
     else:
-        if saved_time != instant(approved["at"]):
+        expected = instant(approved["at"])
+        if seconds_only:
+            expected = expected.replace(microsecond=0)
+        if saved_time != expected:
             findings.append("different_time")
         if saved_time <= as_of:
             findings.append("mistimed_or_overdue")
@@ -140,15 +143,17 @@ def one_snapshot(payload, provider_flags=None, post_ids=None, earlier=None):
         # Approval and Postiz IDs can overlap. Never infer a missing receipt
         # from a same-named saved row, a timestamp or matching text.
         saved_id = key if post_ids is None else post_ids.get(key)
+        # Flags come from the local adapter. JSON input cannot select a coarser precision.
+        extra = set((provider_flags or {}).get(key, ()))
         if saved_id is None:
             reasons[key] = ["missing_scheduling_receipt"]
         else:
             require(saved_id not in claimed)
             claimed.add(saved_id)
-            reasons[key] = inspect(row, current.get(saved_id), as_of)
+            reasons[key] = inspect(row, current.get(saved_id), as_of,
+                                   seconds_only="time_precision_unverified" in extra)
         # Both the map and any extra evidence are private adapter arguments,
         # never fields read from untrusted JSON. All reasons use approval IDs.
-        extra = set((provider_flags or {}).get(key, ()))
         if saved_id is not None and any(post["state"] == "PUBLISHED" for post in current.get(saved_id, ())):
             extra.add("published_state")
         if key in previous_public and not extra & {"published_state", "publication_reference"}:
