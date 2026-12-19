@@ -4,6 +4,8 @@ For HTTP 400 `post is too long, please fix it` in Postiz, use [check-postiz-blue
 
 For incorrect Bluesky replies or an incomplete thread, use [verify-bluesky-thread](../skills/verify-bluesky-thread/SKILL.md). Supply an independent plan, ordered send receipts and a saved getPosts response. [Verify the fictional case](bluesky-thread.md) before loading your own files.
 
+For a Postiz webhook with an empty array, missing ID or Discord 400, use [diagnose-postiz-webhook](../skills/diagnose-postiz-webhook/SKILL.md). This standalone guide needs no Python or account access. Find it in the repository or web index. The v0.8.0 plugin ZIP predates it.
+
 After a timeout or ECONNRESET, use [reconcile-postiz-timeout](../skills/reconcile-postiz-timeout/SKILL.md) to review a small batch from saved files. It needs only the instructions. The [command for larger lists](postiz-timeout.md) is part of `audit-postiz-queue`.
 
 With one saved Postiz list, [check duplicate posts](calendar.md#scan-for-duplicate-scheduled-posts) using the [Postiz queue skill](calendar.md#use-the-calendar-skill). It can also compare an approved CSV, using a separate scheduling receipt file when the IDs differ. For combined JSON or Bluesky evidence, choose one of the routes below for [Check Campaign Links](../skills/check-campaign-links/SKILL.md). Review the source before installing. The agent host needs access to Python 3.10+ and a shell. The checker uses the standard library. No API key, posting access or package download is needed to run a check.
@@ -139,7 +141,7 @@ For the shared project path, use `.agents/skills/check-campaign-links/scripts/ca
 
 ## Gemini CLI
 
-Use the Git repository as the extension source. The current Git checkout includes five skills. It uses no startup hook or remote server.
+Use the Git repository as the extension source. The current Git checkout includes six skills. It uses no startup hook or remote server.
 
 ```sh
 gemini extensions install https://github.com/milesmatthias/check-campaign-links --ref=main
@@ -161,7 +163,7 @@ Download the [skill ZIP](https://github.com/milesmatthias/check-campaign-links/r
 
 ## Discover the skill on the web
 
-Give a compatible discovery client [the project URL](https://softwarebymiles.com/check-campaign-links/). The [Agent Skills v0.2.0 index](https://softwarebymiles.com/check-campaign-links/.well-known/agent-skills/index.json) offers five ZIPs with `SKILL.md` at the root of each. Choose `check-postiz-bluesky-length` for a Postiz length error, `verify-bluesky-thread` for ordered Bluesky receipts, `reconcile-postiz-timeout` for a lost scheduling response, `audit-postiz-queue` for CSV approvals or `check-campaign-links` for combined JSON and Bluesky receipts. Verify the SHA-256 against the index, then extract into a fresh directory named after the chosen skill. The [legacy index](https://softwarebymiles.com/check-campaign-links/.well-known/skills/index.json) lists the individual files for `check-campaign-links` only.
+Give a compatible discovery client [the project URL](https://softwarebymiles.com/check-campaign-links/). The [Agent Skills v0.2.0 index](https://softwarebymiles.com/check-campaign-links/.well-known/agent-skills/index.json) offers six ZIPs with `SKILL.md` at the root of each. Choose `diagnose-postiz-webhook` for an empty notification, `check-postiz-bluesky-length` for a Postiz length error, `verify-bluesky-thread` for ordered Bluesky receipts, `reconcile-postiz-timeout` for a lost scheduling response, `audit-postiz-queue` for CSV approvals or `check-campaign-links` for combined JSON and Bluesky receipts. Verify the SHA-256 against the index, then extract into a fresh directory named after the chosen skill. The [legacy index](https://softwarebymiles.com/check-campaign-links/.well-known/skills/index.json) lists the individual files for `check-campaign-links` only.
 
 The indexes track the published site. The tagged GitHub release has its own checksums and includes the enclosing folder in the skill ZIP. Choose a tagged release if you need that exact version. Save the digest if you pin the web archive. Neither requires a package registry login. The [short agent guide](https://softwarebymiles.com/check-campaign-links/llms.txt) also links to the local MCP tools.
 

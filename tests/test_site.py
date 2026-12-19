@@ -54,7 +54,7 @@ class StaticDiscovery(unittest.TestCase):
             self.assertEqual(file.read_bytes(), twin.read_bytes())
             index = json.loads(file.read_bytes())
             expected = [package.NAME] if folder == "skills" else [
-                package.NAME, package.CALENDAR, package.TIMEOUT, package.THREAD, package.LENGTH
+                package.NAME, package.CALENDAR, package.TIMEOUT, package.THREAD, package.LENGTH, package.WEBHOOK
             ]
             self.assertEqual([x["name"] for x in index["skills"]], expected)
             skill = index["skills"][0]
@@ -104,6 +104,35 @@ class StaticDiscovery(unittest.TestCase):
             self.assertCountEqual(z.namelist(), data)
             for name in z.namelist():
                 self.assertEqual(z.read(name), data[name])
+
+    def test_webhook_skill_needs_only_the_instructions(self):
+        listing = json.loads((self.product / ".well-known/agent-skills/index.json").read_bytes())
+        entry, = [s for s in listing["skills"] if s["name"] == "diagnose-postiz-webhook"]
+        archive = self.path / urlparse(entry["url"]).path.lstrip("/")
+        digest = sha256(archive.read_bytes()).hexdigest()
+        self.assertEqual(entry["digest"], "sha256:" + digest)
+        self.assertEqual(archive.name, package.WEBHOOK + "-" + digest + ".zip")
+        with ZipFile(archive) as z:
+            self.assertCountEqual(z.namelist(), ["SKILL.md", "LICENSE.txt"])
+            self.assertEqual(z.read("LICENSE.txt"), (ROOT / "LICENSE").read_bytes())
+            guide = z.read("SKILL.md").decode()
+        self.assertEqual(guide, (ROOT / "skills" / package.WEBHOOK / "SKILL.md").read_text())
+        self.assertIn("description: " + entry["description"], guide)
+        self.assertIn("Hold the retry", guide)
+        self.assertIn("unlisted versions unknown", guide)
+        self.assertIn("HTTP 204", guide)
+        self.assertIn("Discord HTTP 400", guide)
+        self.assertIn("most recently updated", guide)
+        data = json.loads((self.product / "postiz-webhook/postiz-webhook.json").read_bytes())
+        groups = ["internal_only", "channel_fallback", "internal_if_missing"]
+        rows = re.findall(r"^- \*\*([\d., ]+)\*\*\.", guide, re.M)
+        self.assertEqual(len(rows), len(groups))
+        for group, row in zip(groups, rows):
+            expected = [key for key, release in data["releases"].items() if release["group"] == group]
+            self.assertCountEqual(row.split(", "), expected)
+        self.assertEqual(set(groups), {s["group"] for s in data["releases"].values()})
+        self.assertEqual(re.findall(r"\d+\.\d+\.\d+", guide),
+                         [v for row in rows for v in row.split(", ")])
 
     def test_timeout_guide_can_be_used_with_only_markdown(self):
         listing = json.loads((self.path / ".well-known/agent-skills/index.json").read_bytes())

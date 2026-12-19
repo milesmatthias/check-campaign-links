@@ -23,7 +23,7 @@ class Plugins(unittest.TestCase):
         self.assertEqual(set(read("plugin.json")["extensions"]["com.openai"]), {"interface"})
         self.assertCountEqual([p.parent.name for p in (ROOT / "skills").glob("*/SKILL.md")],
                               [base["name"], "audit-postiz-queue", "reconcile-postiz-timeout", "verify-bluesky-thread",
-                               "check-postiz-bluesky-length"])
+                               "check-postiz-bluesky-length", "diagnose-postiz-webhook"])
         self.assertTrue((ROOT / "skills" / base["name"] / "scripts" / "campaign_cli.py").is_file())
 
     def test_marketplaces(self):

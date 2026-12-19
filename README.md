@@ -36,7 +36,7 @@ Expect exit 1. The first item counts as 301. The same text in a paragraph counts
 
 Hold the retry. If the “empty body” was actually `[]`, the post may have succeeded. [Check the webhook lookup for your release](https://softwarebymiles.com/check-campaign-links/postiz-webhook/). Postiz 2.23.0 can mistake the platform ID for an internal ID. On 2.24.0 it also tries `releaseId` on the same channel. The webhook row omits that field.
 
-A green **Send test** can still accompany a Discord HTTP 400. Check the receiver separately. [Agent guide](site/webhook/index.md) · [18 releases with exact source lines](site/webhook/postiz-webhook.json)
+A green **Send test** can still accompany a Discord HTTP 400. Check the receiver separately. [Use the standalone webhook skill](skills/diagnose-postiz-webhook/SKILL.md) with just the saved evidence. [Agent guide](site/webhook/index.md) · [18 releases with exact source lines](site/webhook/postiz-webhook.json)
 
 ## Postiz timed out. Should I retry the batch?
 

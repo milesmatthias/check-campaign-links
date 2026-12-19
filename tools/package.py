@@ -13,6 +13,7 @@ CALENDAR = "audit-postiz-queue"
 TIMEOUT = "reconcile-postiz-timeout"
 THREAD = "verify-bluesky-thread"
 LENGTH = "check-postiz-bluesky-length"
+WEBHOOK = "diagnose-postiz-webhook"
 SCRIPTS = ("audit_queue.py", "campaign_cli.py", "check.py", "receipts.py", "local_history.py", "offline_mcp.py", "queue_scan.py", "verify_thread.py")
 REFERENCES = (
     "guide.md", "activity.md", "rules.json", "queue.json", "receipts.json",
@@ -46,18 +47,26 @@ def calendar_files():
     return files
 
 
-def timeout_files():
-    """The timeout triage steps must work in a text-only directory."""
-    folder = ROOT / "skills" / TIMEOUT
+def guide_files(skill):
+    """Instructions-only skills also work in directories that omit companion files."""
+    if skill not in (TIMEOUT, WEBHOOK):
+        raise ValueError("Expected a text-only skill")
+    folder = ROOT / "skills" / skill
+    if folder.is_symlink() or not folder.resolve().is_relative_to(ROOT):
+        raise ValueError("Unexpected skill path")
     files = {}
     for name in ("SKILL.md", "LICENSE.txt"):
         file = folder / name
-        if file.is_symlink() or not file.resolve().is_relative_to((ROOT / "skills").resolve()):
-            raise ValueError("Unexpected timeout path")
+        if file.is_symlink() or not file.resolve().is_relative_to(folder.resolve()):
+            raise ValueError("Unexpected file in text-only skill")
         files[name] = file.read_bytes()
     if files["LICENSE.txt"] != (ROOT / "LICENSE").read_bytes():
-        raise ValueError("Check the timeout license")
+        raise ValueError("Check the skill license")
     return files
+
+
+def timeout_files():
+    return guide_files(TIMEOUT)
 
 
 def thread_files():
