@@ -12,6 +12,7 @@ SKILL = ROOT / "skills" / NAME
 CALENDAR = "audit-postiz-queue"
 TIMEOUT = "reconcile-postiz-timeout"
 THREAD = "verify-bluesky-thread"
+LENGTH = "check-postiz-bluesky-length"
 SCRIPTS = ("audit_queue.py", "campaign_cli.py", "check.py", "receipts.py", "local_history.py", "offline_mcp.py", "queue_scan.py", "verify_thread.py")
 REFERENCES = (
     "guide.md", "activity.md", "rules.json", "queue.json", "receipts.json",
@@ -75,8 +76,26 @@ def thread_files():
     return files
 
 
+def length_files():
+    """Standalone skill in the web index and Git checkout. Keep release 0.8.0 reproducible."""
+    folder = ROOT / "skills" / LENGTH
+    if folder.resolve() != folder or not folder.is_dir():
+        raise ValueError("Unexpected length directory")
+    files = {}
+    for name in ("SKILL.md", "postiz_bluesky.py", "LICENSE.txt"):
+        path = folder / name
+        if path.is_symlink() or not path.is_file():
+            raise ValueError("Unexpected length file")
+        files[name] = path.read_bytes()
+    if files["LICENSE.txt"] != (ROOT / "LICENSE").read_bytes():
+        raise ValueError("Check the length skill license")
+    if files["postiz_bluesky.py"] != (ROOT / "site/length/postiz_bluesky.py").read_bytes():
+        raise ValueError("Sync the length checker with the standalone file")
+    return files
+
+
 def plugin(contents):
-    """Four independent skills. No new permissions, hooks or remote servers."""
+    """Four skills in the 0.8.0 plugin ZIP. New standalone skills use the web index."""
     files = {"skills/" + NAME + "/" + key: data for key, data in contents.items()}
     files.update({"skills/" + CALENDAR + "/" + key: data for key, data in calendar_files().items()})
     files.update({"skills/" + TIMEOUT + "/" + key: data for key, data in timeout_files().items()})

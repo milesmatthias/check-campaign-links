@@ -230,7 +230,8 @@ def build(output):
     folder.mkdir()
     modern = {"$schema": SCHEMA, "skills": []}
     for expected, files in ((NAME, skill), (package.CALENDAR, package.calendar_files()),
-                            (package.TIMEOUT, package.timeout_files()), (package.THREAD, package.thread_files())):
+                            (package.TIMEOUT, package.timeout_files()), (package.THREAD, package.thread_files()),
+                            (package.LENGTH, package.length_files())):
         front = files["SKILL.md"].decode("utf-8").split("---", 2)[1].splitlines()
         name, = [s.removeprefix("name: ") for s in front if s.startswith("name: ")]
         desc, = [s.removeprefix("description: ") for s in front if s.startswith("description: ")]

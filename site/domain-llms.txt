@@ -9,7 +9,7 @@
 - [Find duplicate scheduled posts in Postiz](https://softwarebymiles.com/check-campaign-links/postiz-duplicates/index.md) with the single-file `--scan` command. Use `--postiz-tool` for a saved `postsListTool` result. The local MCP tool `scan_postiz_queue` accepts [the same object](https://softwarebymiles.com/check-campaign-links/postiz-duplicates/postiz-tool.json). No CSV or API key needed.
 - [Check Campaign Links](https://softwarebymiles.com/check-campaign-links/index.md) compares files locally with Python. The checker never visits links, publishes or retries a send.
 - [Audit a Postiz queue](https://github.com/milesmatthias/check-campaign-links/blob/main/docs/calendar.md) compares an approved CSV with a redacted export. Recheck the same calendar after a correction.
-- [Agent skill index](https://softwarebymiles.com/.well-known/agent-skills/index.json) links to four skill archives with SHA-256 digests.
+- [Agent skill index](https://softwarebymiles.com/.well-known/agent-skills/index.json) links to five skill archives with SHA-256 digests.
 - [Local MCP server](https://softwarebymiles.com/check-campaign-links/server.json) describes the downloadable bundle and its transport.
 
 ## Worked examples

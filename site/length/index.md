@@ -2,9 +2,11 @@
 
 Postiz 2.30.0 can count 301. For plain text the validator sees `&amp;` in place of `&`. One separator between two tracking parameters costs four extra UTF-16 units. A non-BMP emoji such as 🎨 takes two units. The limit is 300 for each post or reply.
 
-For HTTP 400 `post is too long, please fix it`, check the exact content fields before changing the copy. Keep the original link. This is a length estimate, never proof of delivery or permission to retry.
+For HTTP 400 `post is too long, please fix it`, check the exact content fields before changing the copy. Keep the original link. An estimate cannot prove delivery or authorize a retry.
 
 ## Check a saved request offline
+
+For agents, verify `check-postiz-bluesky-length` against its [index digest](https://softwarebymiles.com/check-campaign-links/.well-known/agent-skills/index.json).
 
 Save the [Python file](https://softwarebymiles.com/check-campaign-links/postiz-bluesky-length/postiz_bluesky.py) and [fictional request](https://softwarebymiles.com/check-campaign-links/postiz-bluesky-length/schedule.json). Inspect the [source](https://github.com/milesmatthias/check-campaign-links/blob/main/site/length/postiz_bluesky.py) and [SHA-256 checksums](https://softwarebymiles.com/check-campaign-links/postiz-bluesky-length/sha256.txt). Python 3.10+ uses only its standard library.
 

@@ -1,5 +1,7 @@
 # Install Check Campaign Links for a publishing agent
 
+For HTTP 400 `post is too long, please fix it` in Postiz, use [check-postiz-bluesky-length](../skills/check-postiz-bluesky-length/SKILL.md) with a saved Bluesky request. This standalone skill is available in the current repository and [web index](https://softwarebymiles.com/check-campaign-links/.well-known/agent-skills/index.json). The v0.8.0 release predates it.
+
 For incorrect Bluesky replies or an incomplete thread, use [verify-bluesky-thread](../skills/verify-bluesky-thread/SKILL.md). Supply an independent plan, ordered send receipts and a saved getPosts response. [Verify the fictional case](bluesky-thread.md) before loading your own files.
 
 After a timeout or ECONNRESET, use [reconcile-postiz-timeout](../skills/reconcile-postiz-timeout/SKILL.md) to review a small batch from saved files. It needs only the instructions. The [command for larger lists](postiz-timeout.md) is part of `audit-postiz-queue`.
@@ -32,7 +34,7 @@ Expect `row02` for the missing URL, `row01` for the wrong account and `C01` for 
 
 ## ChatGPT web and portable plugins
 
-Download the [plugin ZIP](https://github.com/milesmatthias/check-campaign-links/releases/download/v0.8.0/check-campaign-links-plugin.zip) and [its release checksums](https://github.com/milesmatthias/check-campaign-links/releases/download/v0.8.0/SHA256SUMS). The [website copy](https://softwarebymiles.com/check-campaign-links/check-campaign-links-plugin.zip) also has a [matching checksum file](https://softwarebymiles.com/check-campaign-links/plugin-sha256.txt). This is a skills-only package with a root `plugin.json`, all four skills, their Python files, examples and icon. The local [MCP server](mcp.md) is distributed separately.
+Download the [plugin ZIP](https://github.com/milesmatthias/check-campaign-links/releases/download/v0.8.0/check-campaign-links-plugin.zip) and [its release checksums](https://github.com/milesmatthias/check-campaign-links/releases/download/v0.8.0/SHA256SUMS). The [website copy](https://softwarebymiles.com/check-campaign-links/check-campaign-links-plugin.zip) also has a [matching checksum file](https://softwarebymiles.com/check-campaign-links/plugin-sha256.txt). This is a skills-only package with a root `plugin.json`, the four v0.8.0 skills, their Python files, examples and icon. The local [MCP server](mcp.md) is distributed separately.
 
 In a supported ChatGPT web workspace, select **Plugins → Add ZIP file** and choose the plugin ZIP. Follow [OpenAI’s import guide](https://help.openai.com/en/articles/20001256-plugins-in-chatgpt) and your workspace policy. Availability depends on the account and its permissions. It is an imported copy. Updates require a new import. A capable host needs Python 3.10+ and access to the skill files. If it cannot run Python, use the [standalone CLI](../README.md#try-it-in-30-seconds). Never let an agent invent a successful check.
 
@@ -103,7 +105,7 @@ For the shared project path, use `.agents/skills/check-campaign-links/scripts/ca
 
 ## Gemini CLI
 
-Use the Git repository as the extension source. The extension bundles all four skills. It uses no startup hook or remote server.
+Use the Git repository as the extension source. The current Git checkout includes five skills. It uses no startup hook or remote server.
 
 ```sh
 gemini extensions install https://github.com/milesmatthias/check-campaign-links --ref=main
@@ -125,7 +127,7 @@ Download the [skill ZIP](https://github.com/milesmatthias/check-campaign-links/r
 
 ## Discover the skill on the web
 
-Give a compatible discovery client [the project URL](https://softwarebymiles.com/check-campaign-links/). The [Agent Skills v0.2.0 index](https://softwarebymiles.com/check-campaign-links/.well-known/agent-skills/index.json) offers four ZIPs with `SKILL.md` at the root of each. Choose `verify-bluesky-thread` for ordered Bluesky receipts, `reconcile-postiz-timeout` for a lost scheduling response, `audit-postiz-queue` for CSV approvals or `check-campaign-links` for combined JSON and Bluesky receipts. Verify the SHA-256 against the index, then extract into a fresh directory named after the chosen skill. The [legacy index](https://softwarebymiles.com/check-campaign-links/.well-known/skills/index.json) lists the individual files for `check-campaign-links` only.
+Give a compatible discovery client [the project URL](https://softwarebymiles.com/check-campaign-links/). The [Agent Skills v0.2.0 index](https://softwarebymiles.com/check-campaign-links/.well-known/agent-skills/index.json) offers five ZIPs with `SKILL.md` at the root of each. Choose `check-postiz-bluesky-length` for a Postiz length error, `verify-bluesky-thread` for ordered Bluesky receipts, `reconcile-postiz-timeout` for a lost scheduling response, `audit-postiz-queue` for CSV approvals or `check-campaign-links` for combined JSON and Bluesky receipts. Verify the SHA-256 against the index, then extract into a fresh directory named after the chosen skill. The [legacy index](https://softwarebymiles.com/check-campaign-links/.well-known/skills/index.json) lists the individual files for `check-campaign-links` only.
 
 The indexes track the published site. The tagged GitHub release has its own checksums and includes the enclosing folder in the skill ZIP. Choose a tagged release if you need that exact version. Save the digest if you pin the web archive. Neither requires a package registry login. The [short agent guide](https://softwarebymiles.com/check-campaign-links/llms.txt) also links to the local MCP tools.
 

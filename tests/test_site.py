@@ -52,7 +52,9 @@ class StaticDiscovery(unittest.TestCase):
             file, twin = (base / folder / "index.json" for base in roots)
             self.assertEqual(file.read_bytes(), twin.read_bytes())
             index = json.loads(file.read_bytes())
-            expected = [package.NAME] if folder == "skills" else [package.NAME, package.CALENDAR, package.TIMEOUT, package.THREAD]
+            expected = [package.NAME] if folder == "skills" else [
+                package.NAME, package.CALENDAR, package.TIMEOUT, package.THREAD, package.LENGTH
+            ]
             self.assertEqual([x["name"] for x in index["skills"]], expected)
             skill = index["skills"][0]
             self.assertEqual(skill["name"], package.NAME)
@@ -217,6 +219,33 @@ class StaticDiscovery(unittest.TestCase):
                     if target.path.endswith("/"):
                         local /= "index.html"
                     self.assertTrue(local.is_file(), url)
+
+    def test_bluesky_length_skill_can_run_without_checkout(self):
+        index = json.loads((self.path / ".well-known/agent-skills/index.json").read_bytes())
+        entry, = [row for row in index["skills"] if row["name"] == "check-postiz-bluesky-length"]
+        self.assertEqual(entry["type"], "archive")
+        uri = urlparse(entry["url"])
+        self.assertEqual((uri.scheme, uri.netloc), ("https", "softwarebymiles.com"))
+        archive = self.path / uri.path.lstrip("/")
+        digest = sha256(archive.read_bytes()).hexdigest()
+        self.assertEqual(entry["digest"], "sha256:" + digest)
+        self.assertEqual(archive, self.product / "skills" / (entry["name"] + "-" + digest + ".zip"))
+        demo = self.product / "postiz-bluesky-length"
+        with ZipFile(archive) as z, TemporaryDirectory() as tmp:
+            self.assertCountEqual(z.namelist(), ["SKILL.md", "postiz_bluesky.py", "LICENSE.txt"])
+            self.assertEqual(z.read("LICENSE.txt"), (ROOT / "LICENSE").read_bytes())
+            self.assertEqual(z.read("postiz_bluesky.py"), (demo / "postiz_bluesky.py").read_bytes())
+            guide = z.read("SKILL.md").decode()
+            self.assertIn("name: " + entry["name"] + "\n", guide)
+            self.assertIn("description: " + entry["description"] + "\n", guide)
+            self.assertIn("post is too long, please fix it", entry["description"])
+            z.extractall(tmp)
+            proc = subprocess.run([sys.executable, "-I", "-B", "-S", "postiz_bluesky.py"],
+                                  cwd=tmp, input=(demo / "schedule.json").read_bytes(),
+                                  capture_output=True, timeout=10)
+            self.assertEqual((proc.returncode, proc.stderr), (1, b""))
+            self.assertEqual(json.loads(proc.stdout), json.loads((demo / "result.json").read_bytes()))
+            self.assertCountEqual([p.name for p in Path(tmp).iterdir()], z.namelist())
 
     def test_bluesky_length_download_and_result(self):
         root = self.product / "postiz-bluesky-length"
