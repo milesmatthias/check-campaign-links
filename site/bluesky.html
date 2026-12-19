@@ -35,8 +35,9 @@
 
     <section>
       <h2>Reproduce all three outcomes</h2>
-      <p>Save the <a href="https://github.com/milesmatthias/check-campaign-links/releases/download/v0.7.0/check-campaign-links.pyz">Python command</a> and the <a href="bluesky-records.json" download>fictional records</a> together. Verify the <a href="https://github.com/milesmatthias/check-campaign-links/releases/download/v0.7.0/SHA256SUMS">command checksum</a>, then run the check from that folder.</p>
+      <p>Save the <a href="https://github.com/milesmatthias/check-campaign-links/releases/download/v0.8.0/check-campaign-links.pyz">Python command</a> and the <a href="bluesky-records.json" download>fictional records</a> together. Verify the <a href="https://github.com/milesmatthias/check-campaign-links/releases/download/v0.8.0/SHA256SUMS">command checksum</a>, then run the check from that folder.</p>
       <pre><code>python3 check-campaign-links.pyz receipts --strict &lt; bluesky-records.json</code></pre>
       <p>Expect exit 1 because the findings need attention. In the <a href="bluesky-records-result.json">expected JSON</a>, <code>ids_by_result</code> groups C01 as observed, C02 as different and C03 as unresolved. The checker never authorizes a retry.</p>
       <p>MCP clients can pass the example object to <code>check_bluesky_records</code>. A match covers one supplied text link at the time of observation. It cannot confirm a preview card, current visibility or clicks.</p>
     </section>
+    <p>Checking several replies? <a href="../bluesky-thread/">Verify a Bluesky thread</a> against the approved order.</p>

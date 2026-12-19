@@ -67,3 +67,19 @@
 /check-campaign-links/postiz-timeout/index.md
   Content-Type: text/markdown; charset=utf-8
   Link: </check-campaign-links/llms.txt>; rel="describedby", </check-campaign-links/postiz-timeout/>; rel="canonical"
+
+/check-campaign-links/bluesky-thread/
+  Link: </check-campaign-links/bluesky-thread/index.md>; rel="alternate"; type="text/markdown", </check-campaign-links/llms.txt>; rel="describedby"
+
+/check-campaign-links/bluesky-thread/index.md
+  Content-Type: text/markdown; charset=utf-8
+  Link: </check-campaign-links/llms.txt>; rel="describedby", </check-campaign-links/bluesky-thread/>; rel="canonical"
+
+/check-campaign-links/bluesky-thread/verify_thread.py
+  Content-Type: text/plain; charset=utf-8
+  Content-Disposition: attachment; filename="verify_thread.py"
+  Cache-Control: no-cache
+
+/check-campaign-links/bluesky-thread/verify_thread.py.sha256
+  Content-Type: text/plain; charset=utf-8
+  Cache-Control: no-cache

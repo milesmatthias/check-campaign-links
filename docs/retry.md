@@ -2,6 +2,8 @@
 
 **Hold the retry until you can establish the outcome of the original attempt.** A sender error can coexist with a published post. [Buffer documented this behavior](https://status.buffer.com/incidents/01JAVBJ182RAX73DFSZG91BH46). Sending a second copy can duplicate the first one.
 
+For a sequence of replies, [verify each parent and the common root](bluesky-thread.md). The single-post check cannot determine whether replies were attached correctly.
+
 Keep the independent approval and the exact platform record ID for each attempt. With no ID or conflicting IDs, report the evidence gap. Do not bind to the first similar post in a feed.
 
 [Run the three Bluesky cases with a known result](https://softwarebymiles.com/check-campaign-links/bluesky-retry/). The example includes the sender error, a changed underlying UTM tag and an absent record.

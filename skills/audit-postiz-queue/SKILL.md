@@ -2,7 +2,7 @@
 name: audit-postiz-queue
 description: Find Postiz scheduling conflicts and duplicate scheduled posts. Check a proposed post for repeat wording in a saved Postiz queue, even when tracking links change. Scan postsListTool, posts:list or List Posts JSON. Compare an approved Postiz calendar in CSV against saved posts for missing links, UTM changes, wrong profiles and rescheduling.
 license: MIT
-metadata: {"version":"0.7.0","platforms":"openclaw","compatibility":"Python 3.10+ with the standard library and local file access."}
+metadata: {"version":"0.8.0","platforms":"openclaw","compatibility":"Python 3.10+ with the standard library and local file access."}
 ---
 
 # Audit a Postiz queue

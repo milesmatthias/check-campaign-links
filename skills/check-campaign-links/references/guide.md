@@ -115,6 +115,17 @@ The match requires the same post ID, X integration and exact whitespace-delimite
 
 Use [this summary](forecast.json) for an existing [account forecast](https://opentweet.io/docs/api). Preserve the numeric fields and copy only the pseudonymous IDs from `uncovered_posts` into `uncovered_ids`. When fewer IDs than the count are present the rest stay unidentified. Keep a null `credits_needed` as null. A stated credit need that differs from the uncovered count goes to review. A trial can limit the available remedies. Check the current account rule for what will happen to each affected row. The API example and pricing page describe different windows. A forecast on an old queue cannot promise capacity on a new one.
 
+## Bluesky thread
+
+Use `thread --strict` or the local MCP tool `verify_bluesky_thread`. Supply an object with four fields.
+
+- `plan` holds the approved account DID, inclusive `from` and `until`, and 2–25 `parts` in order. Each has exact `text` and `links` listing the intended text destinations in byte order. Use an empty list if there are none.
+- `receipts` holds the sender's ordered array of `uri` and optional `cid` pairs, with `null` for any unknown slot. Preserve extras.
+- `response` holds a saved getPosts object containing `posts` by URI. A missing record leaves the outcome unresolved.
+- `observed_at` is the capture time of that readback. Supply seconds and a UTC offset on each timestamp.
+
+Review one-based positions in `by_reason`. Verify the first post and the parent of every reply using both URI and CID. An extra slot can shift later associations. No report authorizes posting. [Try the four-part example](https://softwarebymiles.com/check-campaign-links/bluesky-thread/) · [Complete format](https://github.com/milesmatthias/check-campaign-links/blob/v0.8.0/docs/bluesky-thread.md).
+
 ## Bluesky retry
 
 Try `python3 scripts/campaign_cli.py receipts < references/receipts.json` from the skill folder. In the [three-row example](receipts.json), `C01` has a matching record despite a sender error. Avoid a duplicate. Inspect the changed destination for `C02`. Ask for fresh evidence for `C03` because a missing record cannot establish failure.

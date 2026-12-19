@@ -110,7 +110,7 @@ def inspect_text(text, expected):
 def instant(s):
     # Refuse timestamps with no explicit offset and RFC 3339's unknown local offset.
     require(type(s) is str and not s.endswith("-00:00"))
-    require(re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}(:[0-9]{2}(\.[0-9]{1,6})?)?(Z|[-+][0-9]{2}:[0-5][0-9])", s))
+    require(re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}T(?:[01][0-9]|2[0-3]):[0-5][0-9](:[0-5][0-9](\.[0-9]{1,6})?)?(Z|[-+](?:[01][0-9]|2[0-3]):[0-5][0-9])", s))
     return datetime.fromisoformat(s.replace("Z", "+00:00")).astimezone(timezone.utc)
 
 

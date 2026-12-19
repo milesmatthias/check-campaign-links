@@ -1,0 +1,47 @@
+<p class="lead">Getting four post IDs back doesn’t mean readers can follow a four-part thread. Check what each reply points to and where each link goes before you consider a retry.</p>
+    <div class="actions">
+      <a class="primary" href="verify_thread.py" download>Get verify_thread.py</a>
+      <a href="https://github.com/milesmatthias/check-campaign-links/blob/v0.8.0/skills/verify-bluesky-thread/SKILL.md">Check by hand</a>
+    </div>
+    <p class="note">Python 3.10+ · Works offline on three saved files. No account access.</p>
+
+    <section>
+      <h2>Four records, one broken thread</h2>
+      <p>In this fictional example, a publisher shares a field guide. Every word matches the draft. The third post branches off the opener, leaving readers of part 2 without the next reply.</p>
+      <figure class="reply-map">
+        <div>
+          <strong>Approved</strong>
+          <svg role="img" aria-label="One chain, from post 1 to 2 to 3 to 4." viewBox="0 0 236 94">
+            <path d="M21 47H215"/>
+            <circle cx="21" cy="47" r="19"/><circle cx="86" cy="47" r="19"/><circle cx="150" cy="47" r="19"/><circle cx="215" cy="47" r="19"/>
+            <text x="21" y="53">1</text><text x="86" y="53">2</text><text x="150" y="53">3</text><text x="215" y="53">4</text>
+          </svg>
+        </div>
+        <div>
+          <strong>Saved replies</strong>
+          <svg role="img" aria-label="Posts 2 and 3 both reply to post 1. Post 4 replies to 3." viewBox="0 0 236 94">
+            <path d="M21 47C60 47 47 22 86 22"/>
+            <path class="fork" d="M21 47C73 47 63 72 150 72"/>
+            <path d="M150 72H215"/>
+            <circle cx="21" cy="47" r="19"/><circle cx="86" cy="22" r="19"/><circle class="branch" cx="150" cy="72" r="19"/><circle cx="215" cy="72" r="19"/>
+            <text x="21" y="53">1</text><text x="86" y="28">2</text><text x="150" y="78">3</text><text x="215" y="78">4</text>
+          </svg>
+        </div>
+        <figcaption>Post 3 replies to <mark>1</mark>. The plan called for 2.</figcaption>
+      </figure>
+      <p>Post 4 also has a changed destination. The label still says “Read the guide,” but the underlying link now credits <code>autumn</code> instead of <code>winter</code>.</p>
+    </section>
+
+    <section>
+      <h2>Try the check</h2>
+      <p>Review the <a href="https://github.com/milesmatthias/check-campaign-links/blob/v0.8.0/skills/verify-bluesky-thread/verify_thread.py">source</a> and <a href="verify_thread.py.sha256">checksum</a>. Save <a href="thread.json" download>thread.json</a> beside the script.</p>
+      <pre><code>python3 -I -B -S verify_thread.py <span class="flag">--strict</span> &lt; thread.json</code></pre>
+      <p>The <a href="thread-result.json">report</a> flags positions 3 and 4. Exit 1 asks for review. A missing record leaves the outcome uncertain. Never resend on that basis.</p>
+      <p>Using local MCP? Pass the same JSON to <code>verify_bluesky_thread</code>. For separate files, keep the <a href="plan.json">approval</a>, <a href="receipts.json">ordered receipts</a> and <a href="readback.json">saved getPosts response</a> distinct. See the <a href="https://github.com/milesmatthias/check-campaign-links/blob/v0.8.0/docs/bluesky-thread.md">input guide</a>.</p>
+    </section>
+
+    <section>
+      <h2>Why check every reply?</h2>
+      <p>A public <a href="https://github.com/nodejs/bluesky/blob/245ffe68374160a85cb0d28ce54d90276c261396/records/new/rich.txt">two-part draft</a> from May 2025 produced <a href="https://github.com/nodejs/bluesky/blob/181078a34526949df3053ddc2df7531a93f05f31/records/processed/2025-05-06-0.json">three logged sends</a>. One contained a single dash. The maintainers <a href="https://github.com/nodejs/bluesky/pull/129">fixed the separator handling</a> that June.</p>
+      <p>Checking the opening post alone misses that extra receipt. If you have just one post, <a href="../bluesky-retry/">check its record and link</a>.</p>
+    </section>

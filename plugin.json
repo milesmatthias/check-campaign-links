@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "check-campaign-links",
-  "version": "0.7.0",
-  "description": "Find duplicate Postiz posts and scheduling conflicts. Check a timed-out batch before retrying. Verify links, accounts and times against CSV or JSON approvals. Check Bluesky records. Offline with Python 3.10+.",
+  "version": "0.8.0",
+  "description": "Find Postiz duplicates and scheduling conflicts. Check a timed-out batch before retrying. Compare links, accounts and times with CSV or JSON approvals. Verify Bluesky threads and replies offline with Python 3.10+.",
   "author": {
     "name": "Miles Matthias"
   },
@@ -14,7 +14,7 @@
       "interface": {
         "displayName": "Check Campaign Links",
         "shortDescription": "Check Postiz duplicates, timing and links",
-        "longDescription": "Find duplicate Postiz posts and scheduling conflicts. Check a timed-out batch before retrying. Verify links, accounts and times against CSV or JSON approvals. Check Bluesky records. Offline with Python 3.10+.",
+        "longDescription": "Find Postiz duplicates and scheduling conflicts. Check a timed-out batch before retrying. Compare links, accounts and times with CSV or JSON approvals. Verify Bluesky threads and replies offline with Python 3.10+.",
         "developerName": "Miles Matthias",
         "category": "Productivity",
         "capabilities": [

@@ -2,7 +2,7 @@
 name: reconcile-postiz-timeout
 description: Check a Postiz timeout or ECONNRESET after posts:create. Compare a saved scheduling request with posts:list per channel before a Postiz retry, even when the response had no post IDs.
 license: MIT
-metadata: {"version":"0.7.0"}
+metadata: {"version":"0.8.0"}
 ---
 
 # Did Postiz save the batch?
@@ -30,4 +30,4 @@ Use a saved `type: schedule` body with distinct integration IDs and List Posts J
 
 Give one line per requested position with possible saved IDs, conflicts, missing evidence and the next read-only check. Omit captions and account details. Separate a scheduling record from proof of delivery. Confirm with the original receipt or provider record when possible. Do not replay the batch or authorize any send from these findings.
 
-[Worked example](https://softwarebymiles.com/check-campaign-links/postiz-timeout/) · [MIT license](https://github.com/milesmatthias/check-campaign-links/blob/v0.7.0/LICENSE)
+[Worked example](https://softwarebymiles.com/check-campaign-links/postiz-timeout/) · [MIT license](https://github.com/milesmatthias/check-campaign-links/blob/v0.8.0/LICENSE)

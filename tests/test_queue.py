@@ -49,6 +49,11 @@ class Queue(unittest.TestCase):
             with self.assertRaises(ValueError):
                 audit.instant(t)
 
+    def test_no_midnight_carry(self):
+        for stamp in ("2026-12-03T24:00:00.5Z", "2026-12-04T24:00+04:00", "2026-12-03T24:00:00Z"):
+            with self.subTest(stamp=stamp), self.assertRaises(ValueError):
+                audit.instant(stamp)
+
     def test_ambiguous(self):
         self.sample["response"]["posts"].append(self.p)
         self.assertEqual(audit.evaluate(self.sample)["exceptions"]["duplicate_saved_id"], ["row05"])

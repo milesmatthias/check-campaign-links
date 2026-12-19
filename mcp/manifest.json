@@ -2,7 +2,7 @@
   "manifest_version": "0.3",
   "name": "check-campaign-links",
   "display_name": "Check Campaign Links",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "description": "Find Postiz duplicates, check approvals and verify Bluesky records. Local read-only Python tools.",
   "author": {
     "name": "Miles Matthias"
@@ -53,6 +53,10 @@
     {
       "name": "scan_postiz_queue",
       "description": "Check a proposed post for repeats or scan saved Postiz postsListTool output for duplicates and timing conflicts."
+    },
+    {
+      "name": "verify_bluesky_thread",
+      "description": "Verify Bluesky thread order, reply references and link destinations from an approved sequence, ordered receipts and a saved getPosts response."
     }
   ],
   "compatibility": {

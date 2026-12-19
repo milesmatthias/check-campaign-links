@@ -11,7 +11,8 @@ NAME = "check-campaign-links"
 SKILL = ROOT / "skills" / NAME
 CALENDAR = "audit-postiz-queue"
 TIMEOUT = "reconcile-postiz-timeout"
-SCRIPTS = ("audit_queue.py", "campaign_cli.py", "check.py", "receipts.py", "local_history.py", "offline_mcp.py", "queue_scan.py")
+THREAD = "verify-bluesky-thread"
+SCRIPTS = ("audit_queue.py", "campaign_cli.py", "check.py", "receipts.py", "local_history.py", "offline_mcp.py", "queue_scan.py", "verify_thread.py")
 REFERENCES = (
     "guide.md", "activity.md", "rules.json", "queue.json", "receipts.json",
     "plan.json", "saved.json", "forecast.json", "postiz-tool.json",
@@ -58,11 +59,28 @@ def timeout_files():
     return files
 
 
+def thread_files():
+    """Verify the exact copy shared with the primary skill, MCP bundle and command."""
+    files = {}
+    folder = ROOT / "skills" / THREAD
+    for name in ("SKILL.md", "verify_thread.py", "LICENSE.txt"):
+        path = folder / name
+        if path.is_symlink() or not path.resolve().is_relative_to((ROOT / "skills").resolve()):
+            raise ValueError("Unexpected thread path")
+        files[name] = path.read_bytes()
+    if files["LICENSE.txt"] != (ROOT / "LICENSE").read_bytes():
+        raise ValueError("Check the thread license")
+    if files["verify_thread.py"] != (SKILL / "scripts" / "verify_thread.py").read_bytes():
+        raise ValueError("Sync the thread checker with the primary skill copy")
+    return files
+
+
 def plugin(contents):
-    """Three independent skills. No new permissions, hooks or remote servers."""
+    """Four independent skills. No new permissions, hooks or remote servers."""
     files = {"skills/" + NAME + "/" + key: data for key, data in contents.items()}
     files.update({"skills/" + CALENDAR + "/" + key: data for key, data in calendar_files().items()})
     files.update({"skills/" + TIMEOUT + "/" + key: data for key, data in timeout_files().items()})
+    files.update({"skills/" + THREAD + "/" + key: data for key, data in thread_files().items()})
     for name in ("plugin.json", "assets/icon.png", "LICENSE", "PRIVACY.md", "SUPPORT.md"):
         path = ROOT / name
         if path.is_symlink() or not path.resolve().is_relative_to(ROOT):
@@ -83,7 +101,7 @@ def bundle(contents):
         "LICENSE.txt": contents["LICENSE.md"],
         "references/rules.json": contents["references/rules.json"],
     }
-    for file in ("audit_queue.py", "campaign_cli.py", "check.py", "offline_mcp.py", "receipts.py", "queue_scan.py"):
+    for file in ("audit_queue.py", "campaign_cli.py", "check.py", "offline_mcp.py", "receipts.py", "queue_scan.py", "verify_thread.py"):
         payload["server/" + file] = contents["scripts/" + file]
     return payload
 

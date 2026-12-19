@@ -1,0 +1,142 @@
+{
+  "plan": {
+    "account": "did:plc:kkkkkkkkkkkkkkkkkkkkkkkk",
+    "from": "2026-12-04T18:00:00Z",
+    "until": "2026-12-04T18:30:00Z",
+    "parts": [
+      {
+        "text": "A field guide",
+        "links": []
+      },
+      {
+        "text": "What to pack",
+        "links": []
+      },
+      {
+        "text": "Route notes",
+        "links": []
+      },
+      {
+        "text": "🍂 Read the guide",
+        "links": [
+          "https://example.org/guide?utm_source=bluesky&utm_campaign=winter"
+        ]
+      }
+    ]
+  },
+  "receipts": [
+    {
+      "uri": "at://did:plc:kkkkkkkkkkkkkkkkkkkkkkkk/app.bsky.feed.post/3ncgbjspj6coa",
+      "cid": "bafyreaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaavma"
+    },
+    {
+      "uri": "at://did:plc:kkkkkkkkkkkkkkkkkkkkkkkk/app.bsky.feed.post/3ncgbjspj6daa",
+      "cid": "bafyreaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaawma"
+    },
+    {
+      "uri": "at://did:plc:kkkkkkkkkkkkkkkkkkkkkkkk/app.bsky.feed.post/3ncgbjspj6eba",
+      "cid": "bafyreaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaayma"
+    },
+    {
+      "uri": "at://did:plc:kkkkkkkkkkkkkkkkkkkkkkkk/app.bsky.feed.post/3ncgbjspj6fca",
+      "cid": "bafyreaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaazma"
+    }
+  ],
+  "response": {
+    "posts": [
+      {
+        "uri": "at://did:plc:kkkkkkkkkkkkkkkkkkkkkkkk/app.bsky.feed.post/3ncgbjspj6fca",
+        "cid": "bafyreaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaazma",
+        "author": {
+          "did": "did:plc:kkkkkkkkkkkkkkkkkkkkkkkk"
+        },
+        "record": {
+          "$type": "app.bsky.feed.post",
+          "text": "🍂 Read the guide",
+          "createdAt": "2026-12-04T18:10:03Z",
+          "reply": {
+            "root": {
+              "uri": "at://did:plc:kkkkkkkkkkkkkkkkkkkkkkkk/app.bsky.feed.post/3ncgbjspj6coa",
+              "cid": "bafyreaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaavma"
+            },
+            "parent": {
+              "uri": "at://did:plc:kkkkkkkkkkkkkkkkkkkkkkkk/app.bsky.feed.post/3ncgbjspj6eba",
+              "cid": "bafyreaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaayma"
+            }
+          },
+          "facets": [
+            {
+              "index": {
+                "byteStart": 5,
+                "byteEnd": 19
+              },
+              "features": [
+                {
+                  "$type": "app.bsky.richtext.facet#link",
+                  "uri": "https://example.org/guide?utm_source=bluesky&utm_campaign=autumn"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "uri": "at://did:plc:kkkkkkkkkkkkkkkkkkkkkkkk/app.bsky.feed.post/3ncgbjspj6daa",
+        "cid": "bafyreaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaawma",
+        "author": {
+          "did": "did:plc:kkkkkkkkkkkkkkkkkkkkkkkk"
+        },
+        "record": {
+          "$type": "app.bsky.feed.post",
+          "text": "What to pack",
+          "createdAt": "2026-12-04T18:10:01Z",
+          "reply": {
+            "root": {
+              "uri": "at://did:plc:kkkkkkkkkkkkkkkkkkkkkkkk/app.bsky.feed.post/3ncgbjspj6coa",
+              "cid": "bafyreaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaavma"
+            },
+            "parent": {
+              "uri": "at://did:plc:kkkkkkkkkkkkkkkkkkkkkkkk/app.bsky.feed.post/3ncgbjspj6coa",
+              "cid": "bafyreaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaavma"
+            }
+          }
+        }
+      },
+      {
+        "uri": "at://did:plc:kkkkkkkkkkkkkkkkkkkkkkkk/app.bsky.feed.post/3ncgbjspj6coa",
+        "cid": "bafyreaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaavma",
+        "author": {
+          "did": "did:plc:kkkkkkkkkkkkkkkkkkkkkkkk"
+        },
+        "record": {
+          "$type": "app.bsky.feed.post",
+          "text": "A field guide",
+          "createdAt": "2026-12-04T18:10:00Z"
+        }
+      },
+      {
+        "uri": "at://did:plc:kkkkkkkkkkkkkkkkkkkkkkkk/app.bsky.feed.post/3ncgbjspj6eba",
+        "cid": "bafyreaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaayma",
+        "author": {
+          "did": "did:plc:kkkkkkkkkkkkkkkkkkkkkkkk"
+        },
+        "record": {
+          "$type": "app.bsky.feed.post",
+          "text": "Route notes",
+          "createdAt": "2026-12-04T18:10:02Z",
+          "reply": {
+            "root": {
+              "uri": "at://did:plc:kkkkkkkkkkkkkkkkkkkkkkkk/app.bsky.feed.post/3ncgbjspj6coa",
+              "cid": "bafyreaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaavma"
+            },
+            "parent": {
+              "uri": "at://did:plc:kkkkkkkkkkkkkkkkkkkkkkkk/app.bsky.feed.post/3ncgbjspj6coa",
+              "cid": "bafyreaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaavma"
+            }
+          }
+        }
+      }
+    ]
+  },
+  "observed_at": "2026-12-04T18:31:00Z"
+}

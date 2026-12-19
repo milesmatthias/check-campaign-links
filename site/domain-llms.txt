@@ -9,12 +9,13 @@
 - [Find duplicate scheduled posts in Postiz](https://softwarebymiles.com/check-campaign-links/postiz-duplicates/index.md) with the single-file `--scan` command. Use `--postiz-tool` for a saved `postsListTool` result. The local MCP tool `scan_postiz_queue` accepts [the same object](https://softwarebymiles.com/check-campaign-links/postiz-duplicates/postiz-tool.json). No CSV or API key needed.
 - [Check Campaign Links](https://softwarebymiles.com/check-campaign-links/index.md) compares files locally with Python. The checker never visits links, publishes or retries a send.
 - [Audit a Postiz queue](https://github.com/milesmatthias/check-campaign-links/blob/main/docs/calendar.md) compares an approved CSV with a redacted export. Recheck the same calendar after a correction.
-- [Agent skill index](https://softwarebymiles.com/.well-known/agent-skills/index.json) links to three skill archives with SHA-256 digests.
+- [Agent skill index](https://softwarebymiles.com/.well-known/agent-skills/index.json) links to four skill archives with SHA-256 digests.
 - [Local MCP server](https://softwarebymiles.com/check-campaign-links/server.json) describes the downloadable bundle and its transport.
 
 ## Worked examples
 
 - [Missing Postiz links](https://softwarebymiles.com/check-campaign-links/postiz-empty-reply/index.md) shows how one missing URL can affect two scheduled posts.
+- [Verify a Bluesky thread](https://softwarebymiles.com/check-campaign-links/bluesky-thread/index.md) by checking the root and parent of each reply, the order of sends and the actual link targets. Local MCP tool `verify_bluesky_thread` accepts [this example](https://softwarebymiles.com/check-campaign-links/bluesky-thread/thread.json).
 - [Bluesky retry decision](https://softwarebymiles.com/check-campaign-links/bluesky-retry/index.md) shows why a sender error can coexist with a published record.
 
 ## More

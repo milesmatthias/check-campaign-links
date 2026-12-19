@@ -29,7 +29,7 @@ def options(argv):
         epilog="Read one JSON object from stdin. A result never authorizes a send or retry.",
         allow_abbrev=False,
     )
-    parser.add_argument("mode", choices=["demo", "scan", "queue", "receipts", "activity", "mcp"])
+    parser.add_argument("mode", choices=["demo", "scan", "queue", "receipts", "thread", "activity", "mcp"])
     parser.add_argument("--history", metavar="DIR",
                         help="Private local history directory. No history by default.")
     parser.add_argument("--campaign", metavar="KEY",
@@ -49,7 +49,7 @@ def options(argv):
         check.require(1 <= args.fresh_within <= 10080)
     if args.history is not None:
         check.require(bool(args.history.strip()) and args.history not in (".", ".."))
-    if args.mode == "scan":
+    if args.mode in ("scan", "thread"):
         check.require(args.history is None and args.campaign is None)
     if args.mode == "activity":
         check.require(args.history and args.campaign is None and args.fresh_within is None
@@ -164,7 +164,10 @@ def main(argv=None):
         check.require(len(raw) <= check.LIMIT)
         payload = json.loads(raw, object_pairs_hook=check.unique, parse_constant=check.invalid)
         now = datetime.now(timezone.utc)
-        if args.mode == "scan":
+        if args.mode == "thread":
+            from verify_thread import evaluate
+            report = evaluate(payload, args.counts_only, args.fresh_within, now)
+        elif args.mode == "scan":
             from queue_scan import scan_tool
             report = scan_tool(payload, args.counts_only, args.fresh_within, now)
         else:

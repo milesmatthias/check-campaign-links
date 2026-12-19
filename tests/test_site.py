@@ -52,7 +52,7 @@ class StaticDiscovery(unittest.TestCase):
             file, twin = (base / folder / "index.json" for base in roots)
             self.assertEqual(file.read_bytes(), twin.read_bytes())
             index = json.loads(file.read_bytes())
-            expected = [package.NAME] if folder == "skills" else [package.NAME, package.CALENDAR, package.TIMEOUT]
+            expected = [package.NAME] if folder == "skills" else [package.NAME, package.CALENDAR, package.TIMEOUT, package.THREAD]
             self.assertEqual([x["name"] for x in index["skills"]], expected)
             skill = index["skills"][0]
             self.assertEqual(skill["name"], package.NAME)
@@ -115,6 +115,29 @@ class StaticDiscovery(unittest.TestCase):
             self.assertEqual(z.read("SKILL.md"), (ROOT / "skills" / package.TIMEOUT / "SKILL.md").read_bytes())
             self.assertIn("description: " + entry["description"], z.read("SKILL.md").decode())
 
+    def test_thread_checker_index_and_separate_inputs(self):
+        index = json.loads((self.path / ".well-known/agent-skills/index.json").read_bytes())
+        entry = index["skills"][3]
+        archive = self.path / urlparse(entry["url"]).path.lstrip("/")
+        self.assertEqual(entry["name"], package.THREAD)
+        self.assertEqual(entry["digest"], "sha256:" + sha256(archive.read_bytes()).hexdigest())
+        path = self.product / "bluesky-thread"
+        script = path / "verify_thread.py"
+        self.assertEqual((path / "verify_thread.py.sha256").read_text().split(),
+                         [sha256(script.read_bytes()).hexdigest(), script.name])
+        with ZipFile(archive) as z:
+            self.assertCountEqual(z.namelist(), ["verify_thread.py", "LICENSE.txt", "SKILL.md"])
+            self.assertEqual(z.read(script.name), script.read_bytes())
+            self.assertIn("description: " + entry["description"], z.read("SKILL.md").decode())
+        example = json.loads((path / "thread.json").read_bytes())
+        for key, file in (("plan", "plan"), ("receipts", "receipts"), ("response", "readback")):
+            self.assertEqual(example[key], json.loads((path / (file + ".json")).read_bytes()))
+        cli = subprocess.run([sys.executable, "-IBS", str(script), "--strict", "--observed-at",
+                              example["observed_at"], "--plan", "plan.json", "--receipts", "receipts.json"],
+                             cwd=path, input=(path / "readback.json").read_bytes(), capture_output=True, timeout=7)
+        self.assertEqual((cli.returncode, cli.stderr), (1, b""))
+        self.assertEqual(json.loads(cli.stdout), json.loads((path / "thread-result.json").read_bytes()))
+
     def test_page_links_and_privacy(self):
         ids = [attrs["id"] for tag, attrs in self.page.tags if "id" in attrs]
         self.assertEqual(len(ids), len(set(ids)))
@@ -159,7 +182,7 @@ class StaticDiscovery(unittest.TestCase):
         self.assertIn(f"({origin}/.well-known/agent-skills/index.json)", root)
         headers = (self.path / "_headers").read_text()
         sources = [root, guide]
-        for part in ("", "postiz-empty-reply/", "bluesky-retry/", "postiz-duplicates/", "postiz-timeout/"):
+        for part in ("", "postiz-empty-reply/", "bluesky-retry/", "postiz-duplicates/", "postiz-timeout/", "bluesky-thread/"):
             folder = self.product / part
             page = Page()
             page.feed((folder / "index.html").read_text())
@@ -229,7 +252,7 @@ class StaticDiscovery(unittest.TestCase):
         links = [entry.text for entry in ET.parse(self.product / "sitemap.xml").iterfind(".//{*}loc")]
         self.assertCountEqual(links, [f"{build_site.ORIGIN}/{package.NAME}/{slug}"
                                      for slug in ("", "postiz-duplicates/", "bluesky-retry/",
-                                                  "postiz-empty-reply/", "postiz-timeout/")])
+                                                  "postiz-empty-reply/", "postiz-timeout/", "bluesky-thread/")])
         self.assertIn('href="sitemap.xml"',(self.product / "index.html").read_text())
 
     def test_timeout_examples_explain_why_the_error_needs_a_provider_check(self):
@@ -250,7 +273,7 @@ class StaticDiscovery(unittest.TestCase):
     def test_answer_pages_and_replays(self):
         base = self.product / "postiz-empty-reply"
         for folder in (base, self.product / "bluesky-retry", self.product / "postiz-duplicates",
-                       self.product / "postiz-timeout"):
+                       self.product / "postiz-timeout", self.product / "bluesky-thread"):
             page = Page()
             page.feed((folder / "index.html").read_text())
             for tag, attrs in page.tags:

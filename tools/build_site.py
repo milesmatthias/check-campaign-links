@@ -52,6 +52,8 @@ def example(directory, filename, payload, mode, expected_code):
 def guides(page):
     template = Template(public_file("site/guide.html").decode())
     pages = (
+        ("thread", "bluesky-thread", "How do I verify a Bluesky thread?",
+         "Check Bluesky reply order, missing posts and changed links with a saved getPosts response and ordered receipts. Works offline."),
         ("timeout", "postiz-timeout", "Postiz timed out. Should I retry the batch?",
          "Compare a saved Postiz scheduling request with posts:list after ECONNRESET. Check each channel for a possible write before retrying."),
         ("scan", "postiz-duplicates", "How do I find duplicate scheduled posts in Postiz?",
@@ -153,6 +155,27 @@ def timeout_example(page):
     put_json(folder / "agent-result.json", json.loads(agent.stdout))
 
 
+def thread_example(page):
+    folder = page / "bluesky-thread"
+    program = package.thread_files()["verify_thread.py"]
+    put_file(folder / "verify_thread.py", program)
+    put_file(folder / "verify_thread.py.sha256", (sha256(program).hexdigest() + "  verify_thread.py\n").encode())
+    raw = public_file("examples/bluesky-thread.json")
+    data = json.loads(raw)
+    put_file(folder / "thread.json", raw)
+    put_json(folder / "plan.json", data["plan"])
+    put_json(folder / "receipts.json", data["receipts"])
+    put_json(folder / "readback.json", data["response"])
+    sample = subprocess.run([sys.executable, "-IBS", str(folder / "verify_thread.py"), "--strict"],
+                            input=raw, capture_output=True, timeout=10)
+    if sample.returncode != 1 or sample.stderr:
+        raise ValueError("Unexpected thread example status")
+    result = json.loads(sample.stdout)
+    if result["by_reason"] != {"different_parent": [3], "different_links": [4]} or result["retry_authorized"]:
+        raise ValueError("Review the thread example")
+    put_json(folder / "thread-result.json", result)
+
+
 def build(output):
     # Never mix local artifacts, credentials or stale archives into a publishable tree.
     output.mkdir(parents=True, exist_ok=False)
@@ -163,9 +186,11 @@ def build(output):
     guides(page)
     queue_example(page)
     timeout_example(page)
+    thread_example(page)
     put_file(output / "llms.txt", public_file("site/domain-llms.txt"))
     for document, directory in (("overview", page), ("scan", page / "postiz-duplicates"),
                                 ("timeout", page / "postiz-timeout"),
+                                ("thread", page / "bluesky-thread"),
                                 ("postiz", page / "postiz-empty-reply"),
                                 ("bluesky", page / "bluesky-retry")):
         put_file(directory / "index.md", public_file("site/" + document + ".md"))
@@ -177,7 +202,7 @@ def build(output):
     folder.mkdir()
     modern = {"$schema": SCHEMA, "skills": []}
     for expected, files in ((NAME, skill), (package.CALENDAR, package.calendar_files()),
-                            (package.TIMEOUT, package.timeout_files())):
+                            (package.TIMEOUT, package.timeout_files()), (package.THREAD, package.thread_files())):
         front = files["SKILL.md"].decode("utf-8").split("---", 2)[1].splitlines()
         name, = [s.removeprefix("name: ") for s in front if s.startswith("name: ")]
         desc, = [s.removeprefix("description: ") for s in front if s.startswith("description: ")]

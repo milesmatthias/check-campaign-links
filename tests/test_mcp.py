@@ -183,6 +183,35 @@ class MCP(unittest.TestCase):
         self.assertTrue(reject["result"]["isError"])
         self.assertEqual(reject["result"]["structuredContent"]["status"], "unusable_time")
 
+    def test_thread_from_unpacked_bundle_and_command(self):
+        package.build(self.cwd)
+        name = "check-campaign-links"
+        with ZipFile(self.cwd / (name + ".mcpb")) as z:
+            z.extractall(self.cwd / "bundle")
+        fixture = (ROOT / "examples/bluesky-thread.json").read_bytes()
+        args = json.loads(fixture)
+        expected = json.loads(subprocess.check_output(
+            [sys.executable, "-IBS", ROOT / "skills/verify-bluesky-thread/verify_thread.py"],
+            input=fixture, cwd=self.cwd))
+        self.assertEqual(expected["by_reason"], {"different_parent": [3], "different_links": [4]})
+        for path in (ROOT / "campaign.py", self.cwd / (name + ".pyz")):
+            answer = subprocess.run([sys.executable, "-IBS", path, "thread", "--strict"],
+                                    input=fixture, capture_output=True, cwd=self.cwd, timeout=7)
+            self.assertEqual((answer.returncode, answer.stderr), (1, b""))
+            self.assertEqual(json.loads(answer.stdout), expected)
+        for command in ([self.cwd / (name + ".pyz"), "mcp"], [self.cwd / "bundle/server/main.py"]):
+            good, small, bad = self.exchange(call("thread", args), call("thread", dict(args, counts_only=True)),
+                                             call("thread", dict(args, receipts=[{}])), command=command)
+            self.assertEqual(good["result"]["structuredContent"], expected)
+            self.assertFalse(good["result"]["isError"])
+            self.assertEqual(small["result"]["structuredContent"]["by_reason"],
+                             {"different_parent": 1, "different_links": 1})
+            self.assertTrue(bad["result"]["isError"])
+            for version in server.LEGACY:
+                hello, report = self.exchange(*boot(version), call("thread", args, modern=False),
+                                              command=command)
+                self.assertEqual(report["result"]["structuredContent"], expected)
+
     def test_readme_example(self):
         blocks = (ROOT / "docs/mcp.md").read_text(encoding="utf-8").split("```json\n")[1:]
         config, sample = [json.loads(block.split("```")[0]) for block in blocks]

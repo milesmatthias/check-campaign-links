@@ -16,6 +16,7 @@ local/
 !examples/candidate.json
 !examples/timeout-attempt.json
 !examples/timeout-list.json
+!examples/bluesky-thread.json
 !examples/queue-63.json
 !examples/empty-reply.json
 !examples/queue-report.json

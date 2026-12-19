@@ -8,7 +8,7 @@ from types import SimpleNamespace
 import check
 
 
-INFO = {"name": "check-campaign-links", "version": "0.7.0"}
+INFO = {"name": "check-campaign-links", "version": "0.8.0"}
 MODERN = "2026-07-28"
 LEGACY = ("2025-11-25", "2025-06-18")
 PREFIX = "io.modelcontextprotocol/"
@@ -76,6 +76,15 @@ SCHEDULE = obj({"type": {"type": "string", "enum": ["schedule"]}, "date": STAMP,
                ("tags", "shortLink", "creationMethod"))
 
 
+THREAD_PLAN = obj({
+    "account": {"type": "string", "description": "Approved did:plc for the entire thread"},
+    "from": STAMP, "until": STAMP,
+    "parts": rows(obj({"text": TEXT, "links": rows(URL, 50, 0)}), 25, 2),
+})
+THREAD_RECEIPT = {"type": ["object", "null"], "description":
+                  "Ordered AT URI and optional CID as {uri, cid}, or null for an unknown slot. "
+                  "A provider postId containing an AT URI or a post/reply action with result.uri also works."}
+
 TOOLS = [
     tool("audit_postiz_queue",
          "Find lost links, changed UTM tags, accounts, times or copy in a saved Postiz queue. "
@@ -103,8 +112,14 @@ TOOLS = [
           "repeat_days": {"type": "integer", "minimum": 1, "maximum": 90,
                           "description": "Days before and after, inclusive. Defaults to 7 with candidate. Otherwise opt in."}},
          ("as_of", "within_minutes", "candidate", "repeat_days", "attempt")),
+    tool("verify_bluesky_thread",
+         "Verify one Bluesky thread from 2–25 approved parts, ordered send receipts and saved getPosts output. "
+         "Check links, reply order and root and parent versions. Never send or retry.",
+         {"plan": THREAD_PLAN, "receipts": rows(THREAD_RECEIPT, 25, 0),
+          "response": obj({"posts": rows(POST, 25, 0)}), "observed_at": STAMP}),
 ]
-MODES = {TOOLS[0]["name"]: "queue", TOOLS[1]["name"]: "receipts", TOOLS[2]["name"]: "scan"}
+MODES = {"audit_postiz_queue": "queue", "check_bluesky_records": "receipts",
+         "scan_postiz_queue": "scan", "verify_bluesky_thread": "thread"}
 
 
 def encode(value):
@@ -119,7 +134,10 @@ def execute(name, arguments, compare):
         check.require(type(counts) is bool)
         if "fresh_within_minutes" in arguments:
             check.require(type(age) is int and 1 <= age <= 10080)
-        if MODES[name] == "scan":
+        if MODES[name] == "thread":
+            from verify_thread import evaluate
+            report = evaluate(data, counts, age, datetime.now(timezone.utc))
+        elif MODES[name] == "scan":
             from queue_scan import scan_tool
             report = scan_tool(data, counts, age, datetime.now(timezone.utc))
         else:

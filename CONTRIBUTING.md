@@ -19,4 +19,6 @@ The package builder writes the command, two standalone skills, the portable plug
 
 The [calendar skill](skills/audit-postiz-queue/SKILL.md) is built from the shared queue checks, the adapter in `examples/audit_calendar.py` and its synthetic inputs. If one changes, run `python3 -B tools/build_calendar_skill.py` and review the generated Python file and license. The tests check that the standalone file agrees with the repository command in a clean directory. Avoid editing generated code directly.
 
+Edit [the standalone thread checker](skills/verify-bluesky-thread/verify_thread.py) first, then keep [the packaged script](skills/check-campaign-links/scripts/verify_thread.py) byte-for-byte identical. The builder checks them before creating the plugin. Exercise both entry points with the same approved order and receipt log.
+
 Keep the approval independent from the result. Add a failing example and a clean control for each change. Treat missing or ambiguous records as unresolved. A check must never access accounts, follow input links, modify a queue or authorize a retry.
