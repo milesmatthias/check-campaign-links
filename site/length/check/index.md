@@ -2,7 +2,7 @@
 
 [Check a draft in your browser](https://softwarebymiles.com/check-campaign-links/postiz-bluesky-length/check/). Estimate one Postiz 2.30.0 Bluesky post or reply at a time. The scheduler limit is 300 UTF-16 units. This cannot verify delivery, predict the native app’s count or authorize a retry.
 
-Use authorized, redacted text only. Omit secrets, signed links, customer details and private drafts. Never put content in the URL. The page calculates locally and sends no draft or report. A browser, extension or agent may retain inputs.
+Use authorized, redacted text only. Omit secrets, signed links, customer details and private drafts. Never put content in the URL. The page calculates locally and sends no draft or report. A browser, extension or agent may retain inputs. A registry that runs a tool remotely receives the argument. Use only invented examples or already-public text authorized for that service. For private work, use the offline checker.
 
 ## Browser agents
 

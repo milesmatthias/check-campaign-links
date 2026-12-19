@@ -176,6 +176,22 @@ class StaticDiscovery(unittest.TestCase):
             self.assertNotIn(word, script)
         self.assertIn("default-src 'none'", (self.path / "_headers").read_text())
 
+    def test_browser_lookups_load_only_fixed_public_data(self):
+        self.assertIn(("script", {"type": "module", "src": "postiz-tools.mjs"}), self.page.tags)
+        script = (self.product / "postiz-tools.mjs").read_text()
+        self.assertEqual(re.findall(r'import\("([^"]+)",', script),
+                         ["./postiz-alt-text/coverage.json", "./postiz-alt-text/sources.json",
+                          "./postiz-webhook/postiz-webhook.json"])
+        self.assertEqual(script.count("import("), 3)
+        for word in ("fetch(", "sendBeacon", "XMLHttpRequest", "WebSocket", "console.", "cookie",
+                     "localStorage", "sessionStorage", "indexedDB", "location.", "exposedTo", "innerHTML"):
+            self.assertNotIn(word, script)
+        for example in ("lookup_postiz_alt_text", "explain_postiz_webhook"):
+            self.assertIn(example, (ROOT / "docs/agents.md").read_text())
+        self.assertIn("WebMCP", (ROOT / "PRIVACY.md").read_text())
+        self.assertIn("post is too long", (self.product / "postiz-bluesky-length/check/count.mjs").read_text())
+        self.assertIn("Postiz Bluesky length", (self.product / "postiz-bluesky-length/check/count.mjs").read_text())
+
     def test_agent_guide_answers_and_local_examples(self):
         data = (self.product / "llms.txt").read_bytes()
         self.assertLess(len(data), 6800)

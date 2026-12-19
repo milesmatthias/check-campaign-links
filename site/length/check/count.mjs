@@ -57,8 +57,9 @@ export function measure(content) {
 // An agent must supply its own authorized input. This tool has no access to the editor.
 export const lengthTool = {
   name: "check_postiz_bluesky_length",
-  description: "Estimate Postiz 2.30.0 Bluesky length for one draft or reply. A negative remaining " +
-    "means shorten the copy. Review means unknown. This never publishes or authorizes a retry.",
+  description: "Check Postiz Bluesky length when a draft or reply fails with 'post is too long' in 2.30.0. " +
+    "Negative remaining means shorten the copy. Review means unknown. Never publishes or authorizes a retry. " +
+    "Remote tools see inputs. Use fictional or approved public text with a relay.",
   inputSchema: {
     type: "object",
     properties: {

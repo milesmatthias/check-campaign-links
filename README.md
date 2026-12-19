@@ -10,6 +10,8 @@ Runs offline with Python 3.10+ and the standard library. No account access, URL 
 
 [Inspect three worked examples](https://softwarebymiles.com/check-campaign-links/) · [Guide for agents](https://softwarebymiles.com/check-campaign-links/llms.txt) · [Machine-readable skill index](https://softwarebymiles.com/.well-known/agent-skills/index.json)
 
+[Check a Postiz release without installing software](docs/agents.md#look-up-a-postiz-release). Look up a channel’s image alt text behavior or explain an empty webhook. Only public version information is needed.
+
 ## Why does the TikTok post ID look rounded or point to the wrong post?
 
 One TikTok upload can yield multiple posts. In the original Content Posting API status, read the full `publicaly_available_post_id` array and preserve its decimal digits. The [worked example](https://softwarebymiles.com/check-campaign-links/tiktok-post-id/) shows how three IDs can turn into the same JavaScript number. Postiz 2.30.0 can also save an inbox handoff as `PUBLISHED`. Check the creator’s receipt before any retry.

@@ -16,7 +16,7 @@ Check Postiz approvals, duplicates and Bluesky replies offline. Python 3.10+. No
 - [Verify a Bluesky thread](https://softwarebymiles.com/check-campaign-links/bluesky-thread/index.md) with `thread` or `verify_bluesky_thread`. Check reply order and links.
 - For a [Bluesky retry decision](https://softwarebymiles.com/check-campaign-links/bluesky-retry/index.md), use `receipts` or `check_bluesky_records`. Compare exact links. Absence cannot prove failure.
 
-Fictional examples. Keep approvals independent. Never infer IDs from readback order.
+Use independent approvals. Never infer IDs from row order.
 
 ## Try the offline example
 
@@ -30,6 +30,8 @@ Expect a missing link for `row02` and a record for `C01` despite a sender error.
 
 ## Agent setup
 
-Use the [skill index](https://softwarebymiles.com/.well-known/agent-skills/index.json) or the [install guide](https://github.com/milesmatthias/check-campaign-links/blob/main/docs/agents.md). Keep skills intact. Omit credentials, customer data and signed URLs. Local checks send no telemetry. Agent hosts can have separate data policies.
+[Look up Postiz releases](https://github.com/milesmatthias/check-campaign-links/blob/main/docs/agents.md#look-up-a-postiz-release) with public inputs.
+
+Use the [skill index](https://softwarebymiles.com/.well-known/agent-skills/index.json) or the [install guide](https://github.com/milesmatthias/check-campaign-links/blob/main/docs/agents.md). Keep skills intact. Omit secrets, private data and signed URLs. Agent hosts can see inputs.
 
 [Project page](https://softwarebymiles.com/check-campaign-links/) · [Source](https://github.com/milesmatthias/check-campaign-links) · [Privacy](https://github.com/milesmatthias/check-campaign-links/blob/main/PRIVACY.md)

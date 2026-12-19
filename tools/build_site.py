@@ -18,7 +18,7 @@ import webhook_guide
 NAME = package.NAME
 ORIGIN = "https://softwarebymiles.com"
 SCHEMA = "https://schemas.agentskills.io/discovery/0.2.0/schema.json"
-STATIC = ("site/index.html", "site/style.css", "site/examples.js", "site/llms.txt",
+STATIC = ("site/index.html", "site/style.css", "site/examples.js", "site/postiz-tools.mjs", "site/llms.txt",
           "assets/icon.svg", "assets/icon.png", "server.json", "site/sitemap.xml")
 
 
