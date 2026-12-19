@@ -176,6 +176,42 @@ class StaticDiscovery(unittest.TestCase):
             self.assertNotIn(word, script)
         self.assertIn("default-src 'none'", (self.path / "_headers").read_text())
 
+    def test_agent_guide_answers_and_local_examples(self):
+        data = (self.product / "llms.txt").read_bytes()
+        self.assertLess(len(data), 6800)
+        guide = data.decode()
+        self.assertTrue(guide.startswith("# Check Campaign Links\n\n> "))
+        for answer in ("2.23.0", "2.24.0", "releaseId", "Hold the retry", "301",
+                       "check-postiz-bluesky-length", "data.publicaly_available_post_id",
+                       "500 UTF-16 units", "Slack sends an empty field", "off remote docs services"):
+            self.assertIn(answer, guide)
+        timeout = self.product / "postiz-timeout"
+        duplicate = self.product / "postiz-duplicates"
+        full = duplicate / "audit_calendar.py"
+        single = ROOT / "skills" / package.CALENDAR / "scan_queue.py"
+        tasks = [
+            (full, "--scan --attempt attempt.json", timeout / "list.json", "postiz_attempt"),
+            (single, "", duplicate / "queue.json", "postiz_scan"),
+            (full, "--scan --candidate draft.json", duplicate / "queue.json", "postiz_candidate"),
+        ]
+        work = self.path.parent
+        (work / "attempt.json").write_bytes((timeout / "attempt.json").read_bytes())
+        (work / "draft.json").write_bytes((duplicate / "candidate.json").read_bytes())
+        for script, options, listing, check in tasks:
+            with self.subTest(check=check):
+                flags = [*options.split(), "--strict"]
+                shown = " ".join(["python3", "-I", "-B", "-S", script.name, *flags])
+                self.assertIn(f"`{shown} < list.json`", guide)
+                result = subprocess.run([sys.executable, "-I", "-B", "-S", str(script), *flags],
+                                        input=listing.read_bytes(), cwd=work, capture_output=True, timeout=10)
+                self.assertEqual(result.returncode, 1, result.stderr)
+                report = json.loads(result.stdout)
+                self.assertEqual(report["check"], check)
+                self.assertIs(report["retry_authorized"], False)
+        example = json.loads((timeout / "agent-input.json").read_bytes())
+        self.assertEqual(set(example), {"attempt", "output"})
+        self.assertIn("postiz-timeout/agent-input.json)", guide)
+
     def test_markdown_discovery_and_example_links(self):
         origin = build_site.ORIGIN
         root = (self.path / "llms.txt").read_text()

@@ -12,6 +12,17 @@ For a TikTok inbox handoff or a rounded post ID, [read the status guide](https:/
 
 For a required image description, use the [Postiz alt text guide](https://softwarebymiles.com/check-campaign-links/postiz-alt-text/index.md) and [version table](../site/alt/coverage.json) before scheduling. Check the exact worker release and channel. Return `unknown` for unlisted builds. A post list alone cannot verify the description.
 
+## Read the guide over MCP
+
+For a public question, start with the [current guide](https://softwarebymiles.com/check-campaign-links/llms.txt). If your client already has [GitMCP](https://gitmcp.io/), it can retrieve the same file without a new installation.
+
+- At `https://gitmcp.io/docs`, call `fetch_generic_documentation` with `{"owner":"milesmatthias","repo":"check-campaign-links"}`. Supply both fields even if the name search finds nothing.
+- At `https://gitmcp.io/milesmatthias/check-campaign-links`, call `fetch_check_campaign_docs` with `{}`. Check the advertised tool names first. Search may return the entire guide when it finds no match.
+
+Try asking “On Postiz 2.24.0, do different post IDs explain an empty webhook array?” Look for the second lookup by `releaseId` on the same integration. Check the [source guide](../site/llms.txt) if the answer is missing or stale.
+
+GitMCP is a third party. Use it only for public documentation. Keep exports, IDs, URLs, credentials and reports out of its requests. To check a campaign, use the [local checker](mcp.md) with operator-approved, redacted inputs. A document fetch runs no checks.
+
 ## Test the workflow first
 
 For a [proposed post](calendar.md#check-one-post-before-scheduling), try the following task with a local copy of `audit-postiz-queue` and two redacted files.

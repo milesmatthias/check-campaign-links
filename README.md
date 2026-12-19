@@ -159,6 +159,8 @@ Use the [field guide](skills/check-campaign-links/references/guide.md) for safe 
 
 Connect your client to `python3 -I -B -S /absolute/path/check-campaign-links.pyz mcp`. The server exposes `scan_postiz_queue`, `audit_postiz_queue`, `check_bluesky_records` and `verify_bluesky_thread`. It accepts redacted JSON only. Your agent host may log what you share with it. [Copy the client configuration and try a one-post example](docs/mcp.md).
 
+For public questions such as “Why did my Postiz webhook receive an empty array?”, [read the short guide](site/llms.txt) or [fetch it with GitMCP](docs/agents.md#read-the-guide-over-mcp). GitMCP is a third-party documentation service. Keep campaign data local.
+
 ## Give it to a publishing agent
 
 [ChatGPT plugin ZIP](https://github.com/milesmatthias/check-campaign-links/releases/download/v0.8.0/check-campaign-links-plugin.zip) · [Release checksums](https://github.com/milesmatthias/check-campaign-links/releases/download/v0.8.0/SHA256SUMS) · [Import instructions](docs/agents.md#chatgpt-web-and-portable-plugins) · [Privacy](PRIVACY.md) · [Help](SUPPORT.md)
