@@ -26,6 +26,7 @@
   <main class="answer">
     <h1>Why does Postiz count 297 characters as 301?</h1>
     <p class="lead">A single ampersand in a tracked link can push a Bluesky draft past 300. Postiz 2.30.0 counts <code>&amp;amp;</code> where you see <code>&amp;</code> in plain text.</p>
+    <p class="actions"><a class="primary" href="check/">Check a draft in your browser</a><a href="#offline">Use Python</a></p>
     <section class="comparison">
       <h2>One link, three drafts</h2>
       <div id="choices" role="group" aria-label="Compare fictional drafts" hidden>
@@ -70,7 +71,7 @@
       </div>
       <p class="note">These excerpts show what the validator counts. The destination stays the same in all three drafts.</p>
     </section>
-    <section>
+    <section id="offline">
       <h2>Find the item to edit</h2>
       <p>After HTTP 400 <code>post is too long, please fix it</code>, check every reply in the request. A single overlong item can block the batch.</p>
       <div class="actions">

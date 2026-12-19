@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bluesky character counter for Postiz</title>
+  <meta name="description" content="Check one draft or reply against the Postiz 2.30.0 length limit. See how tracking links, emojis and HTML change the count. No upload or sign-in.">
+  <link rel="canonical" href="https://softwarebymiles.com/check-campaign-links/postiz-bluesky-length/check/">
+  <link rel="icon" href="../../icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../style.css">
+  <link rel="stylesheet" href="check.css">
+  <link rel="alternate" type="text/markdown" href="index.md">
+  <link rel="describedby" href="../../llms.txt">
+  <meta property="og:title" content="Bluesky character counter for Postiz">
+  <meta property="og:description" content="Check one draft or reply against the Postiz 2.30.0 length limit. See how tracking links, emojis and HTML change the count. No upload or sign-in.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://softwarebymiles.com/check-campaign-links/postiz-bluesky-length/check/">
+  <meta property="og:image" content="https://softwarebymiles.com/check-campaign-links/icon.png">
+  <script type="module" src="editor.mjs"></script>
+</head>
+<body>
+  <header>
+    <a class="brand" href="../../">Check Campaign Links</a>
+    <a href="index.md">Agent guide</a>
+  </header>
+  <main>
+    <h1>Bluesky character counter for Postiz</h1>
+    <p class="lead">See how much room a tracked link leaves in one draft or reply. Postiz 2.30.0 allows 300 UTF-16 units per item.</p>
+    <div class="editor" hidden>
+      <div class="tools">
+        <label for="draft">Draft text</label>
+        <button type="button" id="sample">Try an example</button>
+        <button type="button" id="shorten" hidden>Use “spot” for “place”</button>
+        <button type="button" id="clear" hidden>Clear</button>
+      </div>
+      <textarea id="draft" rows="6" spellcheck="false" autocorrect="off" autocapitalize="off"
+        autocomplete="off" dir="auto" aria-describedby="privacy"
+        placeholder="Paste one redacted content field here"></textarea>
+      <div id="result" role="status" tabindex="-1" aria-live="polite" aria-atomic="true">
+        <div class="reading">
+          <span class="scale"><strong id="total">—</strong> / 300</span>
+          <strong id="verdict">Waiting for text</strong>
+        </div>
+        <p id="detail">The count updates as you type.</p>
+      </div>
+      <p class="note" id="privacy">This page doesn’t send or save your text. Leave out secrets, private details and signed links. Your browser or agent may retain inputs.</p>
+    </div>
+    <p id="agent" class="note" hidden>WebMCP tool registered for this page. <a href="index.md">See inputs and results</a>.</p>
+    <p id="fallback" class="note">The counter needs JavaScript. You can also <a href="../#offline">check a saved request with Python</a>.</p>
+    <section>
+      <h2>What counts toward the limit?</h2>
+      <p>In plain text, each <code>&amp;</code> becomes <code>&amp;amp;</code>, adding four units. An emoji like 🎨 takes two. <a href="../">See how 297 becomes 301</a>.</p>
+      <p>Paste the actual content as plain text or simple <code>&lt;p&gt;</code> blocks. The text box converts line breaks to a single newline. For JSON, use the <a href="../#offline">offline checker</a>.</p>
+      <p>Check each reply separately. Length alone can’t tell you if a post will publish or whether to retry.</p>
+    </section>
+    <section>
+      <h2>Did this change a real post?</h2>
+      <p>You can <a href="https://github.com/milesmatthias/check-campaign-links/issues/new?template=campaign-check.yml">report the outcome on GitHub</a>. Your account and answers will be public. Skip examples and leave out all campaign details.</p>
+    </section>
+  </main>
+  <footer>
+    <a href="https://github.com/milesmatthias/check-campaign-links/tree/main/site/length/check">Source</a>
+    <a href="https://github.com/milesmatthias/check-campaign-links/blob/main/PRIVACY.md">Privacy</a>
+    <a href="../../">More checks</a>
+  </footer>
+</body>
+</html>

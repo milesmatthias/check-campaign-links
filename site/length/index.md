@@ -1,8 +1,10 @@
 # Why does Postiz say a Bluesky post is too long at 297 characters?
 
-Postiz 2.30.0 can count 301. For plain text the validator sees `&amp;` in place of `&`. One separator between two tracking parameters costs four extra UTF-16 units. A non-BMP emoji such as 🎨 takes two units. The limit is 300 for each post or reply.
+Postiz 2.30.0 can count 301. For plain text the validator sees `&amp;` in place of `&`. Each plain `&` adds four UTF-16 units. 🎨 takes two. The limit is 300 for each post or reply.
 
 For HTTP 400 `post is too long, please fix it`, check the exact content fields before changing the copy. Keep the original link. An estimate cannot prove delivery or authorize a retry.
+
+[Check one draft in your browser](https://softwarebymiles.com/check-campaign-links/postiz-bluesky-length/check/) or use Python for a saved request.
 
 ## Check a saved request offline
 

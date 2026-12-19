@@ -18,7 +18,7 @@ One TikTok upload can yield multiple posts. In the original Content Posting API 
 
 ## Why does Postiz say a Bluesky post is too long at 297 characters?
 
-For HTTP 400 `post is too long, please fix it`, check the exact request with the [Postiz Bluesky length skill](skills/check-postiz-bluesky-length/SKILL.md). One `&` between campaign tags can add four units to the scheduler’s count. [Compare three drafts](https://softwarebymiles.com/check-campaign-links/postiz-bluesky-length/) or check a saved request from this checkout. The [standalone Python file](site/length/postiz_bluesky.py) also works by itself.
+For HTTP 400 `post is too long, please fix it`, check the exact request with the [Postiz Bluesky length skill](skills/check-postiz-bluesky-length/SKILL.md). One `&` between campaign tags can add four units to the scheduler’s count. Use the [browser counter](https://softwarebymiles.com/check-campaign-links/postiz-bluesky-length/check/) for one redacted draft. [Compare three drafts](https://softwarebymiles.com/check-campaign-links/postiz-bluesky-length/) or check a saved request from this checkout. The [standalone Python file](site/length/postiz_bluesky.py) also works by itself.
 
 ```sh
 python3 -I -B -S site/length/postiz_bluesky.py < site/length/schedule.json

@@ -204,6 +204,8 @@ def build(output):
         if name.endswith((".py", ".json")):
             checksums.append(f"{sha256(data).hexdigest()}  {name}")
     put_file(length / "sha256.txt", ("\n".join(checksums) + "\n").encode("ascii"))
+    for name in ("index.html", "check.css", "editor.mjs", "count.mjs", "names.mjs", "index.md"):
+        put_file(length / "check" / name, public_file("site/length/check/" + name))
     receipts = page / "tiktok-post-id"
     for name in ("index.html", "example.css", "example.js", "index.md", "cases.json",
                  "read-status.mjs", "read-status.test.mjs"):

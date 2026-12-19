@@ -220,7 +220,7 @@ class StaticDiscovery(unittest.TestCase):
         self.assertIn(f"({origin}/.well-known/agent-skills/index.json)", root)
         headers = (self.path / "_headers").read_text()
         sources = [root, guide]
-        for part in ("", "postiz-empty-reply/", "bluesky-retry/", "postiz-duplicates/", "postiz-timeout/", "bluesky-thread/", "postiz-alt-text/", "tiktok-post-id/", "postiz-bluesky-length/", "postiz-webhook/"):
+        for part in ("", "postiz-empty-reply/", "bluesky-retry/", "postiz-duplicates/", "postiz-timeout/", "bluesky-thread/", "postiz-alt-text/", "tiktok-post-id/", "postiz-bluesky-length/", "postiz-bluesky-length/check/", "postiz-webhook/"):
             folder = self.product / part
             page = Page()
             page.feed((folder / "index.html").read_text())
@@ -309,8 +309,55 @@ class StaticDiscovery(unittest.TestCase):
         for t, attrs in view.tags:
             self.assertNotIn(t, {"iframe", "form", "input", "textarea", "object", "embed", "base"})
             if t == "a" and not attrs["href"].startswith("https://"):
-                link = root / attrs["href"]
-                self.assertTrue(link.exists())
+                target = urlparse(attrs["href"])
+                link = root / target.path
+                self.assertTrue(link.exists(), target.path)
+                if target.fragment:
+                    doc = (link / "index.html" if link.is_dir() else link).read_text()
+                    self.assertIn(f'id="{target.fragment}"', doc)
+
+    def test_browser_counter_is_local_and_separate_from_the_examples(self):
+        root = self.product / "postiz-bluesky-length/check"
+        self.assertEqual({p.name for p in root.iterdir()},
+                         {"index.html", "index.md", "check.css", "editor.mjs", "count.mjs", "names.mjs"})
+        page = Page()
+        page.feed((root / "index.html").read_text())
+        box, = [attrs for tag, attrs in page.tags if tag == "textarea"]
+        self.assertEqual(box["id"], "draft")
+        self.assertEqual(box["spellcheck"], "false")
+        self.assertEqual(box["autocomplete"], "off")
+        for key in ("name", "form", "maxlength"):
+            self.assertNotIn(key, box)
+        self.assertIn(("script", {"type": "module", "src": "editor.mjs"}), page.tags)
+        for t, attrs in page.tags:
+            self.assertNotIn(t, {"iframe", "form", "input", "object", "embed", "base", "img"})
+            self.assertFalse(any(k.startswith("on") for k in attrs))
+            for key in ("src", "href"):
+                if key not in attrs:
+                    continue
+                url = urlparse(attrs[key])
+                if not url.scheme:
+                    link = root / url.path
+                    self.assertTrue(link.exists())
+                    if url.fragment:
+                        doc = (link / "index.html" if link.is_dir() else link).read_text()
+                        self.assertIn(f'id="{url.fragment}"', doc)
+                else:
+                    self.assertIn(t, ("a", "link"))
+                    self.assertEqual(url.scheme, "https")
+                    self.assertIn(url.hostname, {"github.com", "softwarebymiles.com"})
+        for name in ("count.mjs", "editor.mjs", "names.mjs"):
+            data = (root / name).read_text()
+            for token in ("fetch(", "XMLHttpRequest", "WebSocket", "sendBeacon", "localStorage",
+                          "sessionStorage", "indexedDB", "document.cookie", "innerHTML", "outerHTML",
+                          "insertAdjacentHTML", "location.", "console.", "eval(", "exposedTo"):
+                self.assertNotIn(token, data)
+        self.assertNotIn("document.", (root / "count.mjs").read_text())
+        self.assertIn('href="check/"', (root.parent / "index.html").read_text())
+        self.assertIn('id="offline"', (root.parent / "index.html").read_text())
+        self.assertIn('href="postiz-bluesky-length/check/"', (self.product / "index.html").read_text())
+        self.assertIn("check_postiz_bluesky_length", (root / "index.md").read_text())
+        self.assertIn("browser counter", (ROOT / "PRIVACY.md").read_text())
 
     def test_tiktok_download_and_status_examples(self):
         root = self.product / "tiktok-post-id"
@@ -381,7 +428,7 @@ class StaticDiscovery(unittest.TestCase):
         links = [entry.text for entry in ET.parse(self.product / "sitemap.xml").iterfind(".//{*}loc")]
         self.assertCountEqual(links, [f"{build_site.ORIGIN}/{package.NAME}/{slug}"
                                      for slug in ("", "postiz-duplicates/", "bluesky-retry/",
-                                                  "postiz-empty-reply/", "postiz-timeout/", "bluesky-thread/", "postiz-alt-text/", "tiktok-post-id/", "postiz-bluesky-length/", "postiz-webhook/")])
+                                                  "postiz-empty-reply/", "postiz-timeout/", "bluesky-thread/", "postiz-alt-text/", "tiktok-post-id/", "postiz-bluesky-length/", "postiz-bluesky-length/check/", "postiz-webhook/")])
         self.assertIn('href="sitemap.xml"',(self.product / "index.html").read_text())
 
     def test_timeout_examples_explain_why_the_error_needs_a_provider_check(self):
