@@ -653,6 +653,160 @@ def check_candidate(args, rows, flags, base, observed, now):
     }
 
 
+def request_targets(attempt):
+    """Use only a saved, timed create request. Never reconstruct one from the list."""
+    exact(attempt, "type date posts", "tags shortLink creationMethod")
+    require(attempt["type"] == "schedule")
+    when = instant(attempt["date"])
+    if "shortLink" in attempt:
+        require(type(attempt["shortLink"]) is bool)
+    if "tags" in attempt:
+        require(type(attempt["tags"]) is list)
+    if "creationMethod" in attempt:
+        require(type(attempt["creationMethod"]) is str)
+    targets = {}
+    for post in array(attempt["posts"], high=100):
+        exact(post, "integration value", "settings")
+        exact(post["integration"], "id")
+        profile = opaque(post["integration"]["id"])
+        require(profile not in targets)
+        parts = array(post["value"], high=500)
+        for part in parts:
+            exact(part, "content", "image delay")
+            require(type(part["content"]) is str)
+            if "image" in part:
+                require(type(part["image"]) is list)
+            if "delay" in part:
+                require(type(part["delay"]) is int and part["delay"] >= 0)
+        # List Posts shows top-level posts. A reply cannot identify a parent.
+        content = parts[0]["content"]
+        targets[profile] = (content, repeat_text(content), len(parts) - 1)
+    return when, targets
+
+
+def limit_attempt_rows(decisions):
+    """Cap details across the report. Save space for every profile with a possible record."""
+    cap = 250
+    if sum(len(item["records"]) for item in decisions) <= cap:
+        return
+    groups = []
+    for item in decisions:
+        records = item["records"]
+        item["omitted_rows"] = len(records)
+        item["records"] = []
+        possible = [r for r in records if r["possible"]]
+        # Within each profile, favor records that agree on both time and content.
+        possible.sort(key=lambda r: (r["text"] not in ("exact", "same_wording") or
+                                     r["time"] not in ("same", "same_second"), r["text"] != "exact"))
+        groups.append((possible, [r for r in records if not r["possible"]]))
+    for phase in (0, 1):
+        for index in range(max(len(group[phase]) for group in groups)):
+            for item, group in zip(decisions, groups):
+                if index < len(group[phase]):
+                    item["records"].append(group[phase][index])
+                    item["omitted_rows"] -= 1
+                    cap -= 1
+                    if not cap:
+                        return
+
+
+def reconcile_attempt(args, rows, flags, base, observed):
+    """Locate evidence after a missing scheduling response. Timing and copy cannot prove a write."""
+    when, targets = request_targets(args.attempt)
+    counts = Counter(row["id"] for row in rows)
+    by_profile = {key: [] for key in targets}
+    providers = {key: set() for key in targets}
+    for index, row in enumerate(rows):
+        channel = row["integration"]
+        key = opaque(channel["id"])
+        provider = opaque(channel["providerIdentifier"])
+        if key in targets:
+            by_profile[key].append((row, flags.get(index, set())))
+            providers[key].add(provider)
+
+    decisions = []
+    totals = Counter()
+    for position, (key, (original, wording, replies)) in enumerate(targets.items(), 1):
+        evidence = []
+        categories = Counter()
+        limits = []
+        if len(providers[key]) > 1:
+            limits.append("conflicting_providers")
+        if wording is None:
+            limits.append("request_wording_unavailable")
+        if replies:
+            limits.append("replies_omitted")
+        if not by_profile[key]:
+            limits.append("profile_absent")
+        candidates = uncertain = 0
+        for row, warnings in by_profile[key]:
+            reasons = set(warnings)
+            saved = row["content"]
+            saved_key = repeat_text(saved)
+            if comparable_copy(saved) and saved == original:
+                copy = "exact"
+            elif wording is not None and saved_key == wording:
+                copy = "same_wording"
+            elif wording is None or saved_key is None:
+                copy = "unknown"
+            else:
+                copy = "different"
+            try:
+                diff = when - instant(row["publishDate"])
+                if args.postiz_tool:
+                    slot = "same_second" if timedelta() <= diff < timedelta(seconds=1) else "different"
+                else:
+                    slot = "same" if not diff else "different"
+            except (ValueError, OverflowError):
+                slot = "unknown"
+            possible = slot in ("same", "same_second") or copy in ("exact", "same_wording")
+            if counts[row["id"]] > 1:
+                reasons.add("ambiguous_saved_id")
+            if slot == "unknown":
+                reasons.add("time_unknown")
+            if copy == "unknown":
+                reasons.add("text_unknown")
+            uncertain_row = reasons & {"ambiguous_saved_id", "time_unknown", "text_unknown", "recurrence_needs_review"}
+            if not possible and not uncertain_row:
+                continue
+            if possible:
+                candidates += 1
+            else:
+                uncertain += 1
+            phase = row["state"]
+            if phase not in ("QUEUE", "PUBLISHED", "ERROR", "DRAFT"):
+                phase = "UNKNOWN"
+                reasons.add("unknown_state")
+            categories[phase] += 1
+            for finding in reasons:
+                categories[finding] += 1
+            if not args.counts_only:
+                evidence.append({"id": row["id"], "state": phase, "time": slot, "text": copy,
+                                 "possible": possible, "flags": sorted(reasons)})
+        finding = ("multiple_possible_records" if candidates > 1 else
+                   "one_possible_record" if candidates else "no_candidate_in_list")
+        totals[finding] += 1
+        item = {"post_number": position, "finding": finding, "possible_rows": candidates,
+                "unresolved_rows": uncertain, "signals": dict(sorted(categories.items())), "limits": limits}
+        if not args.counts_only:
+            item["records"] = evidence
+            item["omitted_rows"] = candidates + uncertain - len(evidence)
+        decisions.append(item)
+    if not args.counts_only:
+        limit_attempt_rows(decisions)
+    return {
+        **base, "status": "attention", "decision": "hold_retry",
+        "attempt_confirmed": False, "range_verified": False, "media_checked": False,
+        "time_basis": "clock_checked" if args.fresh_within is not None else "supplied" if observed else "unknown",
+        "saved_rows": len(rows), "request_posts": len(targets), "totals": dict(totals), "targets": decisions,
+        "limits": ("Positions follow the request. Same integration ID and either a matching time or wording "
+                   "across the supplied list. A possible record may be unrelated. No match cannot rule out a write. "
+                   "Verify the workspace, date range, links, media, replies and any release references separately."),
+        "next": ("Hold the retry. Confirm each channel against the original request, scheduling receipts "
+                 "and provider records. Never replay the batch from this report."),
+    }
+
+
 def queue_scan(args, response, flags, now):
     """Group independent IDs by exact, local-only comparisons. Keep text out of results."""
     observed = instant(args.as_of) if args.as_of else None
@@ -661,10 +815,16 @@ def queue_scan(args, response, flags, now):
     days = getattr(args, "repeat_days", None)
     base = {"check": "postiz_candidate" if proposal else "postiz_scan", "retry_authorized": False, "approvals_checked": False,
             "replies_checked": False, "delivery_verified": False}
+    recovery = getattr(args, "attempt", None) is not None
+    if recovery:
+        require(not proposal and days is None and args.within_minutes is None)
+        base.update(check="postiz_attempt", decision="hold_retry", attempt_confirmed=False)
     if args.fresh_within is not None:
         if not now - timedelta(minutes=args.fresh_within) <= observed <= now:
             return {**base, "status": "unusable_time", "next": "Check the snapshot time and obtain a fresh list."}
     rows = response["posts"]
+    if recovery:
+        return reconcile_attempt(args, rows, flags, base, observed)
     if proposal:
         return check_candidate(args, rows, flags, base, observed, now)
     records = {}
@@ -891,6 +1051,7 @@ def arguments(argv):
     parser.add_argument("--scan", action="store_true", help="Check one saved list for conflicts without a calendar")
     parser.add_argument("--within-minutes", type=int, help="Also flag smaller gaps on the same account in --scan")
     parser.add_argument("--candidate", type=Path, help="In --scan, focus on one proposed post from a JSON file")
+    parser.add_argument("--attempt", type=Path, help="In --scan, check a saved Postiz scheduling request after a timeout")
     parser.add_argument("--repeat-days", type=int, help="Compare wording within 1–90 days on each side. With --candidate the default is 7")
     parser.add_argument("--as-of", help="Actual snapshot time with UTC offset. Required with a calendar or freshness")
     parser.add_argument("--previous", type=Path, help="Earlier redacted export for the same calendar")
@@ -905,6 +1066,8 @@ def arguments(argv):
     parser.add_argument("--fresh-within", type=int, metavar="MINUTES", help="Check the current clock")
     args = parser.parse_args(argv)
     require((args.previous is None) == (args.previous_as_of is None))
+    if args.attempt is not None:
+        require(args.scan and args.candidate is None and args.within_minutes is None and args.repeat_days is None)
     if args.postiz_tool:
         args.postiz_list = True
     if args.scan:
@@ -927,11 +1090,14 @@ def main():
         args = arguments(sys.argv[1:])
         available = LIMIT
         post_ids = None
-        if args.candidate is not None:
-            proposal = read_bounded(args.candidate, available)
-            available -= len(proposal)
-            args.candidate = json.loads(proposal, object_pairs_hook=unique, parse_constant=invalid)
-            require(type(args.candidate) is dict)
+        for field in ("candidate", "attempt"):
+            path = getattr(args, field)
+            if path is not None:
+                raw = read_bounded(path, available)
+                available -= len(raw)
+                data = json.loads(raw, object_pairs_hook=unique, parse_constant=invalid)
+                require(type(data) is dict)
+                setattr(args, field, data)
         if args.id_map is not None:
             pairs = read_bounded(args.id_map, available)
             available -= len(pairs)
@@ -972,7 +1138,9 @@ def main():
             "status": "invalid", "retry_authorized": False,
             "next": "Check the CSV header, one-to-one ID mapping, timestamp and saved fields. "
                     "Use --postiz-list for a saved Postiz CLI list or full list response. "
-                    "Use --postiz-tool for a saved postsListTool result. Use --scan for a list alone or add --candidate with an explicit time offset. Check provider evidence.",
+                    "Use --postiz-tool for a saved postsListTool result. Use --scan alone or add one "
+                    "of --candidate and --attempt with an explicit time offset. Use --attempt only for a "
+                    "saved schedule request with distinct integrations. Hold retries and check provider evidence.",
         }))
         return 2
     return emit_result(args, result)

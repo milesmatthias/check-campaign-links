@@ -10,6 +10,16 @@ Runs offline with Python 3.10+ and the standard library. No account access, URL 
 
 [Inspect three worked examples](https://softwarebymiles.com/check-campaign-links/) · [Guide for agents](https://softwarebymiles.com/check-campaign-links/llms.txt) · [Machine-readable skill index](https://softwarebymiles.com/.well-known/agent-skills/index.json)
 
+## Postiz timed out. Should I retry the batch?
+
+Hold the retry. If `posts:create` lost the response, compare the original scheduling request with a later list. Try five fictional channels from the checkout.
+
+```sh
+python3 -I -B -S skills/audit-postiz-queue/audit_calendar.py --scan --attempt examples/timeout-attempt.json --strict < examples/timeout-list.json
+```
+
+One channel has an error **and** a publication reference. Another has two possible records. A third has no match. None of those results clears a retry. Exit 1 means review. See the [worked example](https://softwarebymiles.com/check-campaign-links/postiz-timeout/), [input guide](docs/postiz-timeout.md) or [instructions-only skill](skills/reconcile-postiz-timeout/SKILL.md).
+
 ## Did I already schedule this?
 
 Before scheduling, check a proposed post against published and queued posts on the same profile. Try the [fictional proposal](examples/candidate.json) and [saved list](skills/check-campaign-links/references/postiz-tool.json) from a checkout.
@@ -70,7 +80,7 @@ Already have an approved CSV calendar and a Postiz export? The [Postiz queue ski
 python3 -I -B -S skills/audit-postiz-queue/audit_calendar.py --demo
 ```
 
-You can also download the [calendar skill ZIP](https://github.com/milesmatthias/check-campaign-links/releases/download/v0.6.0/audit-postiz-queue.zip). Verify it against the [release checksums](https://github.com/milesmatthias/check-campaign-links/releases/download/v0.6.0/SHA256SUMS), extract it and run `python3 -I -B -S audit_calendar.py --demo` inside the extracted folder. For your own CSV, use the [two-file instructions](docs/calendar.md).
+You can also download the [calendar skill ZIP](https://github.com/milesmatthias/check-campaign-links/releases/download/v0.7.0/audit-postiz-queue.zip). Verify it against the [release checksums](https://github.com/milesmatthias/check-campaign-links/releases/download/v0.7.0/SHA256SUMS), extract it and run `python3 -I -B -S audit_calendar.py --demo` inside the extracted folder. For your own CSV, use the [two-file instructions](docs/calendar.md).
 
 ## Run an actual check
 
@@ -107,7 +117,7 @@ Connect your client to `python3 -I -B -S /absolute/path/check-campaign-links.pyz
 
 ## Give it to a publishing agent
 
-[ChatGPT plugin ZIP](https://github.com/milesmatthias/check-campaign-links/releases/download/v0.6.0/check-campaign-links-plugin.zip) · [Release checksums](https://github.com/milesmatthias/check-campaign-links/releases/download/v0.6.0/SHA256SUMS) · [Import instructions](docs/agents.md#chatgpt-web-and-portable-plugins) · [Privacy](PRIVACY.md) · [Help](SUPPORT.md)
+[ChatGPT plugin ZIP](https://github.com/milesmatthias/check-campaign-links/releases/download/v0.7.0/check-campaign-links-plugin.zip) · [Release checksums](https://github.com/milesmatthias/check-campaign-links/releases/download/v0.7.0/SHA256SUMS) · [Import instructions](docs/agents.md#chatgpt-web-and-portable-plugins) · [Privacy](PRIVACY.md) · [Help](SUPPORT.md)
 
 Prefer the GitHub downloads for an unmodified copy. [See how to check a directory copy](docs/agents.md#if-you-found-this-in-a-directory).
 
@@ -120,8 +130,8 @@ Prefer the GitHub downloads for an unmodified copy. [See how to check a director
 The [skill](skills/check-campaign-links/SKILL.md) includes its own scripts, examples and dated rules. With a [GitHub CLI that supports skills](https://cli.github.com/manual/gh_skill_preview), preview the tagged source before using it. The second command installs it into the current Codex project.
 
 ```sh
-gh skill preview milesmatthias/check-campaign-links check-campaign-links@v0.6.0
-gh skill install milesmatthias/check-campaign-links check-campaign-links@v0.6.0 --agent codex --scope project
+gh skill preview milesmatthias/check-campaign-links check-campaign-links@v0.7.0
+gh skill install milesmatthias/check-campaign-links check-campaign-links@v0.7.0 --agent codex --scope project
 ```
 
 > Use $check-campaign-links on the approved calendar and saved queue. Which IDs lost a link, changed accounts or need review? Don't change or resend anything.

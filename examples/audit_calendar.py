@@ -108,6 +108,7 @@ def arguments(argv):
     parser.add_argument("--scan", action="store_true", help="Check one saved list for conflicts without a calendar")
     parser.add_argument("--within-minutes", type=int, help="Also flag smaller gaps on the same account in --scan")
     parser.add_argument("--candidate", type=Path, help="In --scan, focus on one proposed post from a JSON file")
+    parser.add_argument("--attempt", type=Path, help="In --scan, check a saved Postiz scheduling request after a timeout")
     parser.add_argument("--repeat-days", type=int, help="Compare wording within 1–90 days on each side. With --candidate the default is 7")
     parser.add_argument("--as-of", help="Actual snapshot time with UTC offset. Required with a calendar or freshness")
     parser.add_argument("--previous", type=Path, help="Earlier redacted export for the same calendar")
@@ -122,6 +123,8 @@ def arguments(argv):
     parser.add_argument("--fresh-within", type=int, metavar="MINUTES", help="Check the current clock")
     args = parser.parse_args(argv)
     require((args.previous is None) == (args.previous_as_of is None))
+    if args.attempt is not None:
+        require(args.scan and args.candidate is None and args.within_minutes is None and args.repeat_days is None)
     if args.postiz_tool:
         args.postiz_list = True
     if args.scan:
@@ -144,11 +147,14 @@ def main():
         args = arguments(sys.argv[1:])
         available = LIMIT
         post_ids = None
-        if args.candidate is not None:
-            proposal = read_bounded(args.candidate, available)
-            available -= len(proposal)
-            args.candidate = json.loads(proposal, object_pairs_hook=unique, parse_constant=invalid)
-            require(type(args.candidate) is dict)
+        for field in ("candidate", "attempt"):
+            path = getattr(args, field)
+            if path is not None:
+                raw = read_bounded(path, available)
+                available -= len(raw)
+                data = json.loads(raw, object_pairs_hook=unique, parse_constant=invalid)
+                require(type(data) is dict)
+                setattr(args, field, data)
         if args.id_map is not None:
             pairs = read_bounded(args.id_map, available)
             available -= len(pairs)
@@ -189,7 +195,9 @@ def main():
             "status": "invalid", "retry_authorized": False,
             "next": "Check the CSV header, one-to-one ID mapping, timestamp and saved fields. "
                     "Use --postiz-list for a saved Postiz CLI list or full list response. "
-                    "Use --postiz-tool for a saved postsListTool result. Use --scan for a list alone or add --candidate with an explicit time offset. Check provider evidence.",
+                    "Use --postiz-tool for a saved postsListTool result. Use --scan alone or add one "
+                    "of --candidate and --attempt with an explicit time offset. Use --attempt only for a "
+                    "saved schedule request with distinct integrations. Hold retries and check provider evidence.",
         }))
         return 2
     return emit_result(args, result)

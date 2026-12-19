@@ -1,0 +1,77 @@
+{
+  "posts": [
+    {
+      "id": "Q1",
+      "integration": {
+        "id": "coffee-video",
+        "providerIdentifier": "youtube"
+      },
+      "content": "The new roasting guide is ready. https://example.org/beans?utm_campaign=winter",
+      "publishDate": "2027-01-14T15:00:00-05:00",
+      "state": "QUEUE"
+    },
+    {
+      "id": "S2",
+      "integration": {
+        "id": "coffee-short",
+        "providerIdentifier": "tiktok"
+      },
+      "content": "The new roasting guide is ready. https://example.org/beans?utm_campaign=winter",
+      "publishDate": "2027-01-14T20:00:00Z",
+      "state": "PUBLISHED",
+      "releaseId": "redacted-id"
+    },
+    {
+      "id": "X3",
+      "integration": {
+        "id": "coffee-photo",
+        "providerIdentifier": "instagram"
+      },
+      "content": "The new roasting guide is ready. https://example.org/beans?utm_campaign=winter",
+      "publishDate": "2027-01-14T20:00:00Z",
+      "state": "ERROR",
+      "releaseURL": "https://example.org/reference",
+      "error": "unknown"
+    },
+    {
+      "id": "F4",
+      "integration": {
+        "id": "coffee-page",
+        "providerIdentifier": "facebook"
+      },
+      "content": "The new roasting guide is ready. https://example.org/beans?utm_campaign=fall",
+      "publishDate": "2027-01-14T20:00:00Z",
+      "state": "QUEUE"
+    },
+    {
+      "id": "F5",
+      "integration": {
+        "id": "coffee-page",
+        "providerIdentifier": "facebook"
+      },
+      "content": "The new roasting guide is ready. https://example.org/beans?utm_campaign=winter",
+      "publishDate": "2027-01-14T19:58:00Z",
+      "state": "QUEUE"
+    },
+    {
+      "id": "D6",
+      "integration": {
+        "id": "coffee-other",
+        "providerIdentifier": "linkedin"
+      },
+      "content": "Our shop hours are changing.",
+      "publishDate": "2027-01-12T09:00:00Z",
+      "state": "QUEUE"
+    },
+    {
+      "id": "Y7",
+      "integration": {
+        "id": "other-team",
+        "providerIdentifier": "linkedin"
+      },
+      "content": "The new roasting guide is ready. https://example.org/beans?utm_campaign=winter",
+      "publishDate": "2027-01-14T20:00:00Z",
+      "state": "QUEUE"
+    }
+  ]
+}

@@ -10,6 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 NAME = "check-campaign-links"
 SKILL = ROOT / "skills" / NAME
 CALENDAR = "audit-postiz-queue"
+TIMEOUT = "reconcile-postiz-timeout"
 SCRIPTS = ("audit_queue.py", "campaign_cli.py", "check.py", "receipts.py", "local_history.py", "offline_mcp.py", "queue_scan.py")
 REFERENCES = (
     "guide.md", "activity.md", "rules.json", "queue.json", "receipts.json",
@@ -43,10 +44,25 @@ def calendar_files():
     return files
 
 
+def timeout_files():
+    """The timeout triage steps must work in a text-only directory."""
+    folder = ROOT / "skills" / TIMEOUT
+    files = {}
+    for name in ("SKILL.md", "LICENSE.txt"):
+        file = folder / name
+        if file.is_symlink() or not file.resolve().is_relative_to((ROOT / "skills").resolve()):
+            raise ValueError("Unexpected timeout path")
+        files[name] = file.read_bytes()
+    if files["LICENSE.txt"] != (ROOT / "LICENSE").read_bytes():
+        raise ValueError("Check the timeout license")
+    return files
+
+
 def plugin(contents):
-    """Two independent skills. No new permissions, hooks or remote servers."""
+    """Three independent skills. No new permissions, hooks or remote servers."""
     files = {"skills/" + NAME + "/" + key: data for key, data in contents.items()}
     files.update({"skills/" + CALENDAR + "/" + key: data for key, data in calendar_files().items()})
+    files.update({"skills/" + TIMEOUT + "/" + key: data for key, data in timeout_files().items()})
     for name in ("plugin.json", "assets/icon.png", "LICENSE", "PRIVACY.md", "SUPPORT.md"):
         path = ROOT / name
         if path.is_symlink() or not path.resolve().is_relative_to(ROOT):

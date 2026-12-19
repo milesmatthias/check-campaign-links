@@ -36,11 +36,12 @@ class PortableZip(unittest.TestCase):
             with ZipFile(downloadable) as archive:
                 content = package.skill_files()
                 calendar = {"skills/" + package.CALENDAR + "/" + k: v for k, v in package.calendar_files().items()}
-                self.assertCountEqual(archive.namelist(), [prefix + k for k in content] + list(calendar) + [
+                timeout = {"skills/" + package.TIMEOUT + "/" + k: v for k, v in package.timeout_files().items()}
+                self.assertCountEqual(archive.namelist(), [prefix + k for k in content] + list(calendar) + list(timeout) + [
                     "plugin.json", "LICENSE", "SUPPORT.md", "PRIVACY.md", "assets/icon.png"])
                 for name, body in content.items():
                     self.assertEqual(archive.read(prefix + name), body)
-                for name, body in calendar.items():
+                for name, body in {**calendar, **timeout}.items():
                     self.assertEqual(archive.read(name), body)
                 manifest = json.loads(archive.read("plugin.json"))
                 self.assertFalse(set(manifest) & {"mcpServers", "hooks", "agents", "commands"})

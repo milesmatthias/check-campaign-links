@@ -1,5 +1,6 @@
 """Build a static product page and self-contained Agent Skills indexes. No deployment."""
 import argparse
+from datetime import datetime, timezone
 from copy import deepcopy
 import json
 from hashlib import sha256
@@ -51,6 +52,8 @@ def example(directory, filename, payload, mode, expected_code):
 def guides(page):
     template = Template(public_file("site/guide.html").decode())
     pages = (
+        ("timeout", "postiz-timeout", "Postiz timed out. Should I retry the batch?",
+         "Compare a saved Postiz scheduling request with posts:list after ECONNRESET. Check each channel for a possible write before retrying."),
         ("scan", "postiz-duplicates", "How do I find duplicate scheduled posts in Postiz?",
          "Check a proposed post against a saved Postiz list before scheduling. Find repeat copy and time conflicts locally. No account access or upload."),
         ("postiz", "postiz-empty-reply", "Why did Postiz lose the link in my X reply?",
@@ -117,6 +120,39 @@ def queue_example(page):
     put_json(folder / "preflight-result.json", result)
 
 
+def timeout_example(page):
+    folder = page / "postiz-timeout"
+    request = public_file("examples/timeout-attempt.json")
+    saved = public_file("examples/timeout-list.json")
+    put_file(folder / "attempt.json", request)
+    put_file(folder / "list.json", saved)
+    script = page / "postiz-duplicates" / "audit_calendar.py"
+    full = subprocess.run([sys.executable, "-IBS", str(script), "--scan", "--attempt",
+                           str(folder / "attempt.json"), "--strict"], input=saved, capture_output=True, timeout=10)
+    # postsListTool flattens the integration and loses release references and fractional seconds.
+    posts = []
+    for row in json.loads(saved)["posts"]:
+        integration = row["integration"]
+        at = datetime.fromisoformat(row["publishDate"].replace("Z", "+00:00")).astimezone(timezone.utc)
+        posts.append(dict(id=row["id"], integrationId=integration["id"], platform=integration["providerIdentifier"],
+                          publishDate=at.strftime("%Y-%m-%dT%H:%M:%S"), state=row["state"], content=row["content"],
+                          error=row.get("error"), note=None))
+    args = {"attempt": json.loads(request), "output": {"posts": posts}}
+    agent = subprocess.run([sys.executable, "-IBS", str(package.ROOT / "campaign.py"), "scan", "--strict"],
+                           input=json.dumps(args).encode(), capture_output=True, timeout=10)
+    for run in (full, agent):
+        if run.returncode != 1 or run.stderr:
+            raise ValueError("Review the lost response example")
+        report = json.loads(run.stdout)
+        ids = [[r["id"] for r in t["records"]] for t in report["targets"]]
+        if (ids != [["Q1"], ["S2"], ["X3"], ["F4", "F5"], []] or report["decision"] != "hold_retry"
+                or report["retry_authorized"] or report["delivery_verified"] or report["attempt_confirmed"]):
+            raise ValueError("Review the per-destination evidence")
+    put_json(folder / "result.json", json.loads(full.stdout))
+    put_json(folder / "agent-input.json", args)
+    put_json(folder / "agent-result.json", json.loads(agent.stdout))
+
+
 def build(output):
     # Never mix local artifacts, credentials or stale archives into a publishable tree.
     output.mkdir(parents=True, exist_ok=False)
@@ -126,8 +162,10 @@ def build(output):
     put_file(output / "_headers", public_file("site/_headers"))
     guides(page)
     queue_example(page)
+    timeout_example(page)
     put_file(output / "llms.txt", public_file("site/domain-llms.txt"))
     for document, directory in (("overview", page), ("scan", page / "postiz-duplicates"),
+                                ("timeout", page / "postiz-timeout"),
                                 ("postiz", page / "postiz-empty-reply"),
                                 ("bluesky", page / "bluesky-retry")):
         put_file(directory / "index.md", public_file("site/" + document + ".md"))
@@ -138,7 +176,8 @@ def build(output):
     folder = page / "skills"
     folder.mkdir()
     modern = {"$schema": SCHEMA, "skills": []}
-    for expected, files in ((NAME, skill), (package.CALENDAR, package.calendar_files())):
+    for expected, files in ((NAME, skill), (package.CALENDAR, package.calendar_files()),
+                            (package.TIMEOUT, package.timeout_files())):
         front = files["SKILL.md"].decode("utf-8").split("---", 2)[1].splitlines()
         name, = [s.removeprefix("name: ") for s in front if s.startswith("name: ")]
         desc, = [s.removeprefix("description: ") for s in front if s.startswith("description: ")]

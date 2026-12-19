@@ -8,7 +8,7 @@ from types import SimpleNamespace
 import check
 
 
-INFO = {"name": "check-campaign-links", "version": "0.6.0"}
+INFO = {"name": "check-campaign-links", "version": "0.7.0"}
 MODERN = "2026-07-28"
 LEGACY = ("2025-11-25", "2025-06-18")
 PREFIX = "io.modelcontextprotocol/"
@@ -68,6 +68,14 @@ AGENT_POST = obj({
 }, ("integrationName", "integrationPicture", "group", "settings"))
 
 
+CREATE_PART = obj({"content": TEXT, "image": {"type": "array", "items": {}},
+                   "delay": {"type": "integer", "minimum": 0}}, ("image", "delay"))
+CREATE_POST = obj({"integration": obj({"id": ID}), "value": rows(CREATE_PART, 500), "settings": {}}, ("settings",))
+SCHEDULE = obj({"type": {"type": "string", "enum": ["schedule"]}, "date": STAMP, "posts": rows(CREATE_POST, 100),
+                "tags": {"type": "array", "items": {}}, "shortLink": {"type": "boolean"}, "creationMethod": TEXT},
+               ("tags", "shortLink", "creationMethod"))
+
+
 TOOLS = [
     tool("audit_postiz_queue",
          "Find lost links, changed UTM tags, accounts, times or copy in a saved Postiz queue. "
@@ -85,14 +93,16 @@ TOOLS = [
          "Check a proposed Postiz post for repeat copy before scheduling or scan a saved queue for duplicates. "
          "Supply redacted postsListTool output. Add candidate to focus on one proposed post. "
          "repeat_days checks wording ignoring case, spacing and stand-alone web links. Keep error and note signals. "
-         "No posting or retries.",
+         "After a Postiz timeout, supply attempt for each channel's possible records. Hold all retries.",
          {"output": obj({"posts": rows(AGENT_POST, 15000, 0)}), "as_of": STAMP,
           "within_minutes": {"type": "integer", "minimum": 1, "maximum": 1440},
+          "attempt": {**SCHEDULE, "description": "Redacted schedule request. Keep distinct integration IDs and "
+                      "first post content. Omit candidate, within_minutes and repeat_days. No secrets or private media."},
           "candidate": {**obj({"integrationId": ID, "platform": ID, "publishDate": STAMP, "content": TEXT}),
                         "description": "One proposed post with an explicit UTC offset. Compare only that post."},
           "repeat_days": {"type": "integer", "minimum": 1, "maximum": 90,
                           "description": "Days before and after, inclusive. Defaults to 7 with candidate. Otherwise opt in."}},
-         ("as_of", "within_minutes", "candidate", "repeat_days")),
+         ("as_of", "within_minutes", "candidate", "repeat_days", "attempt")),
 ]
 MODES = {TOOLS[0]["name"]: "queue", TOOLS[1]["name"]: "receipts", TOOLS[2]["name"]: "scan"}
 

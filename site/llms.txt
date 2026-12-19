@@ -4,13 +4,14 @@
 
 ## Start here
 
-- [Check Campaign Links](https://softwarebymiles.com/check-campaign-links/index.md) gives the two commands, offline example and prerequisites in Markdown.
+- [Check Campaign Links](https://softwarebymiles.com/check-campaign-links/index.md) gives the commands, offline example and prerequisites in Markdown.
 
 ## When to use it
 
+- [Postiz timed out after posts:create](https://softwarebymiles.com/check-campaign-links/postiz-timeout/index.md) checks each destination against a saved list before a retry. Includes a five-channel example and local MCP arguments.
 - [Check a proposed Postiz post](https://softwarebymiles.com/check-campaign-links/postiz-duplicates/preflight.json) with these fictional arguments to `scan_postiz_queue`. Match earlier and later wording on the same profile, even after a tracking link changes.
 - [Find duplicate scheduled posts in Postiz](https://softwarebymiles.com/check-campaign-links/postiz-duplicates/index.md) with the single-file `--scan` command. Use `--postiz-tool` for a saved `postsListTool` result. The local MCP tool `scan_postiz_queue` accepts [the same object](https://softwarebymiles.com/check-campaign-links/postiz-duplicates/postiz-tool.json). No CSV or API key needed.
-- For an [approved CSV and a saved Postiz export](https://github.com/milesmatthias/check-campaign-links/blob/main/docs/calendar.md), use [audit-postiz-queue](https://github.com/milesmatthias/check-campaign-links/releases/download/v0.6.0/audit-postiz-queue.zip). Verify the [checksum](https://github.com/milesmatthias/check-campaign-links/releases/download/v0.6.0/SHA256SUMS), extract the archive and run `python3 -I -B -S audit_calendar.py --demo` inside the skill folder. Expect one match and three holds.
+- For an [approved CSV and a saved Postiz export](https://github.com/milesmatthias/check-campaign-links/blob/main/docs/calendar.md), use [audit-postiz-queue](https://github.com/milesmatthias/check-campaign-links/releases/download/v0.7.0/audit-postiz-queue.zip). Verify the [checksum](https://github.com/milesmatthias/check-campaign-links/releases/download/v0.7.0/SHA256SUMS), extract the archive and run `python3 -I -B -S audit_calendar.py --demo` inside the skill folder. Expect one match and three holds.
 - A [combined JSON audit](https://github.com/milesmatthias/check-campaign-links/blob/main/skills/check-campaign-links/references/guide.md) compares approved posts with a saved queue by stable ID. Look for a missing link, changed UTM tag, wrong account, time shift or lost text. Use `queue` or the `audit_postiz_queue` MCP tool.
 - [Bluesky retry check](https://github.com/milesmatthias/check-campaign-links/blob/main/docs/retry.md) checks known AT URIs against supplied records. An error can accompany a published post. An absent record does not authorize a retry. Use `receipts` or the `check_bluesky_records` MCP tool.
 - [Input fields](https://github.com/milesmatthias/check-campaign-links/blob/main/skills/check-campaign-links/references/guide.md) include examples, limits and freshness rules. A matched queue is not proof of delivery or a working URL.
@@ -23,13 +24,13 @@
 ## Files
 
 - [Agent skill index](https://softwarebymiles.com/check-campaign-links/.well-known/agent-skills/index.json) lists a flat ZIP and SHA-256 digest for each skill.
-- [Skill ZIP](https://github.com/milesmatthias/check-campaign-links/releases/download/v0.6.0/check-campaign-links.zip) with the enclosing check-campaign-links directory.
-- [Portable plugin ZIP](https://softwarebymiles.com/check-campaign-links/check-campaign-links-plugin.zip) contains a root plugin.json and both skills. Use the [plugin checksum](https://softwarebymiles.com/check-campaign-links/plugin-sha256.txt). Installation and any file uploads require operator authorization.
-- [Python command](https://github.com/milesmatthias/check-campaign-links/releases/download/v0.6.0/check-campaign-links.pyz) to run `python3 check-campaign-links.pyz demo` without campaign data.
+- [Skill ZIP](https://github.com/milesmatthias/check-campaign-links/releases/download/v0.7.0/check-campaign-links.zip) with the enclosing check-campaign-links directory.
+- [Portable plugin ZIP](https://softwarebymiles.com/check-campaign-links/check-campaign-links-plugin.zip) contains a root plugin.json and all three skills. Use the [plugin checksum](https://softwarebymiles.com/check-campaign-links/plugin-sha256.txt). Installation and any file uploads require operator authorization.
+- [Python command](https://github.com/milesmatthias/check-campaign-links/releases/download/v0.7.0/check-campaign-links.pyz) to run `python3 check-campaign-links.pyz demo` without campaign data.
 - [MCP server descriptor](https://softwarebymiles.com/check-campaign-links/server.json) describes the local stdio bundle. [Setup](https://github.com/milesmatthias/check-campaign-links/blob/main/docs/mcp.md) covers the Python command and MCPB.
-- [Release checksums](https://github.com/milesmatthias/check-campaign-links/releases/download/v0.6.0/SHA256SUMS) cover GitHub release files. Verify the flat ZIP separately against the skill index.
+- [Release checksums](https://github.com/milesmatthias/check-campaign-links/releases/download/v0.7.0/SHA256SUMS) cover GitHub release files. Verify the flat ZIP separately against the skill index.
 - [Source and install guide](https://github.com/milesmatthias/check-campaign-links/blob/main/docs/agents.md) for Codex, Claude Code, Copilot CLI, OpenClaw, Gemini CLI and other skills hosts.
-- [Sitemap](https://softwarebymiles.com/check-campaign-links/sitemap.xml) lists the product and three worked examples in XML.
+- [Sitemap](https://softwarebymiles.com/check-campaign-links/sitemap.xml) lists the product and four worked examples in XML.
 
 ## Privacy
 

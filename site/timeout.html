@@ -1,0 +1,36 @@
+<p class="lead">Hold the retry. If <code>posts:create</code> timed out or returned ECONNRESET, Postiz may have saved some or all of the batch. Check each channel first.</p>
+    <div class="actions">
+      <a class="primary" href="../postiz-duplicates/audit_calendar.py" download>Get audit_calendar.py</a>
+      <a href="https://github.com/milesmatthias/check-campaign-links/blob/v0.7.0/skills/reconcile-postiz-timeout/SKILL.md">Check by hand</a>
+    </div>
+    <p class="note">Runs offline with Python 3.10+. No API key, account access or upload.</p>
+
+    <section>
+      <h2>One lost response, five channels</h2>
+      <p>A coffee shop scheduled a video for noon in California. The connection dropped before the agent received any IDs. Here’s what a later list shows in this example.</p>
+      <article class="queue-example">
+        <h3>January 14 · 20:00 UTC</h3>
+        <dl>
+          <dt>1 · YouTube</dt><dd>Q1 is queued for the right time.</dd>
+          <dt>2 · TikTok</dt><dd>S2 is marked published. Verify the video.</dd>
+          <dt>3 · Instagram</dt><dd>X3 has <mark>an error and a release URL</mark>. Check the provider before acting.</dd>
+          <dt>4 · Facebook</dt><dd>F4 has a different link. F5 has the exact text two minutes earlier.</dd>
+          <dt>5 · LinkedIn</dt><dd>No match. Y7 belongs to another profile.</dd>
+        </dl>
+      </article>
+      <p><strong>Keep the batch on hold.</strong> A missing row can mean the list is incomplete. The same caption can belong to an earlier campaign. Look for the original receipt and compare media, links and replies separately.</p>
+    </section>
+
+    <section>
+      <h2>Try the two saved files</h2>
+      <p>Save the fictional <a href="attempt.json" download>request</a> and <a href="list.json" download>list</a> beside the script. Review the <a href="https://github.com/milesmatthias/check-campaign-links/blob/v0.7.0/skills/audit-postiz-queue/audit_calendar.py">source</a> and <a href="../postiz-duplicates/audit_calendar.py.sha256">checksum</a>.</p>
+      <pre><code>python3 -I -B -S audit_calendar.py <span class="flag">--scan</span> <span class="flag">--attempt attempt.json</span> <span class="flag">--strict</span> &lt; list.json</code></pre>
+      <p>Compare your output with the <a href="result.json">expected report</a>. Exit 1 means review. Exit 2 means invalid input. Each number follows the original request order.</p>
+      <p>For a real case, use the original timed schedule and a later redacted <code>posts:list</code> result. Check the workspace, integrations, filters and date range. Read the <a href="https://github.com/milesmatthias/check-campaign-links/blob/v0.7.0/docs/postiz-timeout.md">input limits</a> before interpreting a match.</p>
+    </section>
+
+    <section>
+      <h2>Using a Postiz agent?</h2>
+      <p>Pass <a href="agent-input.json">these arguments</a> to the local <code>scan_postiz_queue</code> tool. Compare the <a href="agent-result.json">agent report</a>. The saved <code>postsListTool</code> result has the Instagram error but omits the release URL. Check the full record.</p>
+      <p>Only have the list? <a href="../postiz-duplicates/">Scan for duplicates</a> without reconstructing a request.</p>
+    </section>

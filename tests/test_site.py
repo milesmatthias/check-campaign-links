@@ -52,7 +52,7 @@ class StaticDiscovery(unittest.TestCase):
             file, twin = (base / folder / "index.json" for base in roots)
             self.assertEqual(file.read_bytes(), twin.read_bytes())
             index = json.loads(file.read_bytes())
-            expected = [package.NAME] if folder == "skills" else [package.NAME, package.CALENDAR]
+            expected = [package.NAME] if folder == "skills" else [package.NAME, package.CALENDAR, package.TIMEOUT]
             self.assertEqual([x["name"] for x in index["skills"]], expected)
             skill = index["skills"][0]
             self.assertEqual(skill["name"], package.NAME)
@@ -102,6 +102,19 @@ class StaticDiscovery(unittest.TestCase):
             for name in z.namelist():
                 self.assertEqual(z.read(name), data[name])
 
+    def test_timeout_guide_can_be_used_with_only_markdown(self):
+        listing = json.loads((self.path / ".well-known/agent-skills/index.json").read_bytes())
+        entry = listing["skills"][2]
+        folder = self.path / urlparse(entry["url"]).path.lstrip("/")
+        digest = sha256(folder.read_bytes()).hexdigest()
+        self.assertEqual(entry["digest"], "sha256:" + digest)
+        self.assertEqual(folder.name, package.TIMEOUT + "-" + digest + ".zip")
+        with ZipFile(folder) as z:
+            self.assertCountEqual(z.namelist(), ["SKILL.md", "LICENSE.txt"])
+            self.assertEqual(z.read("LICENSE.txt"), (ROOT / "LICENSE").read_bytes())
+            self.assertEqual(z.read("SKILL.md"), (ROOT / "skills" / package.TIMEOUT / "SKILL.md").read_bytes())
+            self.assertIn("description: " + entry["description"], z.read("SKILL.md").decode())
+
     def test_page_links_and_privacy(self):
         ids = [attrs["id"] for tag, attrs in self.page.tags if "id" in attrs]
         self.assertEqual(len(ids), len(set(ids)))
@@ -146,7 +159,7 @@ class StaticDiscovery(unittest.TestCase):
         self.assertIn(f"({origin}/.well-known/agent-skills/index.json)", root)
         headers = (self.path / "_headers").read_text()
         sources = [root, guide]
-        for part in ("", "postiz-empty-reply/", "bluesky-retry/", "postiz-duplicates/"):
+        for part in ("", "postiz-empty-reply/", "bluesky-retry/", "postiz-duplicates/", "postiz-timeout/"):
             folder = self.product / part
             page = Page()
             page.feed((folder / "index.html").read_text())
@@ -215,12 +228,29 @@ class StaticDiscovery(unittest.TestCase):
         self.assertFalse(result["range_verified"] or result["delivery_verified"] or result["retry_authorized"])
         links = [entry.text for entry in ET.parse(self.product / "sitemap.xml").iterfind(".//{*}loc")]
         self.assertCountEqual(links, [f"{build_site.ORIGIN}/{package.NAME}/{slug}"
-                                     for slug in ("", "postiz-duplicates/", "bluesky-retry/", "postiz-empty-reply/")])
+                                     for slug in ("", "postiz-duplicates/", "bluesky-retry/",
+                                                  "postiz-empty-reply/", "postiz-timeout/")])
         self.assertIn('href="sitemap.xml"',(self.product / "index.html").read_text())
+
+    def test_timeout_examples_explain_why_the_error_needs_a_provider_check(self):
+        folder = self.product / "postiz-timeout"
+        args = json.loads((folder / "agent-input.json").read_bytes())
+        self.assertEqual(args["attempt"], json.loads((folder / "attempt.json").read_bytes()))
+        self.assertNotIn("releaseURL", args["output"]["posts"][2])
+        for file, reference in (("result.json", True), ("agent-result.json", False)):
+            r = json.loads((folder / file).read_bytes())
+            self.assertEqual(r["decision"], "hold_retry")
+            self.assertFalse(r["retry_authorized"] or r["attempt_confirmed"] or r["delivery_verified"])
+            self.assertEqual([t["possible_rows"] for t in r["targets"]], [1, 1, 1, 2, 0])
+            flags = r["targets"][2]["records"][0]["flags"]
+            self.assertIn("provider_error", flags)
+            self.assertEqual("publication_reference" in flags, reference)
+            self.assertNotIn("example.org", json.dumps(r))
 
     def test_answer_pages_and_replays(self):
         base = self.product / "postiz-empty-reply"
-        for folder in (base, self.product / "bluesky-retry", self.product / "postiz-duplicates"):
+        for folder in (base, self.product / "bluesky-retry", self.product / "postiz-duplicates",
+                       self.product / "postiz-timeout"):
             page = Page()
             page.feed((folder / "index.html").read_text())
             for tag, attrs in page.tags:

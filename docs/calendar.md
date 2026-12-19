@@ -1,10 +1,12 @@
 # Check a Postiz queue for duplicate posts and compare approvals
 
-Start with a redacted list. For a stronger check, add the independently approved calendar. It checks exact links, the intended profile, platform, time, state and text without uploading either file. Use Python 3.10+ with the standard library. The `audit-postiz-queue` skill reads the two files directly. The [portable plugin](agents.md#chatgpt-web-and-portable-plugins) includes both skills. The `queue` command and local MCP tool take [combined JSON](../skills/check-campaign-links/references/guide.md).
+Start with a redacted list. For a stronger check, add the independently approved calendar. It checks exact links, the intended profile, platform, time, state and text without uploading either file. Use Python 3.10+ with the standard library. The `audit-postiz-queue` skill reads the two files directly. The [portable plugin](agents.md#chatgpt-web-and-portable-plugins) includes all three skills. The `queue` command and local MCP tool take [combined JSON](../skills/check-campaign-links/references/guide.md).
+
+If `posts:create` timed out, keep the [original scheduling request and the saved list](postiz-timeout.md) separate. Use `--scan --attempt` to compare each destination before considering a retry.
 
 ## Use the calendar skill
 
-Download the [calendar skill ZIP](https://github.com/milesmatthias/check-campaign-links/releases/download/v0.6.0/audit-postiz-queue.zip), verify its SHA-256 against the [release checksums](https://github.com/milesmatthias/check-campaign-links/releases/download/v0.6.0/SHA256SUMS) and extract it into a new directory. Review the [instructions](../skills/audit-postiz-queue/SKILL.md) and [one Python file](../skills/audit-postiz-queue/audit_calendar.py). Both live at the top of the skill directory. Even if you have only the Python file, `python3 -I -B -S audit_calendar.py --demo` runs the same four fictional rows locally. If you have only the instructions, the check cannot run.
+Download the [calendar skill ZIP](https://github.com/milesmatthias/check-campaign-links/releases/download/v0.7.0/audit-postiz-queue.zip), verify its SHA-256 against the [release checksums](https://github.com/milesmatthias/check-campaign-links/releases/download/v0.7.0/SHA256SUMS) and extract it into a new directory. Review the [instructions](../skills/audit-postiz-queue/SKILL.md) and [one Python file](../skills/audit-postiz-queue/audit_calendar.py). Both live at the top of the skill directory. Even if you have only the Python file, `python3 -I -B -S audit_calendar.py --demo` runs the same four fictional rows locally. If you have only the instructions, the check cannot run.
 
 With a recent [GitHub CLI](https://cli.github.com/manual/gh_skill_preview), preview the skill first. The second command installs it for the current Codex project.
 

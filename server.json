@@ -3,7 +3,7 @@
   "name": "io.github.milesmatthias/check-campaign-links",
   "title": "Check Campaign Links",
   "description": "Find duplicate Postiz posts and changed links. Check Bluesky records before retrying. Runs offline.",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "repository": {
     "url": "https://github.com/milesmatthias/check-campaign-links",
     "source": "github"
@@ -11,8 +11,8 @@
   "packages": [
     {
       "registryType": "mcpb",
-      "identifier": "https://github.com/milesmatthias/check-campaign-links/releases/download/v0.6.0/check-campaign-links.mcpb",
-      "fileSha256": "71fa444219b35fe4d82bc4bafd324653a783cb55661f3ff1cf36ded3abc6088d",
+      "identifier": "https://github.com/milesmatthias/check-campaign-links/releases/download/v0.7.0/check-campaign-links.mcpb",
+      "fileSha256": "9b675f8381bf3c4953a478d3015febc5c6e02607d6de1d2676147618e97c769c",
       "transport": {
         "type": "stdio"
       }

@@ -1,0 +1,94 @@
+{
+  "type": "schedule",
+  "creationMethod": "CLI",
+  "date": "2027-01-14T12:00:00-08:00",
+  "shortLink": false,
+  "tags": [],
+  "posts": [
+    {
+      "integration": {
+        "id": "coffee-video"
+      },
+      "value": [
+        {
+          "content": "The new roasting guide is ready. https://example.org/beans?utm_campaign=winter",
+          "image": [
+            {
+              "id": "i1",
+              "path": "https://example.org/coffee.mp4"
+            }
+          ],
+          "delay": 0
+        }
+      ]
+    },
+    {
+      "integration": {
+        "id": "coffee-short"
+      },
+      "value": [
+        {
+          "content": "The new roasting guide is ready. https://example.org/beans?utm_campaign=winter",
+          "image": [
+            {
+              "id": "i1",
+              "path": "https://example.org/coffee.mp4"
+            }
+          ],
+          "delay": 0
+        }
+      ]
+    },
+    {
+      "integration": {
+        "id": "coffee-photo"
+      },
+      "value": [
+        {
+          "content": "The new roasting guide is ready. https://example.org/beans?utm_campaign=winter",
+          "image": [
+            {
+              "id": "i1",
+              "path": "https://example.org/coffee.mp4"
+            }
+          ],
+          "delay": 0
+        }
+      ]
+    },
+    {
+      "integration": {
+        "id": "coffee-page"
+      },
+      "value": [
+        {
+          "content": "The new roasting guide is ready. https://example.org/beans?utm_campaign=winter",
+          "image": [
+            {
+              "id": "i1",
+              "path": "https://example.org/coffee.mp4"
+            }
+          ],
+          "delay": 0
+        }
+      ]
+    },
+    {
+      "integration": {
+        "id": "coffee-other"
+      },
+      "value": [
+        {
+          "content": "The new roasting guide is ready. https://example.org/beans?utm_campaign=winter",
+          "image": [
+            {
+              "id": "i1",
+              "path": "https://example.org/coffee.mp4"
+            }
+          ],
+          "delay": 0
+        }
+      ]
+    }
+  ]
+}

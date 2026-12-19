@@ -87,6 +87,10 @@ For a local summary without post IDs use `python3 scripts/audit_queue.py --count
 
 The remaining modes use `scripts/check.py`.
 
+## A lost Postiz scheduling response
+
+Use `scan` with the original timed schedule in `attempt` and a later `postsListTool` result in `output`. See [fictional input](https://softwarebymiles.com/check-campaign-links/postiz-timeout/agent-input.json). Preserve distinct integration IDs, request order and date offsets. Omit candidate and timing windows. Use `targets[].post_number` to review possible records, errors, limits and omissions per channel. A match on either time or wording is a lead. Hold all retries. Media and replies require separate review. See [the full example](https://softwarebymiles.com/check-campaign-links/postiz-timeout/).
+
 ## 1 · Before scheduling
 
 ```json
