@@ -16,6 +16,10 @@ For a TikTok inbox handoff or a rounded post ID, [read the status guide](https:/
 
 For a required image description, use the [Postiz alt text guide](https://softwarebymiles.com/check-campaign-links/postiz-alt-text/index.md) and [version table](../site/alt/coverage.json) before scheduling. Check the exact worker release and channel. Return `unknown` for unlisted builds. A post list alone cannot verify the description.
 
+## Check a missing Postiz post
+
+When a scheduled post seems missing, first check the date range. Use [the calendar checker](https://softwarebymiles.com/check-campaign-links/postiz-calendar/) or its read-only WebMCP tool `plan_postiz_day`. Pass the local date and the operator’s configured IANA time zone, with an optional earlier startDate and endDate. The result gives inclusive UTC limits and date gaps. The [offline kit](https://softwarebymiles.com/check-campaign-links/postiz-calendar/postiz-calendar.zip) works with Node 18+ without an API key. The checker never reads posts or approves retries. [Examples](../site/calendar/index.md).
+
 ## Look up a Postiz release
 
 With WebMCP support, open the [product page](https://softwarebymiles.com/check-campaign-links/) and inspect the tools the browser offers. These two lookups use exact worker releases. They load public release tables as fixed JavaScript modules on demand. If a module is unavailable, use the linked JSON guides. They never send the arguments to this site. For private files use the [offline checks](mcp.md).

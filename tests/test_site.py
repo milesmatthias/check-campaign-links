@@ -295,6 +295,33 @@ class StaticDiscovery(unittest.TestCase):
         self.assertEqual(set(example), {"attempt", "output"})
         self.assertIn("postiz-timeout/agent-input.json)", guide)
 
+    def test_calendar_day_kit(self):
+        folder = self.product / "postiz-calendar"
+        items = {"index.html", "calendar.css", "calendar.mjs", "index.md", "cases.json", "postiz-day.mjs"}
+        self.assertEqual({p.name for p in folder.iterdir()}, items | {"sha256.txt", "postiz-calendar.zip"})
+        for name in items:
+            self.assertEqual((folder / name).read_bytes(), (ROOT / "site/calendar" / name).read_bytes())
+        for name in ("calendar.mjs", "postiz-day.mjs"):
+            source = (folder / name).read_text()
+            for token in ("fetch(", "sendBeacon", "XMLHttpRequest", "localStorage", "sessionStorage",
+                          "document.cookie", "innerHTML", "eval(", "WebSocket", "window.location"):
+                self.assertNotIn(token, source)
+        editor = (folder / "calendar.mjs").read_text()
+        self.assertIn('name:"plan_postiz_day"', editor)
+        self.assertIn('annotations:{readOnlyHint:true}', editor)
+        self.assertIn('async execute(input) { return planPostizDay(input); }', editor)
+        hashes = {name: digest for digest, name in (line.split("  ") for line in
+                  (folder / "sha256.txt").read_text().splitlines())}
+        self.assertEqual(set(hashes), {"index.md", "cases.json", "postiz-day.mjs", "postiz-calendar.zip"})
+        for name, digest in hashes.items():
+            self.assertEqual(sha256((folder / name).read_bytes()).hexdigest(), digest)
+        with ZipFile(folder / "postiz-calendar.zip") as bundle:
+            self.assertCountEqual(bundle.namelist(), ["index.md", "postiz-day.mjs", "cases.json", "LICENSE"])
+            for member in bundle.namelist():
+                disk = ROOT / member if member == "LICENSE" else folder / member
+                self.assertEqual(bundle.read(member), disk.read_bytes())
+        self.assertIn('href="postiz-calendar/"', (self.product / "index.html").read_text())
+
     def test_markdown_discovery_and_example_links(self):
         origin = build_site.ORIGIN
         root = (self.path / "llms.txt").read_text()
@@ -303,7 +330,7 @@ class StaticDiscovery(unittest.TestCase):
         self.assertIn(f"({origin}/.well-known/agent-skills/index.json)", root)
         headers = (self.path / "_headers").read_text()
         sources = [root, guide]
-        for part in ("", "postiz-empty-reply/", "bluesky-retry/", "postiz-duplicates/", "postiz-timeout/", "bluesky-thread/", "postiz-alt-text/", "tiktok-post-id/", "postiz-bluesky-length/", "postiz-bluesky-length/check/", "postiz-webhook/", "postiz-connector/"):
+        for part in ("", "postiz-empty-reply/", "bluesky-retry/", "postiz-duplicates/", "postiz-timeout/", "bluesky-thread/", "postiz-alt-text/", "tiktok-post-id/", "postiz-bluesky-length/", "postiz-bluesky-length/check/", "postiz-webhook/", "postiz-connector/", "postiz-calendar/"):
             folder = self.product / part
             page = Page()
             page.feed((folder / "index.html").read_text())
@@ -333,6 +360,8 @@ class StaticDiscovery(unittest.TestCase):
                     allowed.update({"developers.tiktok.com", "developer.mozilla.org"})
                 if src == (self.product / "postiz-webhook" / "index.md").read_text():
                     allowed.add("docs.discord.com")
+                if src == (self.product / "postiz-calendar" / "index.md").read_text():
+                    allowed.update({"www.iana.org", "docs.postiz.com"})
                 self.assertIn(target.hostname, allowed)
                 if target.hostname == "softwarebymiles.com" and target.path != "/":
                     local = self.path / target.path.lstrip("/")
@@ -511,7 +540,7 @@ class StaticDiscovery(unittest.TestCase):
         links = [entry.text for entry in ET.parse(self.product / "sitemap.xml").iterfind(".//{*}loc")]
         self.assertCountEqual(links, [f"{build_site.ORIGIN}/{package.NAME}/{slug}"
                                      for slug in ("", "postiz-duplicates/", "bluesky-retry/",
-                                                  "postiz-empty-reply/", "postiz-timeout/", "bluesky-thread/", "postiz-alt-text/", "tiktok-post-id/", "postiz-bluesky-length/", "postiz-bluesky-length/check/", "postiz-webhook/", "postiz-connector/")])
+                                                  "postiz-empty-reply/", "postiz-timeout/", "bluesky-thread/", "postiz-alt-text/", "tiktok-post-id/", "postiz-bluesky-length/", "postiz-bluesky-length/check/", "postiz-webhook/", "postiz-connector/", "postiz-calendar/")])
         self.assertIn('href="sitemap.xml"',(self.product / "index.html").read_text())
 
     def test_one_download_reproduces_both_timeout_examples(self):

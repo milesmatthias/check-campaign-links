@@ -100,6 +100,10 @@ python3 -I -B -S campaign.py scan --postiz-version 2.26.2 --strict < examples/po
 
 Expect exit 1, repeated posts q1 and q2 and a provider error on e3. Never fill in a missing warning or infer a version from the response. A [full List Posts export](docs/postiz-list.md#why-is-note-missing-from-postslisttool) works with the single-file scan above without `--postiz-tool`.
 
+## Why is a scheduled post missing from my Postiz calendar?
+
+Open the actual month before retrying. A date visible in the adjacent month can fall outside the calendar request. The [Postiz date checker](https://softwarebymiles.com/check-campaign-links/postiz-calendar/) calculates inclusive UTC limits from the local day and checks an earlier request for gaps. No campaign data needed. [Offline instructions](site/calendar/index.md).
+
 ## Why does Postiz show the same link on two dates?
 
 A recurring post can show the same `releaseURL` under several `publishDate` values. Its `actualDate` is the original scheduled time. [Try two Mondays](docs/postiz-list.md) to see which duplicates need attention and why two published rows cannot prove two deliveries.

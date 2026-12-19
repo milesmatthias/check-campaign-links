@@ -4,6 +4,12 @@ Start with a redacted list. For a stronger check, add the independently approved
 
 If `posts:create` timed out, keep the [original scheduling request and the saved list](postiz-timeout.md) separate. Use `--scan --attempt` to compare each destination before considering a retry.
 
+## Why is my scheduled post missing in Postiz?
+
+Open the actual month. A January cell in the December grid can be outside the request even though it is visible. Check the workspace, selected channels, customer and Postiz timezone. Use the [date checker](https://softwarebymiles.com/check-campaign-links/postiz-calendar/) or [offline agent instructions](../site/calendar/index.md) to inspect the previous List Posts range.
+
+For instance, on December 31, 2026 in Vancouver, an old UTC−08:00 assumption starts the request one hour late. The [2026f data](https://www.iana.org/time-zones/releases/2026f) puts the start at 07:00 UTC. The checker can flag an older runtime. Confirm current rules and which clock the operator used. Keep the original ID and hold retries until you verify delivery independently.
+
 ## Use the calendar skill
 
 Download the [calendar skill ZIP](https://github.com/milesmatthias/check-campaign-links/releases/download/v0.9.0/audit-postiz-queue.zip), verify its SHA-256 against the [release checksums](https://github.com/milesmatthias/check-campaign-links/releases/download/v0.9.0/SHA256SUMS) and extract it into a new directory. Review the [instructions](../skills/audit-postiz-queue/SKILL.md) and [one Python file](../skills/audit-postiz-queue/audit_calendar.py). Both live at the top of the skill directory. Even if you have only the Python file, `python3 -I -B -S audit_calendar.py --demo` runs the same four fictional rows locally. If you have only the instructions, the check cannot run.

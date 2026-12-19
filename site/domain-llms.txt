@@ -1,9 +1,10 @@
 # Software by Miles
 
-> Miles Matthias builds software for people and their agents. This guide covers Check Campaign Links, a free, open-source tool for comparing approved social posts with saved records.
+> Check Campaign Links by Miles Matthias. Free, open-source checks for social publishing agents.
 
 ## Tools for publishing agents
 
+- [Postiz calendar dates](https://softwarebymiles.com/check-campaign-links/postiz-calendar/index.md)
 - [Postiz webhook sent an empty array](https://softwarebymiles.com/check-campaign-links/postiz-webhook/index.md) explains which IDs to check before a retry.
 - [Postiz timed out after posts:create](https://softwarebymiles.com/check-campaign-links/postiz-timeout/index.md) checks each destination against a saved list before a retry. Includes a five-channel example and local MCP arguments.
 - [Check a proposed Postiz post](https://softwarebymiles.com/check-campaign-links/postiz-duplicates/preflight.json) with these fictional arguments to `scan_postiz_queue`. Match earlier and later wording on the same profile, even after a tracking link changes.
@@ -26,5 +27,5 @@
 
 ## More
 
-- [Project guide](https://softwarebymiles.com/check-campaign-links/llms.txt) links to the input formats, downloads and checksums.
+- [Project guide](https://softwarebymiles.com/check-campaign-links/llms.txt) has downloads and checksums.
 - [Software by Miles](https://softwarebymiles.com/) lists other projects.

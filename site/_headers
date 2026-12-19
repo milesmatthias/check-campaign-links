@@ -202,3 +202,19 @@
   Content-Type: application/json; charset=utf-8
   Link: </check-campaign-links/postiz-webhook/index.md>; rel="describedby"
   Cache-Control: no-cache
+
+/check-campaign-links/postiz-calendar/
+  Link: </check-campaign-links/postiz-calendar/index.md>; rel="alternate"; type="text/markdown", </check-campaign-links/llms.txt>; rel="describedby"
+
+/check-campaign-links/postiz-calendar/index.md
+  Content-Type: text/markdown; charset=utf-8
+  Link: </check-campaign-links/llms.txt>; rel="describedby", </check-campaign-links/postiz-calendar/>; rel="canonical"
+
+/check-campaign-links/postiz-calendar/*.mjs
+  Content-Type: text/javascript; charset=utf-8
+  Cache-Control: no-cache
+
+/check-campaign-links/postiz-calendar/postiz-calendar.zip
+  Content-Type: application/zip
+  Content-Disposition: attachment; filename="postiz-calendar.zip"
+  Cache-Control: no-cache

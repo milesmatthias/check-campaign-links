@@ -4,6 +4,8 @@ Scan a saved list or check a draft offline with Python 3.10+ and its standard li
 
 With the operator's permission, save [audit_calendar.py](https://softwarebymiles.com/check-campaign-links/postiz-duplicates/audit_calendar.py). Verify the [checksum](https://softwarebymiles.com/check-campaign-links/postiz-duplicates/audit_calendar.py.sha256) and review the [source](https://github.com/milesmatthias/check-campaign-links/blob/v0.9.0/skills/audit-postiz-queue/audit_calendar.py).
 
+[Check the day](https://softwarebymiles.com/check-campaign-links/postiz-calendar/index.md)
+
 ## Did I already schedule this?
 
 Try this fictional [draft](https://softwarebymiles.com/check-campaign-links/postiz-duplicates/candidate.json) and [queue](https://softwarebymiles.com/check-campaign-links/postiz-duplicates/queue.json).

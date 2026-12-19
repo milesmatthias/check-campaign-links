@@ -267,6 +267,16 @@ def build(output):
     put_file(length / "sha256.txt", ("\n".join(checksums) + "\n").encode("ascii"))
     for name in ("index.html", "check.css", "editor.mjs", "count.mjs", "names.mjs", "index.md"):
         put_file(length / "check" / name, public_file("site/length/check/" + name))
+    calendar = page / "postiz-calendar"
+    for name in ("index.html", "calendar.css", "calendar.mjs", "index.md", "cases.json", "postiz-day.mjs"):
+        put_file(calendar / name, public_file("site/calendar/" + name))
+    kit = {name: (calendar / name).read_bytes() for name in ("index.md", "cases.json", "postiz-day.mjs")}
+    kit["LICENSE"] = public_file("LICENSE")
+    bundle = calendar / "postiz-calendar.zip"
+    hashes = [f"{package.archive(bundle, kit)}  {bundle.name}"] + [
+        f"{sha256(data).hexdigest()}  {name}" for name, data in kit.items() if name != "LICENSE"
+    ]
+    put_file(calendar / "sha256.txt", ("\n".join(hashes) + "\n").encode("ascii"))
     receipts = page / "tiktok-post-id"
     for name in ("index.html", "example.css", "example.js", "index.md", "cases.json",
                  "read-status.mjs", "read-status.test.mjs"):

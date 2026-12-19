@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Missing scheduled post in Postiz? Check the calendar date</title>
+  <meta name="description" content="Find the UTC startDate and endDate for one Postiz calendar day. See which hours a previous List Posts request missed before retrying a scheduled post.">
+  <link rel="canonical" href="https://softwarebymiles.com/check-campaign-links/postiz-calendar/">
+  <link rel="icon" href="../icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="calendar.css">
+  <link rel="alternate" type="text/markdown" href="index.md">
+  <link rel="describedby" href="../llms.txt">
+  <meta property="og:title" content="Missing scheduled post in Postiz? Check the calendar date">
+  <meta property="og:description" content="Calculate the UTC window for a local day and check an earlier request for gaps. No login or campaign data needed.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://softwarebymiles.com/check-campaign-links/postiz-calendar/">
+  <meta property="og:image" content="https://softwarebymiles.com/check-campaign-links/icon.png">
+  <script type="module" src="calendar.mjs"></script>
+</head>
+<body>
+  <header>
+    <a class="brand" href="../">Check Campaign Links</a>
+    <a href="index.md">Agent guide</a>
+  </header>
+  <main>
+    <h1>Missing a scheduled post in Postiz?</h1>
+    <p class="lead">Check whether your earlier request covered the right hours before you schedule a second copy.</p>
+    <noscript><p>JavaScript is off. Use the <a href="index.md">offline instructions</a> or open the actual month in Postiz. Keep the retry on hold.</p></noscript>
+    <div id="planner" hidden>
+      <div id="choices" role="group" aria-label="Load an example">
+        <button type="button" data-example="0" aria-pressed="true">UTC cutoff</button>
+        <button type="button" data-example="1" aria-pressed="false">Month boundary</button>
+        <button type="button" data-example="2" aria-pressed="false">Clock change</button>
+        <button type="button" data-example="3" aria-pressed="false">Vancouver</button>
+      </div>
+      <div class="workspace">
+        <div class="toolbar">
+          <h2 id="input-title">Example in São Paulo</h2>
+          <button id="clear" type="button">Clear all</button>
+        </div>
+        <div class="fields" role="group" aria-labelledby="input-title">
+          <label>Scheduled date
+            <input id="day" type="date" min="2010-01-01" max="2028-12-31" autocomplete="off" required>
+          </label>
+          <label>Postiz time zone
+            <input id="zone" type="text" list="zones" maxlength="64" placeholder="America/New_York" autocomplete="off" autocapitalize="off" spellcheck="false" required>
+          </label>
+          <datalist id="zones"></datalist>
+        </div>
+        <div class="toolbar secondary">
+          <h3 id="earlier">Prior range <span>· optional</span></h3>
+          <button type="button" id="omit">Clear range</button>
+        </div>
+        <div class="fields prior" role="group" aria-labelledby="earlier">
+          <label>startDate
+            <input id="from" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="2027-01-01T00:00:00Z">
+          </label>
+          <label>endDate
+            <input id="until" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="2027-01-01T23:59:59Z">
+          </label>
+        </div>
+        <p class="note">Dates stay in this tab. Use the zone set in Postiz. Leave out post text, links and credentials.</p>
+        <div class="result" aria-live="polite" aria-atomic="true">
+          <h2 id="verdict"></h2>
+          <p id="detail"></p>
+          <div id="plot" hidden>
+            <svg viewBox="0 0 560 14" preserveAspectRatio="none" width="560" height="14" aria-hidden="true">
+              <defs>
+                <pattern id="gap" width="7" height="7" patternUnits="userSpaceOnUse">
+                  <rect width="7" height="7" fill="#f9e2af"/>
+                  <path d="M-1 1L1 -1 M0 7L7 0 M6 8L8 6" stroke="#966325" stroke-width="1.6"/>
+                </pattern>
+              </defs>
+              <rect width="560" height="14" fill="url(#gap)"/>
+              <rect id="covered" x="0" width="0" height="14" fill="#145852"/>
+            </svg>
+            <div class="key"><span id="inside"></span><span id="outside"></span></div>
+          </div>
+          <p class="caution" id="clock" hidden></p>
+        </div>
+        <div id="bounds" hidden>
+          <div class="toolbar"><h3>Full day in UTC</h3><button type="button" id="copy">Copy JSON</button></div>
+          <dl>
+            <dt>startDate</dt><dd id="start"></dd>
+            <dt>endDate</dt><dd id="end"></dd>
+          </dl>
+          <p id="copied" role="status"></p>
+          <details>
+            <summary>List command and exact gaps</summary>
+            <p>With approved read access, list the posts once. Both limits are inclusive.</p>
+            <pre><code id="command"></code></pre>
+            <ul id="gaps"></ul>
+          </details>
+        </div>
+      </div>
+      <p class="note">Uses <a href="https://www.iana.org/time-zones/releases/2026f">IANA 2026f</a> rules for 2010–2028. Confirm later rule changes with the operator. No Postiz account is queried.</p>
+      <p class="note" id="agent" hidden>Browser agents can call <code>plan_postiz_day</code> on this page.</p>
+    </div>
+    <section id="month">
+      <h2>Why can January 1 look empty in December?</h2>
+      <p>In Postiz 2.28.0 and 2.30.0 the <a href="https://github.com/gitroomhq/postiz-app/blob/v2.28.0/apps/frontend/src/components/launches/calendar.tsx#L627-L655">month grid draws six weeks</a>. The <a href="https://github.com/gitroomhq/postiz-app/blob/v2.28.0/apps/frontend/src/components/launches/calendar.context.tsx#L129-L147">default request covers that month</a>. In a <a href="https://github.com/gitroomhq/postiz-app/issues/2582">reported case</a>, opening January revealed the scheduled post. A blank cell alone cannot tell you whether the post was saved.</p>
+      <p>For January 1, 2027 in São Paulo, use <code>2027-01-01T03:00:00.000Z</code> through <code>2027-01-02T02:59:59.999Z</code>. Ending the search at midnight UTC misses the last three hours.</p>
+    </section>
+    <section id="next">
+      <h2>Check the record before you retry</h2>
+      <ol>
+        <li>Open the scheduled month. Confirm the time zone, workspace, customer and channel filters.</li>
+        <li>With read access, use <a href="https://docs.postiz.com/public-api/posts/list">List Posts</a> for the full day. Look for the original post ID. <a href="https://github.com/gitroomhq/postiz-app/blob/v2.28.0/libraries/nestjs-libraries/src/database/prisma/posts/posts.repository.ts#L225-L247">Replies can be absent</a> and a repeating post can appear more than once.</li>
+        <li><a href="../postiz-duplicates/">Check the saved list for duplicates</a> or <a href="../postiz-timeout/">reconcile a timed-out request</a>. Hold the retry until you verify what happened on the publishing platform.</li>
+      </ol>
+    </section>
+    <section id="offline">
+      <h2>Use it offline</h2>
+      <p>The same calculation runs locally with Node.js 18 or later. The kit includes the source, agent instructions and examples.</p>
+      <div class="actions">
+        <a class="primary" download href="postiz-calendar.zip">Download the kit</a>
+        <a href="postiz-day.mjs">Read the code</a>
+        <a href="sha256.txt">Checksums</a>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <a href="../">More checks</a>
+    <a href="https://github.com/milesmatthias/check-campaign-links/blob/main/PRIVACY.md">Privacy</a>
+    <a href="https://github.com/milesmatthias/check-campaign-links">GitHub</a>
+  </footer>
+</body>
+</html>

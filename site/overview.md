@@ -1,11 +1,10 @@
 # Check Campaign Links
 
-Offline Postiz and Bluesky checks. Python 3.10+. No API calls or sends.
+Offline Postiz and Bluesky checks.
 
-## Choose the check
-
+- [Missing Postiz post? Check dates](https://softwarebymiles.com/check-campaign-links/postiz-calendar/index.md)
 - [Empty Postiz webhook array](https://softwarebymiles.com/check-campaign-links/postiz-webhook/index.md) covers 18 releases.
-- [Postiz timed out after posts:create](https://softwarebymiles.com/check-campaign-links/postiz-timeout/index.md) checks five channels.
+- [Postiz timed out after posts:create](https://softwarebymiles.com/check-campaign-links/postiz-timeout/index.md) · five channels.
 - [Check a proposed Postiz post](https://softwarebymiles.com/check-campaign-links/postiz-duplicates/preflight.json) with `scan_postiz_queue` for repeats.
 - [Postiz integrationList format error](https://softwarebymiles.com/check-campaign-links/postiz-connector/index.md) · Scan 2.26.2 offline.
 - [Find duplicate Postiz posts](https://softwarebymiles.com/check-campaign-links/postiz-duplicates/index.md) with `--scan`. Add `--postiz-tool` for `postsListTool`. MCP `scan_postiz_queue` accepts [this object](https://softwarebymiles.com/check-campaign-links/postiz-duplicates/postiz-tool.json).
